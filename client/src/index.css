@@ -23,7 +23,7 @@ body { @apply bg-background text-foreground; font-family:'Space Grotesk',sans-se
 
 /* Global cyberpunk migration layer: keeps the existing business logic and swaps visual tokens everywhere. */
 .singto-cyber-edge { position:relative; isolation:isolate; display:flex; width:100%; min-width:0; min-height:100%; height:100dvh; overflow:hidden; }
-.singto-cyber-edge::before { content:""; position:absolute; inset:0; pointer-events:none; border:1px solid transparent; border-radius:inherit; background:linear-gradient(90deg,transparent,rgba(168,140,255,.58),rgba(102,217,232,.56),transparent) border-box; background-size:200% 100%; animation:cyber-edge-scan 4s linear infinite; -webkit-mask:linear-gradient(#000 0 0) padding-box,linear-gradient(#000 0 0); -webkit-mask-composite:xor; mask-composite:exclude; z-index:20; }
+.singto-cyber-edge::before { content:""; position:absolute; inset:0; pointer-events:none; border:var(--global-frame-width,1px) solid transparent; border-radius:inherit; opacity:calc(var(--global-frame-enabled,0) * var(--global-frame-opacity,.45)); background:linear-gradient(90deg,transparent,var(--global-frame-color,#a88cff),var(--global-frame-accent,#66d9e8),transparent) border-box; background-size:200% 100%; animation:cyber-edge-scan 4s linear infinite; -webkit-mask:linear-gradient(#000 0 0) padding-box,linear-gradient(#000 0 0); -webkit-mask-composite:xor; mask-composite:exclude; z-index:20; }
 .singto-cyber-edge::after { content:""; position:absolute; inset:0; pointer-events:none; background:repeating-linear-gradient(0deg,transparent 0,transparent 3px,rgba(102,217,232,.028) 4px); z-index:19; }
 @keyframes cyber-edge-scan { from { background-position:0 50%; } to { background-position:200% 50%; } }
 [class*="bg-[#09070d]"],[class*="bg-[#090706]"] { background:#0a0612 !important; }
@@ -311,9 +311,6 @@ body { @apply bg-background text-foreground; font-family:'Space Grotesk',sans-se
   --darkside-lilac: #f0d8ff;
 }
 
-.singto-cyber-edge::before {
-  background: linear-gradient(90deg, transparent, rgba(255, 76, 197, .88), rgba(170, 83, 255, .92), rgba(255, 76, 197, .88), transparent) border-box;
-}
 .singto-cyber-edge::after {
   background: repeating-linear-gradient(0deg, transparent 0, transparent 3px, rgba(226, 94, 239, .035) 4px);
 }

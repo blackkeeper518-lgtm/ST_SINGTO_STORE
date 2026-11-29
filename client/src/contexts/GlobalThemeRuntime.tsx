@@ -159,6 +159,11 @@ export function GlobalThemeRuntime({ children }: { children: React.ReactNode }) 
     "--global-card-border-width": `${theme.cardTokens.borderWidth ?? 1}px`,
     "--global-card-glow": `${theme.cardTokens.glow ?? theme.glow}px`,
     "--global-card-sheen": theme.cardTokens.sheen === false ? "0" : "1",
+    "--global-frame-enabled": theme.cardTokens.frame?.enabled ? "1" : "0",
+    "--global-frame-opacity": String(theme.cardTokens.frame?.opacity ?? 0.45),
+    "--global-frame-width": `${theme.cardTokens.frame?.width ?? 1}px`,
+    "--global-frame-color": theme.cardTokens.frame?.color || theme.primary,
+    "--global-frame-accent": theme.cardTokens.frame?.accent || theme.accent,
     "--global-graphic": theme.graphicUrl ? `url(${theme.graphicUrl})` : "none",
   } as React.CSSProperties;
 
