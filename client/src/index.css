@@ -2468,3 +2468,56 @@ body { @apply bg-background text-foreground; font-family:'Space Grotesk',sans-se
     padding-bottom: 9px;
   }
 }
+
+
+/* GLASS NAVIGATION · let ROOM 04 background and motion remain visible behind the shell. */
+.global-theme-runtime {
+  position: relative;
+  isolation: isolate;
+  background-image: var(--global-graphic) !important;
+  background-size: cover !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
+}
+.global-theme-runtime::before {
+  content: "";
+  position: fixed;
+  inset: -18%;
+  z-index: 0;
+  pointer-events: none;
+  opacity: .12;
+  background-image:
+    radial-gradient(circle, color-mix(in srgb, var(--global-accent) 70%, white) 0 1px, transparent 1.5px),
+    radial-gradient(circle, color-mix(in srgb, var(--global-primary) 64%, white) 0 1px, transparent 1.5px);
+  background-position: 18px 26px, 96px 118px;
+  background-size: 137px 151px, 211px 193px;
+  animation: st-glass-ambient-drift 34s linear infinite;
+}
+.global-theme-runtime > * { position: relative; z-index: 1; }
+@keyframes st-glass-ambient-drift {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(-34px, 48px, 0) scale(1.03); }
+}
+.global-theme-runtime [data-slot="sidebar-inner"],
+.global-theme-runtime .singto-cyber-edge > div.relative [data-slot="sidebar-inner"] {
+  background: color-mix(in srgb, var(--global-bg) 42%, transparent) !important;
+  border-right-color: color-mix(in srgb, var(--global-primary) 42%, transparent) !important;
+  backdrop-filter: blur(22px) saturate(135%);
+  -webkit-backdrop-filter: blur(22px) saturate(135%);
+  box-shadow: 8px 0 30px rgba(0,0,0,.22), inset -1px 0 color-mix(in srgb, #fff 8%, transparent) !important;
+}
+.global-theme-runtime [data-slot="sidebar-container"] { background: transparent !important; }
+.global-theme-runtime [data-slot="sidebar-inset"] { background: color-mix(in srgb, var(--global-bg) 70%, transparent) !important; }
+.global-theme-runtime [data-slot="sidebar-header"] {
+  background: color-mix(in srgb, var(--global-surface) 30%, transparent) !important;
+  backdrop-filter: blur(26px) saturate(140%);
+  -webkit-backdrop-filter: blur(26px) saturate(140%);
+}
+.global-theme-runtime [data-slot="sidebar-inset"] > div.mx-4.mt-3 {
+  background: color-mix(in srgb, var(--global-surface) 34%, transparent) !important;
+  backdrop-filter: blur(18px) saturate(130%);
+  -webkit-backdrop-filter: blur(18px) saturate(130%);
+}
+@media (prefers-reduced-motion: reduce) {
+  .global-theme-runtime::before { animation: none; }
+}
