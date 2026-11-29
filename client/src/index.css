@@ -1946,3 +1946,44 @@ body { @apply bg-background text-foreground; font-family:'Space Grotesk',sans-se
   text-shadow: none;
   box-shadow: none !important;
 }
+
+/* ORDER CONTROL LINE SYSTEM · every structural line follows ROOM 04 primary/accent tokens. */
+.global-theme-runtime .order-control-room .cosmic-corner,
+.global-theme-runtime .order-control-room .central-clock,
+.global-theme-runtime .order-control-room .filter-field,
+.global-theme-runtime .order-control-room .signal-ticker,
+.global-theme-runtime .order-control-room .live-chip,
+.global-theme-runtime .order-control-room .data-pair-panel,
+.global-theme-runtime .order-control-room .order-filter-bar,
+.global-theme-runtime .order-control-room .order-card-copy-preview {
+  border-color: color-mix(in srgb, var(--global-primary) 44%, transparent) !important;
+}
+.global-theme-runtime .order-control-room .signal-ticker {
+  border-top-color: color-mix(in srgb, var(--global-accent) 40%, transparent) !important;
+  border-bottom-color: color-mix(in srgb, var(--global-accent) 40%, transparent) !important;
+}
+.global-theme-runtime .order-control-room .central-clock,
+.global-theme-runtime .order-control-room .live-chip {
+  border-color: color-mix(in srgb, var(--global-accent) 72%, transparent) !important;
+  box-shadow: 0 0 16px color-mix(in srgb, var(--global-accent) 20%, transparent), inset 0 0 18px color-mix(in srgb, var(--global-primary) 10%, transparent) !important;
+}
+.global-theme-runtime .order-control-room .filter-field:focus-within {
+  border-color: color-mix(in srgb, var(--global-accent) 76%, transparent) !important;
+  box-shadow: 0 0 14px color-mix(in srgb, var(--global-accent) 18%, transparent) !important;
+}
+.global-theme-runtime .order-control-room .order-card-copy-preview {
+  border-left-color: color-mix(in srgb, var(--global-accent) 76%, transparent) !important;
+}
+.global-theme-runtime .order-control-room .cyber-title {
+  text-align: left !important;
+}
+.global-theme-runtime .order-control-room .hero-brand-mark {
+  color: color-mix(in srgb, var(--global-accent) 88%, #fff) !important;
+  text-shadow: 0 0 4px color-mix(in srgb, #fff 76%, var(--global-accent)),
+    0 0 12px color-mix(in srgb, var(--global-accent) 74%, transparent),
+    0 0 28px color-mix(in srgb, var(--global-accent) 38%, transparent);
+}
+.global-theme-runtime .order-control-room .cyber-title > .text-cyan-300 {
+  color: var(--global-primary) !important;
+  text-shadow: 0 0 10px color-mix(in srgb, var(--global-primary) 72%, transparent);
+}
