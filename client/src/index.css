@@ -1987,3 +1987,28 @@ body { @apply bg-background text-foreground; font-family:'Space Grotesk',sans-se
   color: var(--global-primary) !important;
   text-shadow: 0 0 10px color-mix(in srgb, var(--global-primary) 72%, transparent);
 }
+
+/* ==========================================================================
+   CENTRAL THEME CARD SYSTEM
+   One semantic surface for rooms: no room-specific palette is required.
+   Values are supplied by GlobalThemeRuntime from ROOM 04 · PRIVATE VAULT.
+   ========================================================================== */
+.theme-card { --card-radius: var(--global-card-radius, var(--global-radius, 16px)); --card-border-width: var(--global-card-border-width, 1px); --card-glow-size: var(--global-card-glow, var(--global-glow, 12px)); position: relative; isolation: isolate; overflow: hidden; border: var(--card-border-width) solid color-mix(in srgb, var(--global-primary, #00e5ff) 28%, transparent); border-radius: var(--card-radius); background: color-mix(in srgb, var(--global-surface, #101827) 78%, transparent); box-shadow: 0 0 var(--card-glow-size) color-mix(in srgb, var(--global-primary, #00e5ff) 12%, transparent), inset 0 1px 0 color-mix(in srgb, var(--global-text, #fff) 8%, transparent); color: var(--global-text, #fff); transition: border-color 180ms ease, background 180ms ease, box-shadow 180ms ease, transform 180ms ease; }
+.theme-card::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: var(--global-card-sheen, 1); background: linear-gradient(125deg, color-mix(in srgb, var(--global-primary, #00e5ff) 10%, transparent), transparent 34%, color-mix(in srgb, var(--global-accent, #ff00d9) 7%, transparent) 100%); }
+.theme-card:hover { border-color: color-mix(in srgb, var(--global-primary, #00e5ff) 58%, transparent); box-shadow: 0 0 calc(var(--card-glow-size) * 1.25) color-mix(in srgb, var(--global-primary, #00e5ff) 18%, transparent), inset 0 1px 0 color-mix(in srgb, var(--global-text, #fff) 10%, transparent); }
+.theme-card--hero { border-color: color-mix(in srgb, var(--global-accent, #ff00d9) 52%, var(--global-primary, #00e5ff)); background: color-mix(in srgb, var(--global-surface, #101827) 86%, transparent); box-shadow: 0 0 calc(var(--card-glow-size) * 1.8) color-mix(in srgb, var(--global-accent, #ff00d9) 18%, transparent), inset 0 1px 0 color-mix(in srgb, var(--global-text, #fff) 12%, transparent); }
+.theme-card--metric,.theme-card--status { border-color: color-mix(in srgb, var(--global-primary, #00e5ff) 38%, transparent); background: color-mix(in srgb, var(--global-surface, #101827) 70%, transparent); }
+.theme-card--detail { border-color: color-mix(in srgb, var(--global-accent, #ff00d9) 34%, transparent); }
+.theme-card--list { border-color: color-mix(in srgb, var(--global-primary, #00e5ff) 24%, transparent); }
+.theme-card[data-card-border="minimal"] { box-shadow: none; }
+.theme-card[data-card-border="neon"] { border-color: var(--global-primary, #00e5ff); box-shadow: 0 0 var(--card-glow-size) color-mix(in srgb, var(--global-primary, #00e5ff) 24%, transparent); }
+.theme-card[data-card-border="rail"] { border-width: 0 0 var(--card-border-width) 2px; border-radius: calc(var(--card-radius) * .72); }
+.theme-card[data-card-border="hud"] { border-radius: 0 var(--card-radius) 0 var(--card-radius); border-color: color-mix(in srgb, var(--global-accent, #ff00d9) 45%, transparent); }
+.theme-card[data-card-border="gradient"] { border-image: linear-gradient(120deg, var(--global-primary, #00e5ff), var(--global-accent, #ff00d9)) 1; }
+@media (prefers-reduced-motion: reduce) { .theme-card { transition: none; } }
+
+/* Existing Order Control zones now consume the central card system while they are being split into components. */
+.order-control-room .order-list-panel,.order-control-room .order-detail-card,.order-control-room .order-list-card,.order-control-room .order-parcel-result,.order-control-room .order-chat-match,.order-control-room .order-dna-card { --card-radius: var(--order-card-radius, var(--global-card-radius, 16px)); --card-border-width: var(--order-card-border-width, 1px); --card-glow-size: var(--order-card-glow, var(--global-card-glow, 12px)); border-color: color-mix(in srgb, var(--global-primary, #00e5ff) 28%, transparent) !important; background: color-mix(in srgb, var(--global-surface, #101827) 74%, transparent) !important; box-shadow: 0 0 var(--card-glow-size) color-mix(in srgb, var(--global-primary, #00e5ff) 9%, transparent) !important; }
+.order-control-room .order-list-card-selected { border-color: var(--global-primary, #00e5ff) !important; box-shadow: 0 0 calc(var(--card-glow-size) * 1.4) color-mix(in srgb, var(--global-primary, #00e5ff) 28%, transparent) !important; }
+.order-control-room[data-card-border="rail"] .order-list-card { border-width: 0 0 var(--card-border-width) 2px !important; border-radius: calc(var(--card-radius) * .72) !important; }
+.order-control-room[data-card-border="hud"] .order-list-card,.order-control-room[data-card-border="hud"] .order-detail-card { border-radius: 0 var(--card-radius) 0 var(--card-radius) !important; }

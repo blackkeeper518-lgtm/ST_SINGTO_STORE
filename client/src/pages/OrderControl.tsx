@@ -6,6 +6,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import OrderEditWorkbench from "@/components/OrderEditWorkbench";
+import ThemeCard from "@/components/order-control/ThemeCard";
+import { useGlobalThemeRuntime } from "@/contexts/GlobalThemeRuntime";
 import { getActiveCamp, mapChatRowsToThreads, orderTimeSortKey, readBbAlertRoom, readBlackboxRoom, readCanonicalOrders, readParcelByTrackingNumber, readParcelMappingQueue, readTelegramDeliveryOrders } from "@/lib/canonical";
 import { buildMetaInboxPageUrl, parseMetaChatLinkKey } from "@/lib/meta-inbox";
 import { getOrderWarnings } from "@/lib/orderWarnings";
@@ -148,6 +150,7 @@ function businessInboxUrl(row: Record<string, any>) {
 // ถ้าจะเปลี่ยนพื้นหลัง/ระยะห่าง/ขนาดหน้า ให้แก้ className ในส่วนนี้
 // ⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘
 export default function OrderControl() {
+  const { theme } = useGlobalThemeRuntime();
   const [search, setSearch] = useState(() => new URLSearchParams(window.location.search).get("search") ?? "");
   const [querySearch, setQuerySearch] = useState(search);
   const [fromDate, setFromDate] = useState("");
@@ -284,9 +287,9 @@ export default function OrderControl() {
   }
 
   return (
-    <div className="cosmic-stage order-control-room min-h-full space-y-3 p-2 text-white sm:p-3 lg:p-4">
+    <div className="cosmic-stage order-control-room min-h-full space-y-3 p-2 text-white sm:p-3 lg:p-4" data-card-border={theme.border} style={{ "--order-card-radius": `${theme.cardTokens.radius ?? theme.radius}px`, "--order-card-border-width": `${theme.cardTokens.borderWidth ?? 1}px`, "--order-card-glow": `${theme.cardTokens.glow ?? theme.glow}px` } as React.CSSProperties}>
       <span className="cosmic-corner tl" /><span className="cosmic-corner br" />
-      <header className="blackbox-hero cyber-glow relative flex flex-wrap items-center justify-between gap-3 overflow-hidden rounded-2xl border border-fuchsia-400/20 p-4 sm:p-5">
+      <header className="theme-card theme-card--hero blackbox-hero cyber-glow relative flex flex-wrap items-center justify-between gap-3 overflow-hidden rounded-2xl border border-fuchsia-400/20 p-4 sm:p-5" data-card-border={theme.border}>
         <div className="hero-scanline" />
         <div className="relative z-10 max-w-3xl">
           <p className="orbit-kicker flex items-center gap-2 text-cyan-200/80"><Database className="h-3.5 w-3.5 text-cyan-300" /> ศูนย์ควบคุมออเดอร์จาก n8n ·</p>
@@ -536,5 +539,5 @@ function Info({ label, value }: { label: string; value: unknown }) {
 }
 
 function Metric({ icon: Icon, label, value, suffix, tone }: { icon: typeof ShoppingCart; label: string; value: string | number; suffix?: string; tone: "pink" | "violet" | "cyan" | "green" | "fuchsia" | "amber" | "sky" | "rose" }) {
-  return <div className={`signal-metric signal-${tone}`}><div className="flex h-full items-start justify-between gap-3"><div className="min-w-0"><p className="min-h-7 text-[10px] font-semibold leading-4 tracking-[0.08em] text-slate-300/70">{label}</p><p className="mt-2 break-words text-xl font-semibold leading-tight tracking-tight text-white">{value} {suffix ? <span className="text-[10px] font-normal text-slate-300/60">{suffix}</span> : null}</p></div><span className="metric-icon shrink-0"><Icon /></span></div></div>;
+  return <ThemeCard recipe="metric" className={`signal-metric signal-${tone}`}><div className="flex h-full items-start justify-between gap-3"><div className="min-w-0"><p className="min-h-7 text-[10px] font-semibold leading-4 tracking-[0.08em] text-slate-300/70">{label}</p><p className="mt-2 break-words text-xl font-semibold leading-tight tracking-tight text-white">{value} {suffix ? <span className="text-[10px] font-normal text-slate-300/60">{suffix}</span> : null}</p></div><span className="metric-icon shrink-0"><Icon /></span></div></ThemeCard>;
 }

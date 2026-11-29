@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { getSupabase } from "@/lib/canonical";
 import { refreshServerProjectStatus } from "@/lib/server-project-client";
 import { CYBER_THEME_PRESETS, DEFAULT_CYBER_THEME, type CyberTheme } from "@/lib/theme-lab";
+import { normalizeThemeCardTokens, type ThemeCardTokens } from "@/lib/theme-card-system";
 
 const GLOBAL_THEME_KEY = "st-bb-global-theme-key-v1";
 const GLOBAL_THEME_EVENT = "st-bb-global-theme-change";
@@ -25,6 +26,15 @@ type GlobalThemeRow = {
   radius?: number | string;
   glow?: number | string;
   motion_enabled?: boolean;
+  border_color?: string;
+  border_opacity?: number | string;
+  border_width?: number | string;
+  shadow_color?: string;
+  shadow_opacity?: number | string;
+  shadow_blur?: number | string;
+  glass_opacity?: number | string;
+  backdrop_blur?: number | string;
+  theme_tokens?: unknown;
   is_enabled?: boolean;
   sort_order?: number;
 };
@@ -37,6 +47,7 @@ export type GlobalTheme = CyberTheme & {
   fontBody: string;
   fontHeading: string;
   graphicUrl: string;
+  cardTokens: ThemeCardTokens;
 };
 
 type GlobalThemeContextValue = {
@@ -69,6 +80,7 @@ function fromRow(row: GlobalThemeRow, index: number): GlobalTheme {
     fontBody: String(row.font_body || "Noto Sans Thai"),
     fontHeading: String(row.font_heading || "Chakra Petch"),
     graphicUrl: String(row.graphic_url || ""),
+    cardTokens: normalizeThemeCardTokens(row.theme_tokens),
     border: (row.border_style === "neon" || row.border_style === "rail" || row.border_style === "hud" || row.border_style === "minimal" ? row.border_style : "gradient") as CyberTheme["border"],
     button: (row.button_style === "outline" || row.button_style === "gradient" ? row.button_style : "solid") as CyberTheme["button"],
     radius: numberValue(row.radius, 16),
@@ -96,7 +108,7 @@ export function GlobalThemeRuntime({ children }: { children: React.ReactNode }) 
       if (!status.vault) { setConnected(false); return; }
       const api = getSupabase("vault");
       if (!api) { setConnected(false); return; }
-      const result = await api.from("app_themes").select("theme_key,name,description,background_color,surface_color,primary_color,accent_color,text_primary_color,text_secondary_color,font_body,font_heading,graphic_url,border_style,button_style,radius,glow,motion_enabled,is_enabled,sort_order").eq("is_enabled", true).order("sort_order", { ascending: true });
+      const result = await api.from("app_themes").select("theme_key,name,description,background_color,surface_color,primary_color,accent_color,text_primary_color,text_secondary_color,font_body,font_heading,graphic_url,border_style,button_style,radius,glow,motion_enabled,border_color,border_opacity,border_width,shadow_color,shadow_opacity,shadow_blur,glass_opacity,backdrop_blur,theme_tokens,is_enabled,sort_order").eq("is_enabled", true).order("sort_order", { ascending: true });
       if (result.error) throw result.error;
       const rows = (result.data ?? []) as GlobalThemeRow[];
       if (!rows.length) { setConnected(true); return; }
@@ -141,6 +153,12 @@ export function GlobalThemeRuntime({ children }: { children: React.ReactNode }) 
     "--global-font-heading": theme.fontHeading,
     "--global-radius": `${theme.radius}px`,
     "--global-glow": `${theme.glow}px`,
+    "--global-border-style": theme.border,
+    "--global-button-style": theme.button,
+    "--global-card-radius": `${theme.cardTokens.radius ?? theme.radius}px`,
+    "--global-card-border-width": `${theme.cardTokens.borderWidth ?? 1}px`,
+    "--global-card-glow": `${theme.cardTokens.glow ?? theme.glow}px`,
+    "--global-card-sheen": theme.cardTokens.sheen === false ? "0" : "1",
     "--global-graphic": theme.graphicUrl ? `url(${theme.graphicUrl})` : "none",
   } as React.CSSProperties;
 
