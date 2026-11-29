@@ -322,31 +322,8 @@ body { @apply bg-background text-foreground; font-family:'Space Grotesk',sans-se
   box-shadow: inset 2px 0 #ff53cb, 0 0 18px rgba(190, 67, 255, .13) !important;
 }
 
-/* ORDER CONTROL · restrained room structure; color comes from ROOM 04 tokens below. */
-.order-control-room {
-  position: relative;
-  isolation: isolate;
-}
-.order-control-room .order-manual-bridge {
-  display: inline-flex;
-  align-items: center;
-  gap: .4rem;
-  border: 1px solid color-mix(in srgb, var(--global-accent) 24%, transparent);
-  border-radius: 999px;
-  padding: .35rem .62rem;
-  color: var(--global-text-muted);
-  background: color-mix(in srgb, var(--global-surface) 58%, transparent);
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: .04em;
-  transition: border-color .18s ease, background .18s ease, color .18s ease;
-}
-.order-control-room .order-manual-bridge:hover {
-  border-color: color-mix(in srgb, var(--global-accent) 58%, transparent);
-  color: var(--global-text);
-  background: color-mix(in srgb, var(--global-accent) 8%, var(--global-surface));
-}
-.order-control-room .order-manual-bridge:focus-visible { outline: 1px solid var(--global-accent); outline-offset: 3px; }
+/* ORDER CONTROL · structure only; visual tokens come from the central theme runtime. */
+.order-control-room { position: relative; isolation: isolate; }
 .order-control-room .order-filter-fields { align-items: stretch; }
 .order-control-room .filter-field { display: flex; flex: 0 1 11rem; min-width: min(100%, 10rem); flex-direction: column; align-items: stretch; gap: .35rem; border-radius: .8rem; padding: .55rem .65rem; font: 600 9px/1.2 'IBM Plex Mono', monospace; }
 .order-control-room .filter-field-date { flex-basis: 11rem; max-width: 12rem; }
@@ -504,54 +481,6 @@ body { @apply bg-background text-foreground; font-family:'Space Grotesk',sans-se
   .manual-primary-link, .order-manual-bridge { transition: none; }
 }
 
-
-/* ORDER CONTROL · no room-specific gradients, glow, or fixed palette. */
-.order-control-room .order-list-panel,
-.order-control-room .order-detail-card,
-.order-control-room .order-list-card,
-.order-control-room .order-parcel-result,
-.order-control-room .order-chat-match,
-.order-control-room .order-dna-card,
-.order-control-room .order-safety-radar,
-.order-control-room .order-summary-well,
-.order-control-room .order-original-well,
-.order-control-room .order-source-details {
-  border-color: color-mix(in srgb, var(--global-accent) 18%, transparent) !important;
-  background: color-mix(in srgb, var(--global-surface) 72%, transparent) !important;
-  box-shadow: none !important;
-}
-.order-control-room .order-list-panel > *:first-child,
-.order-control-room .order-detail-head {
-  border-color: color-mix(in srgb, var(--global-accent) 18%, transparent) !important;
-  background: color-mix(in srgb, var(--global-surface) 48%, transparent) !important;
-  box-shadow: none !important;
-}
-.order-control-room .order-list-card {
-  position: relative;
-  transition: border-color .18s ease, background .18s ease;
-}
-.order-control-room .order-list-card:hover,
-.order-control-room .order-list-card:focus-visible,
-.order-control-room .order-list-card-selected {
-  border-color: color-mix(in srgb, var(--global-accent) 54%, transparent) !important;
-  background: color-mix(in srgb, var(--global-accent) 7%, var(--global-surface)) !important;
-  box-shadow: inset 1px 0 0 var(--global-accent) !important;
-}
-.order-control-room .order-list-card-latest::after { display: none; }
-.order-control-room .order-safety-radar-grid,
-.order-control-room .order-safety-radar-marquee { opacity: .18; }
-.order-control-room .order-safety-radar-grid { background-image: linear-gradient(color-mix(in srgb, var(--global-accent) 10%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--global-accent) 10%, transparent) 1px, transparent 1px); }
-.order-control-room .order-safety-radar-marquee { color: color-mix(in srgb, var(--global-accent) 45%, transparent); }
-.order-control-room .order-detail-card section[aria-live="polite"]::before,
-.order-control-room > section[aria-live="polite"]::before { display: none; }
-.order-control-room .order-original-well:hover,
-.order-control-room .order-dna-card:hover,
-.order-control-room .order-parcel-result:hover,
-.order-control-room .order-chat-match:hover { transform: none; }
-
-@media (prefers-reduced-motion: reduce) {
-  .order-control-room .order-list-card { transition: none; }
-}
 
 /* NEON PAGE SIGNS — hand-drawn pink tubing, like a real neon wall sign */
 .page-holo-label { position:relative; isolation:isolate; min-height:42px; overflow:visible; border:0 !important; border-radius:38% 18% 34% 22% / 28% 24% 32% 26% !important; padding-inline:14px !important; color:#fff3fc !important; background:linear-gradient(145deg,#a90061 0%,#e50082 48%,#8b084f 100%) !important; box-shadow:inset 0 0 12px rgba(255,117,221,.42),0 0 8px rgba(255,46,188,.75),0 0 22px rgba(255,15,157,.42),0 8px 18px rgba(45,0,30,.38); transition:transform .22s ease,filter .22s ease,box-shadow .22s ease; }
@@ -1828,77 +1757,3 @@ body { @apply bg-background text-foreground; font-family:'Space Grotesk',sans-se
   color: var(--global-accent) !important;
   filter: none !important;
 }
-
-/* ORDER CONTROL TOKEN ROLES · primary carries structure; accent marks focus and status. */
-.global-theme-runtime .order-control-room .order-list-panel,
-.global-theme-runtime .order-control-room .order-detail-card,
-.global-theme-runtime .order-control-room .order-list-card,
-.global-theme-runtime .order-control-room .order-parcel-result,
-.global-theme-runtime .order-control-room .order-chat-match,
-.global-theme-runtime .order-control-room .order-dna-card,
-.global-theme-runtime .order-control-room .order-safety-radar,
-.global-theme-runtime .order-control-room .order-summary-well,
-.global-theme-runtime .order-control-room .order-original-well,
-.global-theme-runtime .order-control-room .order-source-details {
-  border-color: color-mix(in srgb, var(--global-primary) 22%, transparent) !important;
-}
-.global-theme-runtime .order-control-room .order-list-panel > *:first-child,
-.global-theme-runtime .order-control-room .order-detail-head {
-  border-color: color-mix(in srgb, var(--global-primary) 26%, transparent) !important;
-}
-.global-theme-runtime .order-control-room .order-list-card:hover,
-.global-theme-runtime .order-control-room .order-list-card:focus-visible,
-.global-theme-runtime .order-control-room .order-list-card-selected,
-.global-theme-runtime .order-control-room [data-state="active"] {
-  border-color: color-mix(in srgb, var(--global-accent) 58%, transparent) !important;
-  box-shadow: inset 1px 0 0 color-mix(in srgb, var(--global-accent) 76%, transparent) !important;
-}
-.global-theme-runtime .order-control-room [class*="text-pink-"],
-.global-theme-runtime .order-control-room [class*="text-fuchsia-"] {
-  color: var(--global-accent) !important;
-}
-.global-theme-runtime .order-control-room [class*="text-violet-"],
-.global-theme-runtime .order-control-room [class*="text-cyan-"],
-.global-theme-runtime .order-control-room [class*="text-sky-"],
-.global-theme-runtime .order-control-room [class*="text-emerald-"],
-.global-theme-runtime .order-control-room [class*="text-green-"] {
-  color: var(--global-primary) !important;
-}
-.global-theme-runtime .order-control-room [class*="text-amber-"],
-.global-theme-runtime .order-control-room [class*="text-orange-"],
-.global-theme-runtime .order-control-room [class*="text-rose-"] {
-  color: color-mix(in srgb, var(--global-accent) 76%, var(--global-text)) !important;
-}
-.global-theme-runtime .order-control-room [class*="border-pink-"],
-.global-theme-runtime .order-control-room [class*="border-fuchsia-"] {
-  border-color: color-mix(in srgb, var(--global-accent) 34%, transparent) !important;
-}
-.global-theme-runtime .order-control-room [class*="border-violet-"],
-.global-theme-runtime .order-control-room [class*="border-cyan-"],
-.global-theme-runtime .order-control-room [class*="border-sky-"],
-.global-theme-runtime .order-control-room [class*="border-emerald-"],
-.global-theme-runtime .order-control-room [class*="border-green-"] {
-  border-color: color-mix(in srgb, var(--global-primary) 24%, transparent) !important;
-}
-.global-theme-runtime .order-control-room [class*="border-amber-"],
-.global-theme-runtime .order-control-room [class*="border-orange-"],
-.global-theme-runtime .order-control-room [class*="border-rose-"] {
-  border-color: color-mix(in srgb, var(--global-accent) 34%, transparent) !important;
-}
-.global-theme-runtime .order-control-room [class*="bg-pink-"],
-.global-theme-runtime .order-control-room [class*="bg-fuchsia-"] {
-  background-color: color-mix(in srgb, var(--global-accent) 10%, var(--global-surface)) !important;
-}
-.global-theme-runtime .order-control-room [class*="bg-violet-"],
-.global-theme-runtime .order-control-room [class*="bg-cyan-"],
-.global-theme-runtime .order-control-room [class*="bg-sky-"],
-.global-theme-runtime .order-control-room [class*="bg-emerald-"],
-.global-theme-runtime .order-control-room [class*="bg-green-"] {
-  background-color: color-mix(in srgb, var(--global-primary) 8%, var(--global-surface)) !important;
-}
-.global-theme-runtime .order-control-room [class*="bg-amber-"],
-.global-theme-runtime .order-control-room [class*="bg-orange-"],
-.global-theme-runtime .order-control-room [class*="bg-rose-"] {
-  background-color: color-mix(in srgb, var(--global-accent) 9%, var(--global-surface)) !important;
-}
-.global-theme-runtime .order-control-room [class*="shadow-"] { box-shadow: none !important; }
