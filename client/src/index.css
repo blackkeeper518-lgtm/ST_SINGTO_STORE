@@ -1719,6 +1719,78 @@ body { @apply bg-background text-foreground; font-family:'Space Grotesk',sans-se
 .global-theme-runtime .st-runtime-room .status-chip {
   box-shadow: none !important;
 }
+
+/* THEME CARD HIERARCHY · headers carry the active theme; content recedes into tinted surfaces. */
+.global-theme-runtime .order-list-panel > [data-slot="card-header"],
+.global-theme-runtime .order-detail-card > [data-slot="card-header"] {
+  background: linear-gradient(110deg,
+    color-mix(in srgb, var(--global-primary) 18%, var(--global-surface)) 0%,
+    color-mix(in srgb, var(--global-accent) 13%, var(--global-surface)) 62%,
+    color-mix(in srgb, var(--global-surface) 92%, var(--global-bg)) 100%) !important;
+  border-bottom-color: color-mix(in srgb, var(--global-primary) 42%, transparent) !important;
+  box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--global-accent) 20%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--global-primary) 12%, transparent) !important;
+}
+.global-theme-runtime .order-list-panel > [data-slot="card-header"] [data-slot="card-title"],
+.global-theme-runtime .order-detail-card > [data-slot="card-header"] [data-slot="card-title"] {
+  color: color-mix(in srgb, var(--global-text) 88%, var(--global-primary)) !important;
+}
+.global-theme-runtime .order-list-panel > [data-slot="card-header"] [data-slot="card-title"] > span:first-child > span,
+.global-theme-runtime .order-detail-card > [data-slot="card-header"] [data-slot="card-title"] > span:first-child > span {
+  color: var(--global-accent) !important;
+}
+
+.global-theme-runtime .signal-metric {
+  color: var(--global-primary) !important;
+  border-color: color-mix(in srgb, var(--global-primary) 38%, transparent) !important;
+  background: linear-gradient(145deg,
+    color-mix(in srgb, var(--global-primary) 15%, var(--global-surface)) 0%,
+    color-mix(in srgb, var(--global-accent) 9%, var(--global-bg)) 100%) !important;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--global-accent) 20%, transparent),
+    0 0 18px color-mix(in srgb, var(--global-primary) 10%, transparent) !important;
+}
+.global-theme-runtime .signal-metric::before {
+  background: linear-gradient(115deg,
+    color-mix(in srgb, var(--global-primary) 22%, transparent),
+    color-mix(in srgb, var(--global-accent) 12%, transparent) 58%,
+    transparent 82%) !important;
+  opacity: .8;
+}
+.global-theme-runtime .signal-metric::after {
+  background: var(--global-accent) !important;
+  opacity: .1 !important;
+  filter: blur(22px) !important;
+  box-shadow: 0 0 28px color-mix(in srgb, var(--global-accent) 55%, transparent) !important;
+}
+.global-theme-runtime .signal-metric:hover {
+  border-color: color-mix(in srgb, var(--global-accent) 58%, transparent) !important;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--global-accent) 28%, transparent),
+    0 0 24px color-mix(in srgb, var(--global-accent) 18%, transparent) !important;
+}
+
+.global-theme-runtime .order-list-card {
+  background: linear-gradient(135deg,
+    color-mix(in srgb, var(--global-primary) 6%, var(--global-surface)),
+    color-mix(in srgb, var(--global-accent) 4%, var(--global-bg))) !important;
+  border-color: color-mix(in srgb, var(--global-primary) 20%, transparent) !important;
+}
+.global-theme-runtime .order-list-card:hover,
+.global-theme-runtime .order-list-card-selected {
+  background: linear-gradient(135deg,
+    color-mix(in srgb, var(--global-primary) 13%, var(--global-surface)),
+    color-mix(in srgb, var(--global-accent) 12%, var(--global-bg))) !important;
+  border-color: color-mix(in srgb, var(--global-accent) 62%, transparent) !important;
+}
+.global-theme-runtime .order-summary-well,
+.global-theme-runtime .order-original-well,
+.global-theme-runtime .order-source-details {
+  background: linear-gradient(145deg,
+    color-mix(in srgb, var(--global-primary) 7%, var(--global-surface)),
+    color-mix(in srgb, var(--global-accent) 5%, var(--global-bg))) !important;
+  border-color: color-mix(in srgb, var(--global-accent) 24%, transparent) !important;
+  box-shadow: none !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .global-theme-runtime::after { animation: none; }
 }
