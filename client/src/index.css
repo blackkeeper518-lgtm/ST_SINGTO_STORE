@@ -2107,3 +2107,18 @@ body { @apply bg-background text-foreground; font-family:'Space Grotesk',sans-se
   box-shadow: none !important;
   color: var(--global-text) !important;
 }
+
+/* SIDEBAR ACTIVE MARKER · one crisp hairline, no stacked vertical glow. */
+.global-theme-runtime [data-slot="sidebar-menu-button"] {
+  border: 1px solid transparent !important;
+  box-shadow: none !important;
+}
+.global-theme-runtime [data-slot="sidebar-menu-button"][data-active="true"] {
+  background: color-mix(in srgb, var(--global-surface) 58%, transparent) !important;
+  border-color: color-mix(in srgb, var(--global-accent) 24%, transparent) !important;
+  box-shadow: inset 1px 0 0 color-mix(in srgb, var(--global-accent) 78%, transparent) !important;
+}
+.global-theme-runtime [data-slot="sidebar-menu-button"][data-active="true"] svg {
+  color: var(--global-accent) !important;
+  filter: none !important;
+}
