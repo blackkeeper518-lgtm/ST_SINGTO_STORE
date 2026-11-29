@@ -1849,14 +1849,52 @@ body { @apply bg-background text-foreground; font-family:'Space Grotesk',sans-se
 /* SIDEBAR ACTIVE MARKER · one crisp hairline, no stacked vertical glow. */
 .global-theme-runtime [data-slot="sidebar-menu-button"] {
   border: 1px solid transparent !important;
+  background: transparent !important;
   box-shadow: none !important;
 }
 .global-theme-runtime [data-slot="sidebar-menu-button"][data-active="true"] {
-  background: color-mix(in srgb, var(--global-surface) 58%, transparent) !important;
-  border-color: color-mix(in srgb, var(--global-accent) 24%, transparent) !important;
-  box-shadow: inset 1px 0 0 color-mix(in srgb, var(--global-accent) 78%, transparent) !important;
+  background: color-mix(in srgb, var(--global-surface) 84%, var(--global-bg)) !important;
+  border-color: color-mix(in srgb, var(--global-accent) 46%, transparent) !important;
+  box-shadow: inset 2px 0 0 color-mix(in srgb, var(--global-accent) 88%, transparent),
+    0 0 14px color-mix(in srgb, var(--global-accent) 10%, transparent) !important;
 }
 .global-theme-runtime [data-slot="sidebar-menu-button"][data-active="true"] svg {
   color: var(--global-accent) !important;
   filter: none !important;
+}
+
+/* PRIMARY FRAME HIERARCHY · large shells get a crisp 2px theme edge; the hero leads the page. */
+.global-theme-runtime .order-control-room > header,
+.global-theme-runtime .order-control-room .order-list-panel,
+.global-theme-runtime .order-control-room .order-detail-card {
+  border-width: 2px !important;
+  border-color: color-mix(in srgb, var(--global-primary) 42%, transparent) !important;
+}
+.global-theme-runtime .order-control-room > header {
+  background: linear-gradient(112deg,
+    color-mix(in srgb, var(--global-primary) 24%, var(--global-surface)) 0%,
+    color-mix(in srgb, var(--global-accent) 22%, var(--global-surface)) 52%,
+    color-mix(in srgb, var(--global-surface) 88%, var(--global-bg)) 100%) !important;
+  border-color: color-mix(in srgb, var(--global-accent) 64%, transparent) !important;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 16%, transparent),
+    inset 0 -1px 0 color-mix(in srgb, var(--global-primary) 48%, transparent),
+    0 0 26px color-mix(in srgb, var(--global-accent) 14%, transparent) !important;
+}
+.global-theme-runtime .order-control-room > header::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(108deg, transparent 20%, color-mix(in srgb, #fff 14%, var(--global-accent)) 46%, transparent 66%);
+  opacity: .22;
+  transform: translateX(-72%);
+  animation: theme-card-sheen 10s ease-in-out infinite;
+}
+.global-theme-runtime .order-control-room > header > * {
+  position: relative;
+  z-index: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .global-theme-runtime .order-control-room > header::after { animation: none; }
 }
