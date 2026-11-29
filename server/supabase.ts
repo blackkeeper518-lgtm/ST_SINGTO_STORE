@@ -81,6 +81,11 @@ const STAFF_READ_COLUMNS: Record<string, ReadonlySet<string>> = {
   "tracking:thailand_address_master": new Set(["district", "amphoe", "province", "zipcode"]),
   "vault:thailand_address_master": new Set(["district", "amphoe", "province", "zipcode"]),
   "vault:sales_script_cards": new Set(["id", "sku", "title", "subtitle", "script_text", "ai_context", "ai_instruction", "blocks_json", "status", "version", "updated_at"]),
+  "vault:app_themes": new Set([
+    "theme_key", "name", "description", "background_color", "surface_color", "primary_color", "accent_color",
+    "text_primary_color", "text_secondary_color", "font_body", "font_heading", "graphic_url", "border_style",
+    "button_style", "radius", "glow", "motion_enabled", "is_enabled", "sort_order",
+  ]),
   // Daily summaries are read-only views. Keep these explicit so staff can use
   // the pages without gaining wildcard access to operational or token fields.
   "main:🌟GENESIS_xXx_HISTORY": new Set([
