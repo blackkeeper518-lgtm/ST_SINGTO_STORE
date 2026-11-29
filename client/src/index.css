@@ -1898,3 +1898,51 @@ body { @apply bg-background text-foreground; font-family:'Space Grotesk',sans-se
 @media (prefers-reduced-motion: reduce) {
   .global-theme-runtime .order-control-room > header::after { animation: none; }
 }
+
+/* ORDER CONTROL DETAIL TOKENS · remove leftover utility-palette borders; reserve vivid color for status chips. */
+.global-theme-runtime .order-control-room [class*="border-cyan-"],
+.global-theme-runtime .order-control-room [class*="border-violet-"],
+.global-theme-runtime .order-control-room [class*="border-pink-"],
+.global-theme-runtime .order-control-room [class*="border-fuchsia-"],
+.global-theme-runtime .order-control-room [class*="border-emerald-"] {
+  border-color: color-mix(in srgb, var(--global-primary) 24%, transparent) !important;
+}
+.global-theme-runtime .order-control-room [class*="border-pink-"],
+.global-theme-runtime .order-control-room [class*="border-fuchsia-"] {
+  border-color: color-mix(in srgb, var(--global-accent) 28%, transparent) !important;
+}
+.global-theme-runtime .order-control-room [class*="bg-cyan-"],
+.global-theme-runtime .order-control-room [class*="bg-violet-"],
+.global-theme-runtime .order-control-room [class*="bg-emerald-"] {
+  background-color: color-mix(in srgb, var(--global-primary) 8%, transparent) !important;
+}
+.global-theme-runtime .order-control-room [class*="bg-pink-"],
+.global-theme-runtime .order-control-room [class*="bg-fuchsia-"] {
+  background-color: color-mix(in srgb, var(--global-accent) 9%, transparent) !important;
+}
+
+/* Status chips stay intentionally vivid; they are the semantic color accents in the room. */
+.global-theme-runtime .order-control-room button.order-list-card span.rounded-full,
+.global-theme-runtime .order-control-room [class*="rounded-full"][class*="border-orange-"],
+.global-theme-runtime .order-control-room [class*="rounded-full"][class*="border-cyan-"],
+.global-theme-runtime .order-control-room [class*="rounded-full"][class*="border-emerald-"],
+.global-theme-runtime .order-control-room [class*="rounded-full"][class*="border-amber-"],
+.global-theme-runtime .order-control-room [class*="rounded-full"][class*="border-rose-"] {
+  border-color: color-mix(in srgb, var(--global-accent) 76%, #fff 8%) !important;
+  background-color: color-mix(in srgb, var(--global-accent) 20%, transparent) !important;
+  color: color-mix(in srgb, var(--global-accent) 76%, #fff) !important;
+  text-shadow: 0 0 9px color-mix(in srgb, var(--global-accent) 58%, transparent);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--global-accent) 18%, transparent) !important;
+}
+.global-theme-runtime .order-control-room [class*="rounded-full"][class*="border-emerald-"],
+.global-theme-runtime .order-control-room [class*="rounded-full"][class*="border-cyan-"] {
+  border-color: color-mix(in srgb, var(--global-primary) 82%, #fff 8%) !important;
+  background-color: color-mix(in srgb, var(--global-primary) 20%, transparent) !important;
+  color: color-mix(in srgb, var(--global-primary) 78%, #fff) !important;
+  text-shadow: 0 0 9px color-mix(in srgb, var(--global-primary) 58%, transparent);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--global-primary) 18%, transparent) !important;
+}
+.global-theme-runtime .order-control-room .order-safety-radar [class*="rounded-full"] {
+  text-shadow: none;
+  box-shadow: none !important;
+}
