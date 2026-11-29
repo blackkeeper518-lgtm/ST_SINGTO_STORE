@@ -2634,3 +2634,30 @@ body { @apply bg-background text-foreground; font-family:'Space Grotesk',sans-se
 @media (prefers-reduced-motion: reduce) {
   .global-theme-runtime::after { opacity: .04; }
 }
+
+/* HAIRLINE CARD EDGES · boundaries stay quiet; neon appears only on interaction. */
+.global-theme-runtime .chat-cosmos-shell [data-slot="card"],
+.global-theme-runtime .chat-cosmos-shell .chat-tools-panel,
+.global-theme-runtime .order-control-room .signal-metric,
+.global-theme-runtime .order-control-room .order-list-panel,
+.global-theme-runtime .order-control-room .order-detail-card,
+.global-theme-runtime .order-control-room .order-list-card,
+.global-theme-runtime .daily-order-summary-room [data-slot="card"],
+.global-theme-runtime .daily-order-summary-room article,
+.global-theme-runtime .st-runtime-room > header {
+  border-width: 1px !important;
+  border-color: color-mix(in srgb, var(--global-accent) 18%, transparent) !important;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 3%, transparent), 0 6px 18px rgba(0,0,0,.24) !important;
+}
+.global-theme-runtime .chat-cosmos-shell [data-slot="card"]:hover,
+.global-theme-runtime .order-control-room .signal-metric:hover,
+.global-theme-runtime .order-control-room .order-list-card:hover,
+.global-theme-runtime .daily-order-summary-room article:hover,
+.global-theme-runtime .order-control-room .order-list-card-selected {
+  border-color: color-mix(in srgb, var(--global-accent) 46%, transparent) !important;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--global-accent) 16%, transparent), 0 0 10px color-mix(in srgb, var(--global-accent) 10%, transparent) !important;
+}
+.global-theme-runtime .chat-cosmos-shell .neon-sign,
+.global-theme-runtime .chat-cosmos-shell button[type="submit"] {
+  box-shadow: 0 0 10px color-mix(in srgb, var(--global-accent) 12%, transparent) !important;
+}
