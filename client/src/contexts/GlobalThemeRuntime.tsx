@@ -167,7 +167,7 @@ export function GlobalThemeRuntime({ children }: { children: React.ReactNode }) 
     "--global-graphic": theme.graphicUrl ? `url(${theme.graphicUrl})` : "none",
   } as React.CSSProperties;
 
-  return <GlobalThemeContext.Provider value={{ theme, themes, loading, connected, selectTheme, refreshThemes }}><div className="global-theme-runtime" data-global-theme={theme.themeKey} style={style}>{children}</div></GlobalThemeContext.Provider>;
+  return <GlobalThemeContext.Provider value={{ theme, themes, loading, connected, selectTheme, refreshThemes }}><div className="global-theme-runtime" data-global-theme={theme.themeKey} data-global-border={theme.border} style={style}>{children}</div></GlobalThemeContext.Provider>;
 }
 
 export function useGlobalThemeRuntime() {

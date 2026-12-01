@@ -1859,6 +1859,29 @@ body { @apply bg-background text-foreground; font-family:'Space Grotesk',sans-se
   color: var(--global-accent) !important;
   filter: none !important;
 }
+.global-theme-runtime [data-slot="sidebar-inner"],
+.global-theme-runtime [data-slot="sidebar-menu-button"],
+.global-theme-runtime [data-slot="sidebar-header"],
+.global-theme-runtime [data-slot="sidebar-footer"] {
+  font-family: var(--global-font-body), system-ui, sans-serif !important;
+}
+.global-theme-runtime [data-slot="sidebar-menu-button"] span,
+.global-theme-runtime [data-slot="sidebar-header"] span,
+.global-theme-runtime [data-slot="sidebar-footer"] p {
+  color: inherit !important;
+  text-shadow: 0 0 calc(var(--global-card-glow, var(--global-glow)) * .35) color-mix(in srgb, var(--global-accent) 28%, transparent);
+}
+.global-theme-runtime[data-global-border="neon"] [data-slot="sidebar-inner"] {
+  border-right: var(--global-card-border-width, 1px) solid var(--global-primary) !important;
+  box-shadow: 8px 0 calc(var(--global-card-glow, var(--global-glow)) * 1.8) color-mix(in srgb, var(--global-primary) 28%, transparent), inset -1px 0 var(--global-accent) !important;
+}
+.global-theme-runtime[data-global-border="hud"] [data-slot="sidebar-inner"] { border-right: var(--global-card-border-width, 1px) solid color-mix(in srgb, var(--global-accent) 72%, transparent) !important; box-shadow: inset -1px 0 var(--global-accent), 8px 0 var(--global-card-glow, var(--global-glow)) color-mix(in srgb, var(--global-primary) 20%, transparent) !important; }
+.global-theme-runtime[data-global-border="rail"] [data-slot="sidebar-inner"] { border-right: 3px solid var(--global-accent) !important; box-shadow: 8px 0 var(--global-card-glow, var(--global-glow)) color-mix(in srgb, var(--global-primary) 22%, transparent) !important; }
+.global-theme-runtime[data-global-border="minimal"] [data-slot="sidebar-inner"] { box-shadow: none !important; }
+.global-theme-runtime[data-global-border="neon"] [data-slot="sidebar-menu-button"][data-active="true"] { border-radius: calc(var(--global-card-radius, var(--global-radius)) * .72) !important; box-shadow: inset 3px 0 var(--global-accent), 0 0 calc(var(--global-card-glow, var(--global-glow)) * 1.6) color-mix(in srgb, var(--global-primary) 34%, transparent) !important; }
+.global-theme-runtime[data-global-border="hud"] [data-slot="sidebar-menu-button"][data-active="true"] { border-radius: 0 var(--global-card-radius, var(--global-radius)) 0 var(--global-card-radius, var(--global-radius)) !important; box-shadow: inset 3px 0 var(--global-accent), 0 0 var(--global-card-glow, var(--global-glow)) color-mix(in srgb, var(--global-primary) 28%, transparent) !important; }
+.global-theme-runtime[data-global-border="rail"] [data-slot="sidebar-menu-button"][data-active="true"] { border-radius: 0 !important; border-left: 4px solid var(--global-accent) !important; }
+.global-theme-runtime[data-global-border="minimal"] [data-slot="sidebar-menu-button"][data-active="true"] { box-shadow: none !important; }
 
 /* PRIMARY FRAME HIERARCHY · large shells get a crisp 2px theme edge; the hero leads the page. */
 .global-theme-runtime .order-control-room > header,
