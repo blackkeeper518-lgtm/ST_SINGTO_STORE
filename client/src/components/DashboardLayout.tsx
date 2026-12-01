@@ -245,7 +245,7 @@ function DashboardLayoutContent({ children, setSidebarWidth }: DashboardLayoutCo
     playChatNotificationSound();
   };
   const activeMenuItem = menuItems.find(item => item.path === location);
-  const roomLabel = location === "/blackbox" ? "💀 BLACKBOX · ห้องตรวจออเดอร์" : activeMenuItem?.label ?? "BB STORE";
+  const roomLabel = location === "/blackbox" ? "💀 BLACKBOX · ห้องตรวจออเดอร์" : activeMenuItem?.label ?? "ST SINGTO STORE";
   const roomHint = location === "/blackbox" ? "อ่านเหตุผล · route · หลักฐานจาก n8n" : "ศูนย์ควบคุมออเดอร์";
   const isMobile = useIsMobile();
   useEffect(() => { setThemeSoundProfile(theme.themeKey); }, [theme.themeKey]);
