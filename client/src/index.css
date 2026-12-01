@@ -1645,6 +1645,32 @@ body { @apply bg-background text-foreground; font-family:'Space Grotesk',sans-se
 .mobile-inbox-page.mobile-inbox-themed .mobile-inbox-message { border-color: color-mix(in srgb, var(--depth-primary) 29%, transparent); }
 .mobile-inbox-page.mobile-inbox-themed .mobile-inbox-message-row.is-outgoing .mobile-inbox-message { border-color: color-mix(in srgb, var(--depth-accent) 72%, transparent); box-shadow: 0 8px 26px color-mix(in srgb, var(--depth-accent) 21%, transparent), inset 0 1px 0 rgba(255,255,255,.1); }
 .mobile-inbox-page.mobile-inbox-themed .mobile-inbox-bottom-nav { border-color: color-mix(in srgb, var(--depth-primary) 32%, transparent); box-shadow: 0 -10px 30px rgba(0,0,0,.32), inset 0 1px 0 color-mix(in srgb, var(--depth-primary) 34%, transparent); }
+.mobile-inbox-page.mobile-inbox-themed .mobile-inbox-bottom-nav button {
+  height:48px;
+  min-width:72px;
+  border:1px solid color-mix(in srgb, var(--depth-primary) 38%, transparent);
+  border-radius:12px 4px 12px 4px;
+  background:linear-gradient(145deg, color-mix(in srgb, var(--depth-surface) 92%, var(--depth-primary) 8%), color-mix(in srgb, var(--depth-bg) 88%, var(--depth-accent) 12%));
+  color:color-mix(in srgb, var(--depth-primary) 72%, white 28%);
+  text-shadow:0 0 8px color-mix(in srgb, var(--depth-primary) 72%, transparent);
+  box-shadow:0 0 10px color-mix(in srgb, var(--depth-primary) 14%, transparent), inset 0 1px 0 rgba(255,255,255,.08);
+  transition:border-color .18s ease, box-shadow .18s ease, color .18s ease, transform .18s ease;
+}
+.mobile-inbox-page.mobile-inbox-themed .mobile-inbox-bottom-nav button:hover,
+.mobile-inbox-page.mobile-inbox-themed .mobile-inbox-bottom-nav button:focus-visible {
+  border-color:color-mix(in srgb, var(--depth-accent) 78%, white 8%);
+  color:color-mix(in srgb, var(--depth-accent) 82%, white 18%);
+  box-shadow:0 0 16px color-mix(in srgb, var(--depth-accent) 28%, transparent), inset 0 1px 0 rgba(255,255,255,.14);
+  outline:none;
+}
+.mobile-inbox-page.mobile-inbox-themed .mobile-inbox-bottom-nav button.is-active {
+  border-color:color-mix(in srgb, var(--depth-accent) 86%, white 8%);
+  background:linear-gradient(135deg, color-mix(in srgb, var(--depth-primary) 24%, var(--depth-surface)), color-mix(in srgb, var(--depth-accent) 20%, var(--depth-bg)));
+  color:color-mix(in srgb, var(--depth-accent) 82%, white 18%);
+  box-shadow:0 0 18px color-mix(in srgb, var(--depth-accent) 32%, transparent), inset 0 1px 0 rgba(255,255,255,.18);
+}
+.mobile-inbox-page.mobile-inbox-themed .mobile-inbox-bottom-nav button svg { filter:drop-shadow(0 0 5px color-mix(in srgb, var(--depth-primary) 68%, transparent)); }
+.mobile-inbox-page.mobile-inbox-themed .mobile-inbox-bottom-nav button.is-active svg { filter:drop-shadow(0 0 9px var(--depth-accent)); }
 
 /* Secret Gallery · Darkside Theme Studio visual system */
 .secret-gallery-page {
