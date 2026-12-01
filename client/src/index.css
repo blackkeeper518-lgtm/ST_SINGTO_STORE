@@ -3959,7 +3959,7 @@ body { @apply bg-background text-foreground; font-family:'Space Grotesk',sans-se
   color: #080713;
   filter: drop-shadow(0 1px 2px rgba(0,0,0,.8));
 }
-.global-theme-runtime .bb-sidebar-brand-mark {
+.global-theme-runtime .st-sidebar-brand-mark {
   position: relative;
   display: grid;
   width: 32px;
@@ -3972,7 +3972,7 @@ body { @apply bg-background text-foreground; font-family:'Space Grotesk',sans-se
   background: radial-gradient(circle at 28% 18%, color-mix(in srgb, var(--global-primary) 68%, white), #080815 72%);
   box-shadow: 0 0 14px color-mix(in srgb, var(--global-primary) 62%, transparent), inset 0 1px 1px rgba(255,255,255,.45), inset 0 -5px 10px rgba(0,0,0,.6);
 }
-.global-theme-runtime .bb-sidebar-brand-mark::after {
+.global-theme-runtime .st-sidebar-brand-mark::after {
   content: "";
   position: absolute;
   inset: 2px;
@@ -3980,7 +3980,7 @@ body { @apply bg-background text-foreground; font-family:'Space Grotesk',sans-se
   background: linear-gradient(145deg, rgba(255,255,255,.22), transparent 30%, rgba(0,0,0,.48));
   pointer-events: none;
 }
-.global-theme-runtime .bb-sidebar-brand-mark img {
+.global-theme-runtime .st-sidebar-brand-mark img {
   position: relative;
   z-index: 1;
   width: 25px;
@@ -4018,7 +4018,7 @@ body { @apply bg-background text-foreground; font-family:'Space Grotesk',sans-se
 
 
 /* Rotating light pin around the original top-left room mark. */
-.global-theme-runtime .bb-sidebar-brand-mark::before {
+.global-theme-runtime .st-sidebar-brand-mark::before {
   content: "";
   position: absolute;
   z-index: 0;
@@ -4027,7 +4027,7 @@ body { @apply bg-background text-foreground; font-family:'Space Grotesk',sans-se
   background: conic-gradient(from 0deg, transparent 0 55%, color-mix(in srgb, var(--global-accent) 90%, white) 66%, transparent 76% 100%);
   animation: bb-sidebar-pin-spin 3.8s linear infinite;
 }
-.global-theme-runtime .bb-sidebar-brand-mark > svg {
+.global-theme-runtime .st-sidebar-brand-mark > svg {
   position: relative;
   z-index: 1;
   color: color-mix(in srgb, var(--global-accent) 82%, white);
@@ -4040,17 +4040,17 @@ body { @apply bg-background text-foreground; font-family:'Space Grotesk',sans-se
   filter: drop-shadow(0 1px 2px rgba(0,0,0,.65));
 }
 @keyframes bb-sidebar-pin-spin { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) { .global-theme-runtime .bb-sidebar-brand-mark::before { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .global-theme-runtime .st-sidebar-brand-mark::before { animation: none; } }
 
 
 /* BB pin button · visible rotating halo, while the original icon stays still. */
-.global-theme-runtime .bb-sidebar-brand-mark {
+.global-theme-runtime .st-sidebar-brand-mark {
   overflow: visible;
   z-index: 0;
   border-color: color-mix(in srgb, var(--global-primary) 66%, white 8%);
   background: radial-gradient(circle at 30% 22%, color-mix(in srgb, var(--global-primary) 42%, white), color-mix(in srgb, var(--global-surface) 88%, #070611) 62%, #05040b 100%);
 }
-.global-theme-runtime .bb-sidebar-brand-mark::before {
+.global-theme-runtime .st-sidebar-brand-mark::before {
   content: "";
   position: absolute;
   z-index: 1;
@@ -4063,8 +4063,8 @@ body { @apply bg-background text-foreground; font-family:'Space Grotesk',sans-se
   mask-composite: exclude;
   animation: bb-sidebar-pin-spin 2.8s linear infinite;
 }
-.global-theme-runtime .bb-sidebar-brand-mark::after { z-index: 2; inset: 2px; background: linear-gradient(145deg, rgba(255,255,255,.24), transparent 30%, rgba(0,0,0,.5)); }
-.global-theme-runtime .bb-sidebar-brand-mark > svg { z-index: 3; }
+.global-theme-runtime .st-sidebar-brand-mark::after { z-index: 2; inset: 2px; background: linear-gradient(145deg, rgba(255,255,255,.24), transparent 30%, rgba(0,0,0,.5)); }
+.global-theme-runtime .st-sidebar-brand-mark > svg { z-index: 3; }
 
 /* Transparent glass navigation and neon order labels. */
 .global-theme-runtime .ops-console-sidebar,
@@ -4243,11 +4243,11 @@ body { @apply bg-background text-foreground; font-family:'Space Grotesk',sans-se
   .global-theme-runtime .ops-console-sidebar [data-slot="sidebar-inner"],
   .global-theme-runtime .ops-console-topbar { background: color-mix(in srgb, var(--global-bg) var(--appearance-chrome-opacity, 42%), transparent) !important; }
 }
-.global-theme-runtime .bb-sidebar-brand-mark { overflow: hidden !important; }
-.global-theme-runtime .bb-sidebar-brand-mark::before { inset: -1px !important; }
+.global-theme-runtime .st-sidebar-brand-mark { overflow: hidden !important; }
+.global-theme-runtime .st-sidebar-brand-mark::before { inset: -1px !important; }
 
 /* The desktop BB mark uses the original BB icon asset; the halo remains the only moving layer. */
-.global-theme-runtime .bb-sidebar-brand-mark > img { position: relative; z-index: 3; width: 25px; height: 25px; object-fit: cover; border-radius: 8px; }
+.global-theme-runtime .st-sidebar-brand-mark > img { position: relative; z-index: 3; width: 25px; height: 25px; object-fit: cover; border-radius: 8px; }
 
 /* Apply the selected Appearance Control edge to every Order Control card surface. */
 @media (min-width: 768px) {
