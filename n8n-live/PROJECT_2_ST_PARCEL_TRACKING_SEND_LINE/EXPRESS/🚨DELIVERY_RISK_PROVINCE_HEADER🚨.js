@@ -180,7 +180,7 @@ function buildRiskHeader({ status, province, postcodeText, orderReference, match
     return [
       '🚨 RISK DESTINATION ALERT 🚨',
       '━━━━━━━━━━━━━━━━━━━━',
-      
+
       '⚠ ปลายทางอยู่ในกลุ่มพื้นที่เสี่ยง ⚠ ',
       ` 🗺 จังหวัด: ${province}`,
       `📮 รหัสไปรษณีย์: ${postcodeText}`,

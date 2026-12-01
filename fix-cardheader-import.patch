@@ -12,7 +12,7 @@ index c8b6a00..a36a660 100644
 --- a/client/src/pages/OrderControl.tsx
 +++ b/client/src/pages/OrderControl.tsx
 @@ -25,7 +25,7 @@
- 
+
  import { Badge } from "@/components/ui/badge";
  import { Button } from "@/components/ui/button";
 -import { Card, CardContent } from "@/components/ui/card";
@@ -20,6 +20,6 @@ index c8b6a00..a36a660 100644
  import { Input } from "@/components/ui/input";
  import { trpc } from "@/lib/trpc";
  import { getActiveCamp, readBbOrderEvidence, readBbOrderEvidenceBatch, readCanonicalOrders } from "@/lib/canonical";
--- 
+--
 2.43.0
 

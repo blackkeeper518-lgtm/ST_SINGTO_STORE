@@ -5,12 +5,12 @@
 // ⚙️ [CONFIG] ตั้งค่าจำนวนวันย้อนหลังที่ต้องการดึง (0 = เฉพาะวันนี้เท่านั้น, 1 = ย้อนหลัง 1 วัน)
 
 // ⚙️ [CONFIG] ตั้งค่าจำนวนวันย้อนหลังที่ต้องการดึง (0 = เฉพาะวันนี้เท่านั้น, 1 = ย้อนหลัง 1 วัน)
-const DAYS_LOOKBACK = 1; 
+const DAYS_LOOKBACK = 1;
 
 const MASTERCONFIG = [
-  { "page_index": "ST_01", "page_id": "103411062505149", "page_name": "🎀BBεїзเบอร์หนึ่งสโตร์", "assigned_agent": "#ไนท์รา", "assigned_hashtag": "🔮#ST_ORDER_01" },
-  { "page_index": "ST_02", "page_id": "113923148350742", "page_name": "🎶BB ↠ STORE", "assigned_agent": "#Venika", "assigned_hashtag": "🔮#ST_ORDER_02" },
-  { "page_index": "ST_03", "page_id": "111414924711459", "page_name": "🍇BBสโตร์.", "assigned_agent": "#Mali", "assigned_hashtag": "🔮#ST_ORDER_03" },
+  { "page_index": "ST_01", "page_id": "103411062505149", "page_name": "🎀STεїзเบอร์หนึ่งสโตร์", "assigned_agent": "#ไนท์รา", "assigned_hashtag": "🔮#ST_ORDER_01" },
+  { "page_index": "ST_02", "page_id": "113923148350742", "page_name": "🎶ST ↠ STORE", "assigned_agent": "#Venika", "assigned_hashtag": "🔮#ST_ORDER_02" },
+  { "page_index": "ST_03", "page_id": "111414924711459", "page_name": "🍇STสโตร์.", "assigned_agent": "#Mali", "assigned_hashtag": "🔮#ST_ORDER_03" },
   { "page_index": "ST_04", "page_id": "1047257891810878", "page_name": "💗Bb store๐", "assigned_agent": "#🍉TANGMO", "assigned_hashtag": "🔮#ST_ORDER_04" },
   { "page_index": "ST_05", "page_id": "1064404466767377", "page_name": "เจ๊บี 🅱🅱", "assigned_agent": "#👑เจ๊บี", "assigned_hashtag": "🔮#ST_ORDER_05" },
   { "page_index": "ST_06", "page_id": "1235719106287717", "page_name": "🛒ร้าน:เจ๊บี", "assigned_agent": "#🍀ใบบัว", "assigned_hashtag": "🔮#ST_ORDER_06" },
@@ -28,7 +28,7 @@ function formatThaiDateTime(ms) {
   if (!Number.isFinite(ms)) return { full: "DATA_MISSING", display: "00:00", message_time_display: "00:00" };
   const date = new Date(ms);
   const now = new Date();
-  
+
   const options = { timeZone: 'Asia/Bangkok', hour12: false };
   const day = date.toLocaleDateString('en-US', { ...options, day: '2-digit' });
   const month = date.toLocaleDateString('en-US', { ...options, month: '2-digit' });
@@ -38,7 +38,7 @@ function formatThaiDateTime(ms) {
 
   const isToday = date.toLocaleDateString('en-US', options) === now.toLocaleDateString('en-US', options);
   const displaySmart = isToday ? clockShort : `${day}/${month} ${clockShort}`;
-  
+
   const full = date.toLocaleString('th-TH', {
     timeZone: 'Asia/Bangkok', year: 'numeric', month: '2-digit', day: '2-digit',
     hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false,
@@ -189,7 +189,7 @@ for (const item of $input.all()) {
   for (const conv of conversations) {
     if (!conv?.id) continue;
     const participants = conv.participants?.data || conv.participants || [];
-    
+
     let pageConfig = null;
     for (const p of participants) {
       if (PAGE_MAP.has(String(p.id))) {
@@ -263,7 +263,7 @@ for (const item of $input.all()) {
       const isPage = senderId === String(pageConfig.page_id) || message?.is_echo === true;
       const attach = getAttachments(message);
       const textRaw = clean(message?.message || message?.text);
-      
+
       let finalText = textRaw;
       if (!finalText) {
         finalText = attach.type === 'sticker' ? '[สติกเกอร์]' : (attach.has ? '[รูปภาพ]' : '');
@@ -276,7 +276,7 @@ for (const item of $input.all()) {
       const rawMsgId = message.message_id || message.id || `msg_test_${Date.now()}_${index}`;
       const dedupeKey = `${pageConfig.page_id}|${recipientId}|${rawMsgId}`;
       const conversationKey = `${pageConfig.page_id}|${recipientId}`;
-      
+
    const normalizedPageId = String(pageConfig.page_id || "").trim();
   const normalizedThreadId = String(String(conv.id) || "").trim();
   const chatLinkKey =
@@ -290,7 +290,7 @@ for (const item of $input.all()) {
       // ไม่ใช้ msgMs ซึ่งอาจเป็นเวลาข้อความเพจของแถวปัจจุบัน
       const chatAgeHours = customerAgeHours;
       const is24hValid = customerWithin24h;
-      
+
       const sendFacebookRoute = payload.send_facebook_route || (payload.is_already_sent ? "ALREADY_SENT_SAVE_ONLY" : "ALLOW_FB_SEND");
 
       output.push({
@@ -300,7 +300,7 @@ for (const item of $input.all()) {
           portal_key: pageConfig.page_index,
           assigned_agent: pageConfig.assigned_agent,
           assigned_hashtag: pageConfig.assigned_hashtag,
-      
+
           threadId: String(conv.id),
           thread_id: String(conv.id),
           customer_id: recipientId,
@@ -309,15 +309,15 @@ for (const item of $input.all()) {
           recipient_name: recipientName,
           facebook_name : recipientName,
           profile_picture_url: profilePictureUrl || null,
-          
+
           message_id: rawMsgId,
           dedupe_key: dedupeKey,
           chat_link_key: chatLinkKey,
-     
-    
+
+
           speaker: isPage ? "page" : "customer",
           is_sent: isPage,
-          
+
           time: new Date(msgMs).toISOString(),
           occurred_at: new Date(msgMs).toISOString(),
           time_th: timeThai.full,
@@ -338,7 +338,7 @@ for (const item of $input.all()) {
           customer_chat_age_hours: chatAgeHours,
           chat_age_hours: chatAgeHours,
           messaging_tag_required: is24hValid ? "NONE" : "POST_PURCHASE_UPDATE",
-          
+
           ...(isPage
             ? { page_message_text: finalText, page_message_time_th: timeThai.full }
             : { customer_message_text: finalText, customer_message_time_th: timeThai.full }),

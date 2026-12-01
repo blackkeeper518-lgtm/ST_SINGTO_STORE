@@ -2,7 +2,6 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { getActiveCamp, readParcelMappingQueue } from "@/lib/canonical";
-import { trpc } from "@/lib/trpc";
 import { useQuery } from "@tanstack/react-query";
 import {
   Check,
@@ -60,7 +59,7 @@ type ParcelMappingRow = {
 
 const flashTrackingUrl = "https://www.flashexpress.co.th/fle/tracking";
 const warpDriveUrl = "https://warpdrivetracking.vercel.app/";
-const customerLookupUrl = "https://bbstorefullv-1.vercel.app/";
+const customerLookupUrl = "https://ststorefullv-1.vercel.app/";
 const money = new Intl.NumberFormat("th-TH");
 const filters: QueueFilter[] = ["all", "ready", "over24", "over48", "sent"];
 
@@ -172,34 +171,11 @@ export default function ParcelMapping() {
   const [copied, setCopied] = useState("");
   const [sendGateOpen, setSendGateOpen] = useState(false);
   const activeCamp = getActiveCamp();
-  // Server is the primary reader: it keeps the service-role key off the browser.
-  // The browser Supabase connection remains a compatibility fallback for deployments
-  // where the server secrets/auth session are not ready yet.
-  const serverQueueQuery = trpc.parcels.mappingQueue.useQuery(
-    { status: "all", limit: 300 },
-    { retry: false, staleTime: 15_000 },
-  );
-  const browserQueueQuery = useQuery({
-    queryKey: ["parcel-mapping-queue-browser-fallback", activeCamp],
+  const queueQuery = useQuery({
+    queryKey: ["parcel-mapping-queue", activeCamp],
     queryFn: () => readParcelMappingQueue("all", 300),
-    enabled: serverQueueQuery.isError,
-    retry: false,
     staleTime: 15_000,
   });
-  const queueData = serverQueueQuery.data ?? browserQueueQuery.data;
-  const queueQuery = {
-    data: queueData,
-    dataUpdatedAt: serverQueueQuery.dataUpdatedAt || browserQueueQuery.dataUpdatedAt,
-    error: browserQueueQuery.error ?? serverQueueQuery.error,
-    isError: !queueData && Boolean(browserQueueQuery.error ?? serverQueueQuery.error),
-    isFetching: serverQueueQuery.isFetching || browserQueueQuery.isFetching,
-    isLoading: serverQueueQuery.isLoading || (serverQueueQuery.isError && browserQueueQuery.isLoading),
-    refetch: async () => {
-      const serverResult = await serverQueueQuery.refetch();
-      if (serverResult.isError) await browserQueueQuery.refetch();
-      return serverResult;
-    },
-  };
   const rows = useMemo(
     () => (queueQuery.data ?? []) as ParcelMappingRow[],
     [queueQuery.data]
@@ -297,7 +273,7 @@ export default function ParcelMapping() {
   }
 
   return (
-    <div className="cosmic-stage blackbox-room st-runtime-room parcel-mapping-runtime-room min-h-full space-y-5 bg-[radial-gradient(ellipse_at_12%_0%,rgba(88,28,135,.22),transparent_34%),radial-gradient(ellipse_at_92%_28%,rgba(8,145,178,.14),transparent_32%)] p-2 text-white sm:space-y-6 sm:p-4 lg:p-6">
+    <div className="cosmic-stage blackbox-room min-h-full space-y-5 bg-[radial-gradient(ellipse_at_12%_0%,rgba(88,28,135,.22),transparent_34%),radial-gradient(ellipse_at_92%_28%,rgba(8,145,178,.14),transparent_32%)] p-2 text-white sm:space-y-6 sm:p-4 lg:p-6">
       <header className="blackbox-hero relative overflow-hidden rounded-3xl border border-fuchsia-300/45 bg-[radial-gradient(ellipse_at_top_left,rgba(168,85,247,.20),transparent_45%),radial-gradient(ellipse_at_80%_30%,rgba(34,211,238,.15),transparent_38%),linear-gradient(135deg,#090b20,#11112b_55%,#071a2c)] p-4 shadow-[0_0_18px_rgba(217,70,239,.18),0_18px_60px_rgba(2,6,23,.62)] sm:p-6">
         <div className="hero-scanline" />
         <div className="cosmic-corner tl" />
@@ -318,8 +294,8 @@ export default function ParcelMapping() {
               Messenger ซ้ำกับ workflow หลัก
             </p>
           </div>
-          <div className="bb-clock-panel rounded-2xl border border-cyan-200/35 bg-slate-950/55 px-4 py-3 text-xs text-cyan-50 shadow-[0_0_22px_rgba(34,211,238,.13)] backdrop-blur-md">
-            <span className="bb-running-light mr-2 inline-block h-2 w-2 rounded-full" />
+          <div className="st-clock-panel rounded-2xl border border-cyan-200/35 bg-slate-950/55 px-4 py-3 text-xs text-cyan-50 shadow-[0_0_22px_rgba(34,211,238,.13)] backdrop-blur-md">
+            <span className="st-running-light mr-2 inline-block h-2 w-2 rounded-full" />
             {activeCamp} · PIPELINE LINK ONLINE
           </div>
         </div>
@@ -354,7 +330,7 @@ export default function ParcelMapping() {
             onClick={() =>
               window.open(warpDriveUrl, "_blank", "noopener,noreferrer")
             }
-            className="bb-send-button"
+            className="st-send-button"
           >
             <FileUp className="mr-2 h-4 w-4" />
             เปิด WarpDrive โยนไฟล์
@@ -519,7 +495,7 @@ export default function ParcelMapping() {
                     ) : null)}
                   </div>
                   <div className="mt-4 flex flex-wrap gap-2 border-t border-white/5 pt-3">
-                    <Button onClick={() => void copyValue(row.facebook_tracking_message, `facebook:${clean(row.tracking_number)}`)} disabled={!clean(row.facebook_tracking_message)} className="bb-send-button">
+                    <Button onClick={() => void copyValue(row.facebook_tracking_message, `facebook:${clean(row.tracking_number)}`)} disabled={!clean(row.facebook_tracking_message)} className="st-send-button">
                       {copied === `facebook:${clean(row.tracking_number)}` ? <Check className="mr-2 h-4 w-4" /> : <Clipboard className="mr-2 h-4 w-4" />}
                       {copied === `facebook:${clean(row.tracking_number)}` ? "Facebook คัดลอกแล้ว" : "Facebook ข้อความ"}
                     </Button>

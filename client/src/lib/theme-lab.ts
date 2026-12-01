@@ -17,9 +17,9 @@ export type ThemeLabSettings = { rooms: ThemeLabRoom[]; css: string };
 
 export const DEFAULT_THEME_LAB: ThemeLabSettings = { rooms: [], css: "" };
 
-export const CYBER_THEME_KEY = "bb-cyber-theme-v1";
+export const CYBER_THEME_KEY = "st-cyber-theme-v1";
 export type CyberTheme = {
-  version: number;
+  version: 1;
   preset: number;
   name: string;
   bg: string;
@@ -37,7 +37,7 @@ const CYBER_THEME_COLORS = [
   ["Emerald Matrix", "#071710", "#10251b", "#75ffac", "#00e5cf", "เขียว × มิ้นต์"], ["Crimson Ops", "#170b14", "#29121e", "#ff728c", "#ffc56a", "แดง × อำพัน"],
   ["Arctic Pulse", "#091721", "#122637", "#8beeff", "#c4aeff", "น้ำแข็ง × ลาเวนเดอร์"], ["Midnight Gold", "#15130b", "#252116", "#ffd477", "#7ae9ff", "ทอง × ฟ้า"],
   ["Electric Ocean", "#080f23", "#13223c", "#6fafff", "#5effd6", "น้ำเงิน × เทอร์ควอยซ์"], ["Solar Flare", "#1a0e0b", "#2b1b16", "#ffab68", "#ff72c7", "ส้ม × ชมพู"],
-  ["Toxic Lime", "#0d1609", "#1b2713", "#bcff63", "#68eaff", "มะนาว × ไซแอน"], ["Rose Hologram", "#190d1e", "#2a1830", "#ff94dd", "#bba2ff", "โรส × ม่วง"],
+  ["Toxic Lime", "#0d1609", "#1b2713", "#bcff63", "#68eaff", "มะนาว × ไซแอน"], ["Rose Hologram", "#190d1e", "#2a1830", "#ff94dd", "#sta2ff", "โรส × ม่วง"],
   ["Plasma Purple", "#120920", "#211333", "#cb8cff", "#ff80aa", "พลาสมา × โรส"], ["Aqua Terminal", "#061918", "#102a29", "#5dffdf", "#9baaff", "อควา × อินดิโก"],
   ["Sakura Circuit", "#190e17", "#2c1d29", "#ffa8cc", "#7bfff0", "ซากุระ × มิ้นต์"], ["Cobalt Reactor", "#080e20", "#142039", "#82a0ff", "#ffcb6f", "โคบอลต์ × ทอง"],
   ["Amber Command", "#191409", "#2b2515", "#ffca63", "#d0ff7b", "อำพัน × ไลม์"], ["Frost Mint", "#0a1815", "#142923", "#a2ffde", "#9fc7ff", "มิ้นต์ × ฟรอสต์"],

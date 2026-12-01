@@ -3,7 +3,7 @@
 // ============================================================
 //📣 PRE-SEND LOCK · PARCEL (Full Master Code)
 // วางไว้ที่โหนดหน้าก่อนเข้ากระบวนการคัดแยกเส้นทาง
-// 
+//
 // หลักการ:
 // - ไม่คำนวณแบบบิดเบี้ยว เชื่อตามเวลาสากลจริงบดคู่กับปัจจุบัน
 // - บิลใหม่ดั้งเดิมใช้หัวข้อความ 📌 เพื่อลงตารางบันทึกตามหลังแชทได้ถูกต้อง
@@ -82,7 +82,7 @@ function parseDateValue(value) {
 // 🎯 ฟังก์ชันเช็กเวลาแชทจริงนาฬิกาโลก: ไม่โดนตารางบันทึกหลอกหัวทิ่ม
 function getRealParcelStatusEmoji(row) {
   const facebookTimeRaw = clean(row.customer_message_time_th || row.occurred_at || row.customer_message_time_utc);
-  
+
   if (!facebookTimeRaw) {
     const currentEmoji = clean(row.parcel_status_emoji);
     return (currentEmoji && currentEmoji !== 'null' && currentEmoji !== '') ? currentEmoji : '🟢';
@@ -144,7 +144,7 @@ function extractAdminTracking(row) {
 
   const facebookTrackingMessage = String(row.facebook_tracking_message ?? '');
   const draksideTrackingMessage = String(row.drakside_tracking_message ?? '');
-  
+
   const combinedMessage = [
     pageLatestMessage,
     facebookTrackingMessage,
@@ -164,16 +164,16 @@ function extractAdminTracking(row) {
     /📌\s*📣\s*แจ้งเลขพัสดุจัดส่ง/u.test(
       String(message ?? '')
     );
-    
+
   const hasPageTrackingNotice = hasTrackingMarker(pageLatestMessage);
   const hasFacebookTrackingNotice = hasTrackingMarker(facebookTrackingMessage);
   const hasDraksideTrackingNotice = hasTrackingMarker(draksideTrackingMessage);
-  
+
   const hasTrackingNotice =
     hasPageTrackingNotice ||
     hasFacebookTrackingNotice ||
     hasDraksideTrackingNotice;
-    
+
   const sentStatus = [
     row.delivery_status,
     row.facebook_tracking_status,
@@ -190,7 +190,7 @@ function extractAdminTracking(row) {
     admin_tracking_found: adminTrackingFound,
     admin_tracking_source: adminTrackingFound ? 'ADMIN_MESSAGE_TH_PREFIX' : null,
     has_tracking_notice: hasTrackingNotice,
-    // สกัดกั้นด้วยตัวแปรมาร์กเกอร์ส่งจริง 📌📣 เท่านั้น 
+    // สกัดกั้นด้วยตัวแปรมาร์กเกอร์ส่งจริง 📌📣 เท่านั้น
     already_sent: hasTrackingNotice || sentStatus,
     already_sent_source: hasPageTrackingNotice
       ? 'PAGE_LATEST_MESSAGE_TRACKING_MARKER'

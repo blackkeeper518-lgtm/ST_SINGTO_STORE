@@ -14,7 +14,7 @@ values
   ('theme-007', 'Electric Ocean', 'น้ำเงินไฟฟ้า × เทอร์ควอยซ์', '#080f23', '#13223c', '#6fafff', '#5effd6', 'hud', 'gradient', 15, 14, true, true, 7, 1),
   ('theme-008', 'Solar Flare', 'ส้มสุริยะ × ชมพู', '#1a0e0b', '#2b1b16', '#ffab68', '#ff72c7', 'gradient', 'solid', 16, 15, true, true, 8, 1),
   ('theme-009', 'Toxic Lime', 'มะนาวพิษ × ไซแอน', '#0d1609', '#1b2713', '#bcff63', '#68eaff', 'neon', 'solid', 13, 17, true, true, 9, 1),
-  ('theme-010', 'Rose Hologram', 'โรสโฮโลแกรม × ม่วง', '#190d1e', '#2a1830', '#ff94dd', '#bba2ff', 'gradient', 'outline', 18, 14, true, true, 10, 1),
+  ('theme-010', 'Rose Hologram', 'โรสโฮโลแกรม × ม่วง', '#190d1e', '#2a1830', '#ff94dd', '#sta2ff', 'gradient', 'outline', 18, 14, true, true, 10, 1),
   ('theme-011', 'Plasma Purple', 'พลาสมา × โรส', '#120920', '#211333', '#cb8cff', '#ff80aa', 'neon', 'gradient', 15, 18, true, true, 11, 1),
   ('theme-012', 'Aqua Terminal', 'อควาเทอร์มินัล × อินดิโก', '#061918', '#102a29', '#5dffdf', '#9baaff', 'hud', 'solid', 14, 12, true, true, 12, 1),
   ('theme-013', 'Sakura Circuit', 'ซากุระเซอร์กิต × มิ้นต์', '#190e17', '#2c1d29', '#ffa8cc', '#7bfff0', 'rail', 'gradient', 16, 13, true, true, 13, 1),

@@ -24,9 +24,9 @@
     if (event.data && event.data.type === "ST_SHARED_RUNTIME") applyRuntime(event.data);
   });
   function readStoredTheme() {
-    try { var theme = JSON.parse(localStorage.getItem("st-bb-global-theme-payload-v1") || "null"); if (theme) applyTheme(theme); }
+    try { var theme = JSON.parse(localStorage.getItem("st-st-global-theme-payload-v1") || "null"); if (theme) applyTheme(theme); }
     catch (_) { /* browser storage may be unavailable */ }
   }
-  window.addEventListener("storage", function (event) { if (event.key === "st-bb-global-theme-payload-v1") readStoredTheme(); });
+  window.addEventListener("storage", function (event) { if (event.key === "st-st-global-theme-payload-v1") readStoredTheme(); });
   readStoredTheme();
 })();

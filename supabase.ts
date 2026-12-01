@@ -67,7 +67,7 @@ export async function fetchParcelMappingQueue(input: { status: "all" | "sent"; l
   return [...active, ...sent].slice(0, input.limit);
 }
 export async function purgeOldParcels() {
-  const deleted = await supabasePost<number>("rpc/ST_purge_old_parcels_3day", {}, "parcel");
+  const deleted = await supabasePost<number>("rpc/st_purge_old_parcels_3day", {}, "parcel");
   return { deleted: Number(deleted) || 0 };
 }
 function text(v: unknown) { return v == null ? null : String(v); }
@@ -406,5 +406,5 @@ export async function recordOutgoingChatMessage(input: {
     sync_status: "SENT",
     dedupe_key: dedupeKey,
   };
-  return supabasePost<Record<string, unknown>[]>(encodeURIComponent("🧿ST_xXx_ORDERCONTROL"), orderControlPayload, "chat");
+  return supabasePost<Record<string, unknown>[]>(encodeURIComponent("xXx_🧿RDERCONTROL_xXx"), orderControlPayload, "chat");
 }

@@ -6,7 +6,7 @@
 begin;
 
 -- ============================================================
--- 1) สร้างคีย์ประจำข้อความแบบ BB
+-- 1) สร้างคีย์ประจำข้อความแบบ ST
 -- ============================================================
 
 alter table public."Cust_Chat⭐BINARY_xXx_STAR"
@@ -26,7 +26,7 @@ alter table public."Pg_Chat⭐BINARY_xXx_STAR"
   primary key (message_row_id);
 
 -- ============================================================
--- 2) Room indexes แบบ BB
+-- 2) Room indexes แบบ ST
 -- ============================================================
 
 create index if not exists "Cust_Chat⭐BINARY_xXx_STAR_room_idx"

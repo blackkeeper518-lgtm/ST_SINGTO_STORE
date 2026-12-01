@@ -273,6 +273,12 @@ export default function SystemManual() {
           </div>
           <div className="mt-6 grid gap-4 md:grid-cols-2">
             <StageCard
+              icon="🌠"
+              title="🌠BINARY_xXx_MATRIX"
+              detail="วิวรวม Cust/Pg chat ด้วย UNION ALL; ChatHub อ่านจากวิวนี้เพียงจุดเดียว โดย message_text เป็นเนื้อหารายข้อความและ source_side แยกผู้ส่ง"
+              type="view"
+            />
+            <StageCard
               icon="💬"
               title="Cust_Chat⭐BINARY_xXx_STAR"
               detail="ตารางต้นทางข้อความขาเข้าจากลูกค้า; message_text เป็นเนื้อหาหลัก, thread_id/chat_link_key เชื่อมห้อง และ phone ใช้ค้นหา ไม่ใช่คีย์กันซ้ำ"
@@ -808,7 +814,7 @@ export default function SystemManual() {
 
           <div className="mt-5 grid gap-3 sm:grid-cols-2">
             <div className="rounded-2xl border border-white/10 bg-black/20 p-4">
-              <p className="font-mono text-xs font-semibold text-fuchsia-100">ST_express_send_route</p>
+              <p className="font-mono text-xs font-semibold text-fuchsia-100">st_express_send_route</p>
               <p className="mt-1 text-xs leading-5 text-slate-300/65">
                 ฟิวด์เส้นทางที่ n8n คัดจาก packer_obj เช่น ⚪/⚫ ห้ามหน้าเว็บเปลี่ยนความหมายเอง
               </p>
@@ -865,7 +871,7 @@ export default function SystemManual() {
             <div>
               <div className="flex items-center gap-3">
                 <Download className="h-5 w-5 text-cyan-300" />
-                <h2 className="text-lg font-semibold text-white">คู่มือแอดมิน · ติดตั้ง ST SINGTO STORE Inbox เป็นแอป</h2>
+                <h2 className="text-lg font-semibold text-white">คู่มือแอดมิน · ติดตั้ง ST STORE Inbox เป็นแอป</h2>
               </div>
               <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-300/70">
                 เปิด Mobile Inbox ผ่าน Chrome บน Android หรือ Safari บน iPhone แล้วเพิ่มไว้ที่หน้าจอหลัก

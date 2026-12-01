@@ -7,7 +7,7 @@
 1. ChatHub อ่าน `🌠BINARY_xXx_MATRIX` ด้วย explicit column list ใน `server/supabase.ts`; ห้ามใช้ `select(*)` และห้ามยิง query แยกไปสองตารางจาก ChatHub.
 2. ใช้ `page_id` + `thread_id` กรองห้อง และใช้ `chat_link_key` เป็นคีย์เชื่อมบริบทห้อง; `upsert_key` เป็นข้อมูลประกอบของออเดอร์ ไม่ใช่ตัวแทน `chat_link_key`.
 3. `source_side` ระบุแถว `customer` หรือ `page`; mapper ใช้แยกฝั่งข้อความและคง source table identity สำหรับ UI.
-4. `message_text` คือแหล่งเดียวของข้อความรายข้อความที่ใช้ทำ bubble/preview; ห้ามอ่าน `message_raw` หรือใช้ฟิลด์สรุปข้อความล่าสุดแทน.
+4. `message_text` คือแหล่งเดียวของข้อความรายข้อความที่ใช้ทำ bustle/preview; ห้ามอ่าน `message_raw` หรือใช้ฟิลด์สรุปข้อความล่าสุดแทน.
 5. `customer_latest_message` และ `page_latest_message` เป็นข้อมูลสรุปล่าสุดคนละฝั่ง ต้องเก็บ/แสดงแยกกัน ห้ามรวมเป็น field เดียวหรือใช้แทน `message_text`.
 6. ใช้ `occurred_at` เพื่อเรียงเวลาและตัดช่วงข้อมูล; เวลาอ่านง่ายของแชทใช้ `time_th` หรือ `message_time_display` ตามที่มี และเวลา summary ของลูกค้า/เพจใช้คอลัมน์เวลาแยกของตน.
 7. อ่านผ่าน protected server tRPC ด้วย Chat Supabase service-role เท่านั้น; URL/key ที่กรอกใน ROOM 02 เก็บใน localStorage ของ browser เครื่องนี้และส่งผ่าน HTTPS เฉพาะ Chat procedures ให้ server เป็นผู้เรียก Supabase.

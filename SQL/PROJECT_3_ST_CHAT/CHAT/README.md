@@ -1,6 +1,6 @@
 # ST_CHAT SQL · ชุดใช้งานปัจจุบัน
 
-ชุดนี้เป็น SQL หลักของ ST Chat และยึดโครงสร้าง append-only แบบ BB Chat
+ชุดนี้เป็น SQL หลักของ ST Chat และยึดโครงสร้าง append-only แบบ ST Chat
 ไม่มีไฟล์ซ้ำระดับ root และไม่มี `CHAT_SUPPORT/` อีกชุด
 
 ## A. สร้าง Supabase โปรเจกต์ใหม่

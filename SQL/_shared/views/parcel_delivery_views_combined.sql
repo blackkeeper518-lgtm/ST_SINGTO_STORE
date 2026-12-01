@@ -28,7 +28,7 @@ from
       ord.parcel_status_emoji,
       ord.upsert_key
     from
-      "🧿ST_xXx_ORDERCONTROL" ord
+      "xXx_🧿RDERCONTROL_xXx" ord
     where
       NULLIF(btrim(ord.portal_key), ''::text) is not null
       and (
@@ -174,7 +174,7 @@ select
   ord.dedupe_key
 from
   "🔮SHADOW_xXx_RECALL" pcl
-  join "🧿ST_xXx_ORDERCONTROL" ord on ord.upsert_key = pcl.upsert_key
+  join "xXx_🧿RDERCONTROL_xXx" ord on ord.upsert_key = pcl.upsert_key
 where
   NULLIF(btrim(pcl.tracking_number), ''::text) is not null
   and (
@@ -354,7 +354,7 @@ select
   ord.facebook_tracking_message
 from
   parcels parcel
-  left join "🧿ST_xXx_ORDERCONTROL" ord on regexp_replace(
+  left join "xXx_🧿RDERCONTROL_xXx" ord on regexp_replace(
     COALESCE(ord.phone, ''::text),
     '[^0-9]'::text,
     ''::text,

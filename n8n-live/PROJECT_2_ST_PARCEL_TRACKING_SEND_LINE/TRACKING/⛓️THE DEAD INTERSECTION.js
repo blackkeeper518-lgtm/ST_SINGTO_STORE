@@ -94,7 +94,7 @@
                       "type": "string",
                       "operation": "equals"
                     },
-                    "id": "3fc0a29e-1342-4dc3-bbf8-42480605735d"
+                    "id": "3fc0a29e-1342-4dc3-stf8-42480605735d"
                   }
                 ],
                 "combinator": "and"
@@ -131,6 +131,6 @@
   "pinData": {},
   "meta": {
     "templateCredsSetupCompleted": true,
-    "instanceId": "f4fcccb61c84d5d75854e90735e6c1d4dc7f96a459bba4b39bf25fd07d0f4e26"
+    "instanceId": "f4fcccb61c84d5d75854e90735e6c1d4dc7f96a459sta4b39bf25fd07d0f4e26"
   }
 }

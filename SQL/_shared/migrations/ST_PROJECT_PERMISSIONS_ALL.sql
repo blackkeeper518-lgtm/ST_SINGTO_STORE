@@ -154,7 +154,7 @@ declare
 begin
   foreach relation_name in array array[
     'parcels',
-    '🧿ST_xXx_ORDERCONTROL'
+    'xXx_🧿RDERCONTROL_xXx'
   ] loop
     if to_regclass(format('public.%I', relation_name)) is not null then
       execute format('grant select, insert, update on table public.%I to service_role', relation_name);

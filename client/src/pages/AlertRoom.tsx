@@ -36,7 +36,7 @@ function shortTime(value: unknown) {
 
 export default function AlertRoom() {
   const [search, setSearch] = useState(() => new URLSearchParams(window.location.search).get("search") ?? "");
-  const query = useQuery({ queryKey: ["bb-alert-room", search], queryFn: () => readBbAlertRoom(search), refetchInterval: 30_000 });
+  const query = useQuery({ queryKey: ["st-alert-room", search], queryFn: () => readBbAlertRoom(search), refetchInterval: 30_000 });
   const rows = query.data ?? [];
   const botCount = rows.filter((r: any) => r.is_bot_summary).length;
   const duplicateCount = rows.filter((r: any) => Number(r.duplicate_signature_count) > 1).length;

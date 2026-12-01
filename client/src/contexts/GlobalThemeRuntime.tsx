@@ -4,9 +4,9 @@ import { refreshServerProjectStatus } from "@/lib/server-project-client";
 import { CYBER_THEME_PRESETS, DEFAULT_CYBER_THEME, type CyberTheme } from "@/lib/theme-lab";
 import { normalizeThemeCardTokens, type ThemeCardTokens } from "@/lib/theme-card-system";
 
-const GLOBAL_THEME_KEY = "st-bb-global-theme-key-v1";
-const GLOBAL_THEME_EVENT = "st-bb-global-theme-change";
-const GLOBAL_THEME_PAYLOAD_KEY = "st-bb-global-theme-payload-v1";
+const GLOBAL_THEME_KEY = "st-st-global-theme-key-v1";
+const GLOBAL_THEME_EVENT = "st-st-global-theme-change";
+const GLOBAL_THEME_PAYLOAD_KEY = "st-st-global-theme-payload-v1";
 
 type GlobalThemeRow = {
   theme_key?: string;
@@ -135,7 +135,7 @@ export function GlobalThemeRuntime({ children }: { children: React.ReactNode }) 
   useEffect(() => {
     try {
       localStorage.setItem(GLOBAL_THEME_PAYLOAD_KEY, JSON.stringify(theme));
-      localStorage.removeItem("st-bb-global-public-config-v1");
+      localStorage.removeItem("st-st-global-public-config-v1");
     } catch { /* private mode or blocked storage */ }
   }, [theme]);
   const selectTheme = (next: GlobalTheme) => {

@@ -24,7 +24,7 @@ from
       o.order_time,
       o.updated_at
     from
-      "🧿ST_xXx_ORDERCONTROL" o
+      "xXx_🧿RDERCONTROL_xXx" o
     where
       regexp_replace(
         COALESCE(o.phone, ''::text),

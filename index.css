@@ -43,19 +43,19 @@ body { @apply bg-background text-foreground; font-family:'Space Grotesk',sans-se
 
 
 /* ST Telegram delivery room: pink-violet identity, moving light, no orange UI */
-.bb-telegram-room { background: radial-gradient(circle at 15% 0%, rgba(184, 70, 255, .14), transparent 28rem), radial-gradient(circle at 90% 10%, rgba(255, 55, 192, .12), transparent 26rem); }
-.bb-telegram-room .bb-running-line { background: linear-gradient(90deg, transparent, #ff4fc8, #9b5cff, #57e9ff, transparent); background-size: 220% 100%; animation: bb-running-light 2.8s linear infinite; box-shadow: 0 0 18px rgba(255, 79, 200, .7); }
-.bb-running-light { background: #ff55c9; box-shadow: 0 0 12px #ff55c9; animation: bb-pulse-light 1.3s ease-in-out infinite; }
-.bb-clock-panel { border-color: rgba(255, 91, 207, .35); background: rgba(109, 31, 136, .2); color: #ffd2f4; box-shadow: 0 0 20px rgba(255, 64, 194, .12); }
-.bb-status-button { border-color: rgba(224, 93, 255, .35) !important; color: #f4c5ff !important; background: rgba(149, 53, 199, .13) !important; }
-.bb-status-button:hover { background: rgba(244, 76, 199, .22) !important; border-color: #ff74d4 !important; }
-.bb-send-button, .bb-save-button { background: linear-gradient(90deg, #d52dc8, #884bff) !important; color: white !important; box-shadow: 0 0 20px rgba(220, 48, 218, .28); }
-.bb-send-button:not(:disabled) { animation: bb-send-glow 1.8s ease-in-out infinite; }
-.bb-edit-panel { border: 1px solid rgba(255, 92, 207, .32); border-radius: 1rem; padding: 1rem; background: rgba(29, 10, 48, .8); box-shadow: 0 0 24px rgba(193, 60, 255, .14); }
-.bb-message { border-color: rgba(255, 92, 207, .3); background: rgba(151, 44, 169, .16); color: #ffd3f3; }
-@keyframes bb-running-light { from { background-position: 0 50%; } to { background-position: 220% 50%; } }
-@keyframes bb-pulse-light { 0%, 100% { opacity: .55; transform: scale(.8); } 50% { opacity: 1; transform: scale(1.25); } }
-@keyframes bb-send-glow { 0%, 100% { box-shadow: 0 0 12px rgba(255, 62, 207, .28); } 50% { box-shadow: 0 0 28px rgba(255, 62, 207, .62); } }
+.st-telegram-room { background: radial-gradient(circle at 15% 0%, rgba(184, 70, 255, .14), transparent 28rem), radial-gradient(circle at 90% 10%, rgba(255, 55, 192, .12), transparent 26rem); }
+.st-telegram-room .st-running-line { background: linear-gradient(90deg, transparent, #ff4fc8, #9b5cff, #57e9ff, transparent); background-size: 220% 100%; animation: st-running-light 2.8s linear infinite; box-shadow: 0 0 18px rgba(255, 79, 200, .7); }
+.st-running-light { background: #ff55c9; box-shadow: 0 0 12px #ff55c9; animation: st-pulse-light 1.3s ease-in-out infinite; }
+.st-clock-panel { border-color: rgba(255, 91, 207, .35); background: rgba(109, 31, 136, .2); color: #ffd2f4; box-shadow: 0 0 20px rgba(255, 64, 194, .12); }
+.st-status-button { border-color: rgba(224, 93, 255, .35) !important; color: #f4c5ff !important; background: rgba(149, 53, 199, .13) !important; }
+.st-status-button:hover { background: rgba(244, 76, 199, .22) !important; border-color: #ff74d4 !important; }
+.st-send-button, .st-save-button { background: linear-gradient(90deg, #d52dc8, #884bff) !important; color: white !important; box-shadow: 0 0 20px rgba(220, 48, 218, .28); }
+.st-send-button:not(:disabled) { animation: st-send-glow 1.8s ease-in-out infinite; }
+.st-edit-panel { border: 1px solid rgba(255, 92, 207, .32); border-radius: 1rem; padding: 1rem; background: rgba(29, 10, 48, .8); box-shadow: 0 0 24px rgba(193, 60, 255, .14); }
+.st-message { border-color: rgba(255, 92, 207, .3); background: rgba(151, 44, 169, .16); color: #ffd3f3; }
+@keyframes st-running-light { from { background-position: 0 50%; } to { background-position: 220% 50%; } }
+@keyframes st-pulse-light { 0%, 100% { opacity: .55; transform: scale(.8); } 50% { opacity: 1; transform: scale(1.25); } }
+@keyframes st-send-glow { 0%, 100% { box-shadow: 0 0 12px rgba(255, 62, 207, .28); } 50% { box-shadow: 0 0 28px rgba(255, 62, 207, .62); } }
 
 /* BLACKBOX ROOM — neon trace console */
 .blackbox-room { background: radial-gradient(circle at 76% 0%, rgba(255, 57, 201, .08), transparent 24rem), radial-gradient(circle at 18% 18%, rgba(128, 45, 255, .08), transparent 30rem); }
@@ -78,7 +78,7 @@ body { @apply bg-background text-foreground; font-family:'Space Grotesk',sans-se
 .chat-neon-ticker:hover .chat-neon-ticker-track { animation-play-state:paused; }
 .chat-neon-ticker-group { display:flex; flex:none; align-items:center; gap:.5rem; min-height:36px; padding:0 .55rem; white-space:nowrap; }
 .chat-neon-ticker-title { display:inline-flex; align-items:center; gap:.4rem; color:#ff9be8; text-shadow:0 0 8px rgba(255,90,203,.78),0 0 18px rgba(217,70,239,.4); }
-.chat-neon-ticker-title i { width:6px; height:6px; border-radius:50%; background:#ff69d4; box-shadow:0 0 7px #ff5acb,0 0 15px rgba(255,90,203,.8); animation:bb-live-pulse 1.35s ease-in-out infinite; }
+.chat-neon-ticker-title i { width:6px; height:6px; border-radius:50%; background:#ff69d4; box-shadow:0 0 7px #ff5acb,0 0 15px rgba(255,90,203,.8); animation:st-live-pulse 1.35s ease-in-out infinite; }
 .chat-neon-ticker-chip,.chat-neon-ticker-room { display:inline-flex; align-items:center; min-height:22px; border:1px solid rgba(138,105,255,.35); border-radius:999px; padding:0 .65rem; background:rgba(113,62,188,.14); color:#e8c8ff; box-shadow:inset 0 0 10px rgba(168,85,247,.09),0 0 10px rgba(168,85,247,.08); }
 .chat-neon-ticker-chip { border-color:rgba(93,233,255,.32); color:#a9f4ff; }
 .chat-neon-ticker-room { border-color:rgba(255,90,203,.26); color:#ffd0f0; }
@@ -113,8 +113,8 @@ body { @apply bg-background text-foreground; font-family:'Space Grotesk',sans-se
 .data-pair-panel { min-height:126px; box-shadow:inset 0 0 22px rgba(93,233,255,.025); }
 .order-list-card { position:relative; isolation:isolate; overflow:hidden; }
 .order-card-copy-preview { position:relative; z-index:3; border-left:2px solid rgba(97,255,180,.58); padding-left:.6rem; text-shadow:0 0 8px rgba(97,255,180,.18); }
-.chat-message-bubble { width:fit-content; max-width:50%; overflow-wrap:anywhere; }
-@media (max-width:767px) { .chat-message-bubble { max-width:82%; } }
+.chat-message-bustle { width:fit-content; max-width:50%; overflow-wrap:anywhere; }
+@media (max-width:767px) { .chat-message-bustle { max-width:82%; } }
 .order-list-card-latest::after { content:""; position:absolute; z-index:2; top:0; bottom:0; left:-35%; width:24%; pointer-events:none; background:linear-gradient(90deg,transparent,rgba(150,245,255,.34),rgba(255,90,203,.2),transparent); transform:skewX(-18deg); animation:order-card-sweep 4.8s ease-in-out infinite; }
 .order-list-card-latest:hover::after { animation-duration:2.2s; }
 @keyframes order-card-sweep { 0%,58% { left:-35%; opacity:0; } 68% { opacity:.9; } 86%,100% { left:125%; opacity:0; } }
@@ -125,7 +125,7 @@ body { @apply bg-background text-foreground; font-family:'Space Grotesk',sans-se
 @keyframes planet-float { 0%,100% { transform:translateY(0) rotate(-4deg); } 50% { transform:translateY(8px) rotate(4deg); } }
 @keyframes ticker-slide { from { transform:translateX(100%); } to { transform:translateX(-100%); } }
 .live-chip { display:inline-flex; align-items:center; gap:.45rem; border:1px solid rgba(88,239,255,.28); border-radius:999px; padding:.45rem .7rem; color:#9df5ff; background:rgba(52,218,255,.08); font:600 10px/1 'IBM Plex Mono',monospace; letter-spacing:.08em; }
-.live-dot { width:7px; height:7px; border-radius:50%; background:#69efff; box-shadow:0 0 12px #69efff; animation:bb-live-pulse 1.3s ease-in-out infinite; }
+.live-dot { width:7px; height:7px; border-radius:50%; background:#69efff; box-shadow:0 0 12px #69efff; animation:st-live-pulse 1.3s ease-in-out infinite; }
 /* ⫘ NEON METRIC CARDS · แก้การ์ดป้ายไฟทั้งชุดตรงบล็อกนี้ */
 .signal-metric { position:relative; isolation:isolate; overflow:hidden; display:flex; min-height:105px; flex-direction:column; justify-content:space-between; border:1px solid currentColor; border-radius:1.1rem; padding:1rem; background:linear-gradient(145deg,rgba(7,10,25,.96),rgba(12,12,30,.72)); box-shadow:0 0 8px currentColor,0 0 24px color-mix(in srgb,currentColor 30%,transparent),inset 0 0 22px color-mix(in srgb,currentColor 14%,transparent); transition:transform .18s ease,box-shadow .18s ease,filter .18s ease; }
 .signal-metric::before { content:""; position:absolute; z-index:-1; inset:0; background:radial-gradient(circle at 12% 0%,color-mix(in srgb,currentColor 28%,transparent),transparent 58%),linear-gradient(115deg,color-mix(in srgb,currentColor 13%,transparent),transparent 62%); opacity:.9; }
@@ -143,12 +143,12 @@ body { @apply bg-background text-foreground; font-family:'Space Grotesk',sans-se
 .page-orb { display:inline-block; width:7px; height:7px; border-radius:50%; background:#ff5bce; box-shadow:0 0 9px #ff5bce; }
 .change-route { display:grid; grid-template-columns:minmax(90px,1fr) 72px minmax(100px,1fr); align-items:center; gap:8px; min-width:330px; }
 .route-node { display:flex; min-height:55px; flex-direction:column; justify-content:center; gap:4px; border:1px solid rgba(205,151,255,.16); border-radius:10px; padding:8px 10px; background:rgba(128,75,185,.08); color:rgba(247,233,255,.66); } .route-destination { border-color:rgba(93,233,255,.25); color:#b9f8ff; background:rgba(45,197,218,.07); }
-.route-kicker { color:rgba(255,255,255,.3); font:600 9px/1 'IBM Plex Mono',monospace; text-transform:uppercase; letter-spacing:.12em; } .neon-arrow { display:flex; flex-direction:column; align-items:center; gap:2px; color:#ff67d1; filter:drop-shadow(0 0 7px rgba(255,75,202,.85)); font:600 9px/1 'IBM Plex Mono',monospace; } .neon-arrow svg { animation:bb-arrow-pulse 1.3s ease-in-out infinite; }
+.route-kicker { color:rgba(255,255,255,.3); font:600 9px/1 'IBM Plex Mono',monospace; text-transform:uppercase; letter-spacing:.12em; } .neon-arrow { display:flex; flex-direction:column; align-items:center; gap:2px; color:#ff67d1; filter:drop-shadow(0 0 7px rgba(255,75,202,.85)); font:600 9px/1 'IBM Plex Mono',monospace; } .neon-arrow svg { animation:st-arrow-pulse 1.3s ease-in-out infinite; }
 .blackbox-console { min-height:570px; } .console-grid { position:absolute; inset:0; opacity:.3; background-image:linear-gradient(rgba(88,239,255,.08) 1px, transparent 1px),linear-gradient(90deg,rgba(88,239,255,.08) 1px,transparent 1px); background-size:26px 26px; mask-image:linear-gradient(to bottom, #000, transparent 85%); }
 .radar-wrap { position:relative; display:grid; place-items:center; min-height:205px; } .radar { position:relative; width:184px; height:184px; border:1px solid rgba(88,239,255,.42); border-radius:50%; background:radial-gradient(circle, rgba(58,229,255,.13), rgba(37,100,154,.04) 44%, transparent 70%); box-shadow:0 0 28px rgba(64,214,255,.12), inset 0 0 28px rgba(64,214,255,.1); overflow:hidden; }
-.radar::before,.radar::after { content:""; position:absolute; inset:14%; border:1px solid rgba(88,239,255,.2); border-radius:50%; } .radar::after { inset:32%; } .radar-sweep { position:absolute; inset:-15%; background:conic-gradient(from 0deg, transparent 0 78%, rgba(94,236,255,.38) 86%, transparent 92%); animation:bb-radar-spin 4s linear infinite; } .radar-core { position:absolute; left:calc(50% - 4px); top:calc(50% - 4px); width:8px; height:8px; border-radius:50%; background:#ff63d1; box-shadow:0 0 16px #ff63d1; } .radar-blip { position:absolute; z-index:2; width:6px; height:6px; border-radius:50%; background:#ff63d1; box-shadow:0 0 12px #ff63d1; animation:bb-blip 1.8s ease-in-out infinite; } .blip-one { left:30%; top:27%; } .blip-two { left:68%; top:58%; animation-delay:.55s; background:#67efff; box-shadow:0 0 12px #67efff; } .blip-three { left:43%; top:76%; animation-delay:1s; background:#c17dff; box-shadow:0 0 12px #c17dff; } .radar-label { position:absolute; color:rgba(146,241,255,.5); font:600 9px/1 'IBM Plex Mono',monospace; letter-spacing:.16em; } .label-top { top:7px; } .label-bottom { bottom:7px; }
+.radar::before,.radar::after { content:""; position:absolute; inset:14%; border:1px solid rgba(88,239,255,.2); border-radius:50%; } .radar::after { inset:32%; } .radar-sweep { position:absolute; inset:-15%; background:conic-gradient(from 0deg, transparent 0 78%, rgba(94,236,255,.38) 86%, transparent 92%); animation:st-radar-spin 4s linear infinite; } .radar-core { position:absolute; left:calc(50% - 4px); top:calc(50% - 4px); width:8px; height:8px; border-radius:50%; background:#ff63d1; box-shadow:0 0 16px #ff63d1; } .radar-blip { position:absolute; z-index:2; width:6px; height:6px; border-radius:50%; background:#ff63d1; box-shadow:0 0 12px #ff63d1; animation:st-blip 1.8s ease-in-out infinite; } .blip-one { left:30%; top:27%; } .blip-two { left:68%; top:58%; animation-delay:.55s; background:#67efff; box-shadow:0 0 12px #67efff; } .blip-three { left:43%; top:76%; animation-delay:1s; background:#c17dff; box-shadow:0 0 12px #c17dff; } .radar-label { position:absolute; color:rgba(146,241,255,.5); font:600 9px/1 'IBM Plex Mono',monospace; letter-spacing:.16em; } .label-top { top:7px; } .label-bottom { bottom:7px; }
 .console-signal { display:flex; gap:10px; border:1px solid rgba(255,255,255,.08); border-radius:14px; padding:11px; background:rgba(0,0,0,.2); } .console-signal-icon { display:grid; flex:none; place-items:center; width:27px; height:27px; border-radius:8px; background:rgba(255,255,255,.06); } .console-signal-icon svg { width:14px; height:14px; } .tone-pink { color:#ff69cd; } .tone-violet { color:#b07bff; } .tone-cyan { color:#63ebff; } .signal-bar { height:3px; overflow:hidden; border-radius:4px; background:rgba(255,255,255,.08); } .signal-bar span { display:block; height:100%; border-radius:4px; background:currentColor; box-shadow:0 0 9px currentColor; transition:width .4s ease; }
-@keyframes bb-live-pulse { 0%,100% { opacity:.55; transform:scale(.8); } 50% { opacity:1; transform:scale(1.15); } } @keyframes bb-arrow-pulse { 0%,100% { transform:translateX(-2px); opacity:.55; } 50% { transform:translateX(3px); opacity:1; } } @keyframes bb-radar-spin { to { transform:rotate(360deg); } } @keyframes bb-blip { 0%,100% { opacity:.55; transform:scale(.75); } 50% { opacity:1; transform:scale(1.35); } }
+@keyframes st-live-pulse { 0%,100% { opacity:.55; transform:scale(.8); } 50% { opacity:1; transform:scale(1.15); } } @keyframes st-arrow-pulse { 0%,100% { transform:translateX(-2px); opacity:.55; } 50% { transform:translateX(3px); opacity:1; } } @keyframes st-radar-spin { to { transform:rotate(360deg); } } @keyframes st-blip { 0%,100% { opacity:.55; transform:scale(.75); } 50% { opacity:1; transform:scale(1.35); } }
 @media (prefers-reduced-motion:reduce) { .radar-sweep,.radar-blip,.neon-arrow svg,.live-dot { animation:none; } }
 @media (prefers-reduced-motion:reduce) { .cosmic-stage::before,.hero-planet,.signal-ticker span { animation:none; } }
 

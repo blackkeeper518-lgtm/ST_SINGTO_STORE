@@ -51,7 +51,7 @@ export const PROJECT_ROOM_GROUPS: { title: string; rooms: ProjectRoom[] }[] = [
       { table: "🔮SHADOW_xXx_RECALL", label: "Shadow Recall" },
       { table: "🛒product_master", label: "Product Master" },
       { table: "🦅ROGUE_xXx_SHIPPINGz", label: "Rogue Shipping" },
-      { table: "🧿ST_xXx_ORDERCONTROL", label: "ST Order Control" },
+      { table: "xXx_🧿RDERCONTROL_xXx", label: "ST Order Control" },
     ],
   },
   {

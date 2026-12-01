@@ -1,4 +1,4 @@
--- BB STORE ORDERS · Parcel Delivery Views · PHONE ONLY
+-- ST STORE ORDERS · Parcel Delivery Views · PHONE ONLY
 -- ตรงกับ schema public.parcels จริง
 -- parcels ใช้จับคู่ด้วยเบอร์เท่านั้น:
 -- parcels.phone_number / parcels.order_phone
@@ -30,7 +30,7 @@ join lateral (
     o.upsert_key,
     o.order_time,
     o.updated_at
-  from public."🧿ST_xXx_ORDERCONTROL" o
+  from public."xXx_🧿RDERCONTROL_xXx" o
   where (
     regexp_replace(coalesce(o.phone, ''), '[^0-9]', '', 'g') <> ''
     and regexp_replace(coalesce(p.phone_number, ''), '[^0-9]', '', 'g') <> ''
@@ -59,7 +59,7 @@ where nullif(btrim(p.tracking_number), '') is not null
     nullif(btrim(p.phone_number), '') is not null
     or nullif(btrim(p.order_phone), '') is not null
   );
-  
+
 
 -- 2. ROGUE · คิวพัสดุรอส่งเลข
 create or replace view public."🦅ROGUE_xXx_SHIPPINGz" as
@@ -127,7 +127,7 @@ select
   ord.drakside_tracking_message,
   ord.chat_link_key
 from public."🔮SHADOW_xXx_RECALL" pcl
-join public."🧿ST_xXx_ORDERCONTROL" ord on ord.upsert_key = pcl.upsert_key
+join public."xXx_🧿RDERCONTROL_xXx" ord on ord.upsert_key = pcl.upsert_key
 where nullif(btrim(pcl.tracking_number), '') is not null
   and upper(btrim(coalesce(ord.facebook_tracking_status, ''))) not in ('SENT', 'DELIVERED', '🔥SENT', '⚡SENT', 'SENT_TO_TELEGRAM', 'SUCCESS', 'COMPLETED')
   and upper(btrim(coalesce(ord.parcel_status_emoji, ''))) not in ('SENT', 'DELIVERED', '🔥SENT', '⚡SENT', 'SENT_TO_TELEGRAM', 'SUCCESS', 'COMPLETED')
@@ -271,7 +271,7 @@ select
   ord.chat_link_key,
   ord.drakside_tracking_message
 from public.parcels parcel
-left join public."🧿ST_xXx_ORDERCONTROL" ord
+left join public."xXx_🧿RDERCONTROL_xXx" ord
   on regexp_replace(coalesce(ord.phone, ''), '[^0-9]', '', 'g') = regexp_replace(coalesce(parcel.phone_number, ''), '[^0-9]', '', 'g')
   or regexp_replace(coalesce(ord.extracted_phone, ''), '[^0-9]', '', 'g') = regexp_replace(coalesce(parcel.phone_number, ''), '[^0-9]', '', 'g')
   or regexp_replace(coalesce(ord.phone, ''), '[^0-9]', '', 'g') = regexp_replace(coalesce(parcel.order_phone, ''), '[^0-9]', '', 'g')
