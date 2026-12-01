@@ -4697,6 +4697,21 @@ body { @apply bg-background text-foreground; font-family:'Space Grotesk',sans-se
 .mobile-inbox-page.mobile-inbox-themed .mobile-inbox-tabs button:active,
 .mobile-inbox-page.mobile-inbox-themed .mobile-inbox-filters button:active { transform: translateY(1px); filter: brightness(.96); }
 
+/* Facebook keeps its original blue identity; Appearance Control must not recolor this channel tab. */
+.mobile-inbox-page.mobile-inbox-themed .mobile-inbox-tabs button.platform-facebook {
+  border-color: rgba(24,119,242,.42);
+  background: rgba(24,119,242,.14);
+  color: #4d9cff;
+  box-shadow: 0 0 12px rgba(24,119,242,.14), inset 0 -2px 0 rgba(24,119,242,.7);
+}
+.mobile-inbox-page.mobile-inbox-themed .mobile-inbox-tabs button.platform-facebook:hover,
+.mobile-inbox-page.mobile-inbox-themed .mobile-inbox-tabs button.platform-facebook.is-active {
+  border-color: rgba(77,156,255,.78);
+  background: linear-gradient(100deg, rgba(24,119,242,.24), rgba(77,156,255,.16));
+  color: #9bc8ff;
+  box-shadow: 0 0 16px rgba(24,119,242,.22), inset 0 -2px 0 #1877f2;
+}
+
 /* Desktop ChatHub: same hierarchy without touching its mobile fallback. */
 @media (min-width: 768px) {
   .chat-hub-content .room-list-card {
