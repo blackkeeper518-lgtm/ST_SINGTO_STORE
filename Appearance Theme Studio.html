@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ST STORE — Cyber Theme Studio</title>
+<title>BB STORE — Cyber Theme Studio</title>
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#080d1d;--surface:#101827;--primary:#00e5ff;--accent:#ff00d9;--success:#9cff48;--text:#edf6ff;--muted:#a8b5ca;--radius:16px;--glow:12px;--line:#ffffff20}
@@ -40,7 +40,7 @@ dialog{background:var(--surface);color:var(--text);border:1px solid var(--primar
 <button class="nav-btn" data-page="orders"><b>▦</b> Order Control</button>
 <button class="nav-btn active" data-page="studio"><b>◈</b> Theme Studio</button>
 <button class="nav-btn" id="preview-nav"><b>◉</b> พรีวิวเครื่องมือแชท</button>
-<div class="sidebar-bottom"><strong>ST STORE · WORKSPACE</strong>ระบบปรับหน้าตาตัวอย่าง<br>ไม่เชื่อมต่อ API / ฐานข้อมูล</div>
+<div class="sidebar-bottom"><strong>BB STORE · WORKSPACE</strong>ระบบปรับหน้าตาตัวอย่าง<br>ไม่เชื่อมต่อ API / ฐานข้อมูล</div>
 </aside>
 <main class="workspace">
 <header class="topbar"><div class="breadcrumb">WORKSPACE / APPEARANCE<strong id="page-name">Theme Studio</strong></div><div class="demo">● LOCAL PREVIEW / NO API</div><button id="export-top">ส่งออกธีม ↗</button></header>
@@ -85,7 +85,7 @@ dialog{background:var(--surface);color:var(--text);border:1px solid var(--primar
 
 <section id="orders-page" class="order-page">
 <div class="heading"><div><div class="eyebrow">SAME DATA / YOUR THEME</div><h1>Order Control</h1><p>ตัวอย่างหน้าหลังบ้านที่ใช้ธีมเดียวกันทั้งระบบ</p></div><button class="primary" data-page="studio">◈ เปลี่ยนธีม</button></div>
-<div class="table-scroll"><table class="order-table"><thead><tr><th>ออเดอร์</th><th>ลูกค้า</th><th>ขนส่ง</th><th>COD</th><th>สถานะ</th></tr></thead><tbody><tr><td>ORD-121126-095419</td><td>ST STORE · ลูกค้าตัวอย่าง</td><td>FLASH EXPRESS</td><td>460 บาท</td><td><span class="pill">● สร้างเลขพัสดุแล้ว</span></td></tr><tr><td>ORD-121126-095420</td><td>ลูกค้าตัวอย่าง 02</td><td>FLASH EXPRESS</td><td>690 บาท</td><td><span class="pill">● รอตรวจสอบ</span></td></tr></tbody></table></div>
+<div class="table-scroll"><table class="order-table"><thead><tr><th>ออเดอร์</th><th>ลูกค้า</th><th>ขนส่ง</th><th>COD</th><th>สถานะ</th></tr></thead><tbody><tr><td>ORD-121126-095419</td><td>BB STORE · ลูกค้าตัวอย่าง</td><td>FLASH EXPRESS</td><td>460 บาท</td><td><span class="pill">● สร้างเลขพัสดุแล้ว</span></td></tr><tr><td>ORD-121126-095420</td><td>ลูกค้าตัวอย่าง 02</td><td>FLASH EXPRESS</td><td>690 บาท</td><td><span class="pill">● รอตรวจสอบ</span></td></tr></tbody></table></div>
 <p class="preview-note">ตารางนี้ใช้ข้อมูลตัวอย่าง ไม่เรียกฐานข้อมูลจริง</p>
 </section>
 </main>
@@ -106,7 +106,7 @@ const themes=[
 ["Electric Ocean","#080f23","#13223c","#6fafff","#5effd6","น้ำเงิน × เทอร์ควอยซ์"],
 ["Solar Flare","#1a0e0b","#2b1b16","#ffab68","#ff72c7","ส้ม × ชมพู"],
 ["Toxic Lime","#0d1609","#1b2713","#bcff63","#68eaff","มะนาว × ไซแอน"],
-["Rose Hologram","#190d1e","#2a1830","#ff94dd","#sta2ff","โรส × ม่วง"],
+["Rose Hologram","#190d1e","#2a1830","#ff94dd","#bba2ff","โรส × ม่วง"],
 ["Plasma Purple","#120920","#211333","#cb8cff","#ff80aa","พลาสมา × โรส"],
 ["Aqua Terminal","#061918","#102a29","#5dffdf","#9baaff","อควา × อินดิโก"],
 ["Sakura Circuit","#190e17","#2c1d29","#ffa8cc","#7bfff0","ซากุระ × มิ้นต์"],
@@ -152,7 +152,7 @@ if(!x||x.version!==1||!["bg","surface","primary","accent"].every(k=>hex(x[k]))||
 return {version:1,preset:Number.isInteger(x.preset)&&x.preset>=0&&x.preset<20?x.preset:-1,name:x.name,bg:x.bg,surface:x.surface,primary:x.primary,accent:x.accent,border:x.border,button:x.button,radius:x.radius,glow:x.glow,motion:x.motion};
 }
 renderPresets();
-try{const saved=localStorage.getItem("st-cyber-theme-v1");if(saved){state=validConfig(JSON.parse(saved));$("save-status").textContent="โหลดธีมที่บันทึกไว้บนเครื่องนี้แล้ว"}}catch{}
+try{const saved=localStorage.getItem("bb-cyber-theme-v1");if(saved){state=validConfig(JSON.parse(saved));$("save-status").textContent="โหลดธีมที่บันทึกไว้บนเครื่องนี้แล้ว"}}catch{}
 apply();
 ["radius","glow"].forEach(k=>$(k).oninput=e=>{state[k]=Number(e.target.value);apply()});
 $("border").onchange=e=>{state.border=e.target.value;apply()};
@@ -160,9 +160,9 @@ $("button-style").onchange=e=>{state.button=e.target.value;apply()};
 ["primary","accent"].forEach(k=>$(k+"-color").oninput=e=>{state[k]=e.target.value;state.preset=-1;apply()});
 $("motion").onchange=e=>{state.motion=e.target.value==="on";apply()};
 $("theme-name").oninput=e=>{state.name=e.target.value;$("active-theme").textContent="ธีมปัจจุบัน: "+state.name};
-$("save").onclick=()=>{try{localStorage.setItem("st-cyber-theme-v1",JSON.stringify(state));$("save-status").textContent="บันทึกธีมบนเบราว์เซอร์นี้แล้ว";notify("บันทึกธีมแล้วจารย์!")}catch{notify("เบราว์เซอร์ไม่อนุญาตให้บันทึก · ใช้ส่งออก JSON แทนได้")}};
+$("save").onclick=()=>{try{localStorage.setItem("bb-cyber-theme-v1",JSON.stringify(state));$("save-status").textContent="บันทึกธีมบนเบราว์เซอร์นี้แล้ว";notify("บันทึกธีมแล้วจารย์!")}catch{notify("เบราว์เซอร์ไม่อนุญาตให้บันทึก · ใช้ส่งออก JSON แทนได้")}};
 $("reset").onclick=()=>{state={...defaults};apply();$("save-status").textContent="คืนค่าพรีวิวแล้ว · กดบันทึกหากต้องการแทนธีมเดิม";notify("คืนค่าธีม Cyber Neon แล้ว")};
-function exportTheme(){const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="st-store-theme.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);notify("ส่งออกไฟล์ธีมแล้ว")}
+function exportTheme(){const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="bb-store-theme.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);notify("ส่งออกไฟล์ธีมแล้ว")}
 $("export").onclick=exportTheme;$("export-top").onclick=exportTheme;
 $("import").onclick=()=>$("file").click();
 $("file").onchange=async e=>{const file=e.target.files[0];if(!file)return;try{if(file.size>30000)throw Error();state=validConfig(JSON.parse(await file.text()));apply();notify("นำเข้าธีมแล้ว · กดบันทึกเพื่อจำธีม")}catch{notify("ไฟล์ธีมไม่ถูกต้อง กรุณาใช้ JSON ที่ส่งออกจากหน้านี้")}e.target.value=""};

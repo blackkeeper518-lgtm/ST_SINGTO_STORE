@@ -22,7 +22,7 @@
       "parameters": {
         "jsCode": "const body =\n  typeof $json.body === 'string'\n    ? JSON.parse($json.body)\n    : ($json.body || {});\n\nconst events = Array.isArray(body.events)\n  ? body.events\n  : [];\n\nreturn events.map((event) => {\n  const source = event.source || {};\n  const message = event.message || {};\n\n  const lineUserId = source.userId || null;\n  const destination = body.destination || null;\n\n  // ลูกค้า 1 คนต่อ 1 ห้อง\n  const conversationId = lineUserId\n    ? `line_${lineUserId}`\n    : null;\n\n  const occurredAt = event.timestamp\n    ? new Date(event.timestamp).toISOString()\n    : new Date().toISOString();\n\n  const isMessageEvent = event.type === 'message';\n\n  return {\n    json: {\n      // ระบุแพลตฟอร์มและ OA\n      channel: 'line',\n      source: 'line',\n      destination,\n      oa_id: destination,\n\n      // ห้องแชท\n      conversation_id: conversationId,\n\n      // Event\n      event_id: event.webhookEventId || null,\n      webhook_event_id: event.webhookEventId || null,\n      event_type: event.type || null,\n      event_timestamp: event.timestamp || null,\n      created_at: occurredAt,\n\n      // LINE User\n      line_user_id: lineUserId,\n      user_id: lineUserId,\n      source_type: source.type || null,\n      group_id: source.groupId || null,\n      room_id: source.roomId || null,\n\n      // Message\n      line_message_id: message.id || null,\n      message_id: message.id || null,\n      message_type: message.type || null,\n      message_text: message.text || null,\n      text: message.text || null,\n\n      // ใช้แยกฝั่งลูกค้า/แอดมิน\n      direction: 'inbound',\n      speaker: 'customer',\n\n      // ใช้ตอบกลับภายหลัง\n      reply_token: event.replyToken || null,\n\n      // ยังไม่รู้ชื่อจาก Webhook โดยตรง\n      // Server จะดึงชื่อจริงจาก LINE Profile API\n      display_name: null,\n      profile_picture_url: null,\n\n      // เก็บ Event ดิบไว้ตรวจสอบ\n      raw_event: event,\n      raw_payload: body,\n\n      // ช่วยกรอง Event ที่ไม่ใช่ข้อความ\n      is_message_event: isMessageEvent,\n    },\n  };\n});\n"
       },
-      "id": "1b5638f0-8413-47ef-stfd-fb30eb314ced",
+      "id": "1b5638f0-8413-47ef-bbfd-fb30eb314ced",
       "name": "Verify Signature + Normalize",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -115,7 +115,7 @@
         },
         "options": {}
       },
-      "id": "25ste792-22e2-4dd8-8cc6-7b9890593a7e",
+      "id": "25bbe792-22e2-4dd8-8cc6-7b9890593a7e",
       "name": "Supported Message Type?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -229,6 +229,6 @@
   },
   "pinData": {},
   "meta": {
-    "instanceId": "f4fcccb61c84d5d75854e90735e6c1d4dc7f96a459sta4b39bf25fd07d0f4e26"
+    "instanceId": "f4fcccb61c84d5d75854e90735e6c1d4dc7f96a459bba4b39bf25fd07d0f4e26"
   }
 }

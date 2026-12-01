@@ -1009,7 +1009,7 @@ select
   node2_group_is_latest,
   node2_group_has_change,
   node2_bill_color_decision,
-  ghost_reflected_to_st,
+  ghost_reflected_to_bb,
   ghost_reflection_source,
   node2_ghost_old_order,
   node2_route_signal,

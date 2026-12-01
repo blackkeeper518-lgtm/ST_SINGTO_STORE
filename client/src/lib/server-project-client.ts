@@ -2,7 +2,7 @@ import { createTRPCProxyClient, httpBatchLink } from "@trpc/client";
 import superjson from "superjson";
 import type { AppRouter } from "../../../server/routers";
 
-const DEVICE_KEY = "st-admin-device-id";
+const DEVICE_KEY = "bb-admin-device-id";
 function requestHeaders() {
   const headers: Record<string, string> = {};
   try {

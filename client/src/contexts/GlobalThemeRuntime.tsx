@@ -1,105 +1,55 @@
-import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useContext, useEffect, useMemo, useState, type CSSProperties } from "react";
 import { getSupabase } from "@/lib/canonical";
 import { refreshServerProjectStatus } from "@/lib/server-project-client";
 import { CYBER_THEME_PRESETS, DEFAULT_CYBER_THEME, type CyberTheme } from "@/lib/theme-lab";
-import { normalizeThemeCardTokens, type ThemeCardTokens } from "@/lib/theme-card-system";
+import { injectSkin, normalizeSkinRow, tacticalAudio, type SkinConfig, type SkinRow } from "@/lib/darkside-skin-engine";
+import { APPEARANCE_APP_KEY, APPEARANCE_SCOPE_KEY, normalizeAppearanceSettings, readAppearanceSettings, saveAppearanceSettings, type AppearanceLayer, type AppearanceSettings, type BackgroundScene } from "@/lib/appearance-control";
+import { saveCyberFrame } from "@/lib/cyber-frame";
 
-const GLOBAL_THEME_KEY = "st-st-global-theme-key-v1";
-const GLOBAL_THEME_EVENT = "st-st-global-theme-change";
-const GLOBAL_THEME_PAYLOAD_KEY = "st-st-global-theme-payload-v1";
+const GLOBAL_THEME_KEY = "st-bb-global-theme-key-v1";
+const GLOBAL_THEME_EVENT = "st-bb-global-theme-change";
+const GLOBAL_THEME_PAYLOAD_KEY = "st-bb-global-theme-payload-v1";
 
-type GlobalThemeRow = {
-  theme_key?: string;
-  name?: string;
-  description?: string;
-  background_color?: string;
-  surface_color?: string;
-  primary_color?: string;
-  accent_color?: string;
-  text_primary_color?: string;
-  text_secondary_color?: string;
-  font_body?: string;
-  font_heading?: string;
-  graphic_url?: string;
-  border_style?: string;
-  button_style?: string;
-  radius?: number | string;
-  glow?: number | string;
-  motion_enabled?: boolean;
-  border_color?: string;
-  border_opacity?: number | string;
-  border_width?: number | string;
-  shadow_color?: string;
-  shadow_opacity?: number | string;
-  shadow_blur?: number | string;
-  glass_opacity?: number | string;
-  backdrop_blur?: number | string;
-  theme_tokens?: unknown;
-  is_enabled?: boolean;
-  sort_order?: number;
-};
-
-export type GlobalTheme = CyberTheme & {
-  themeKey: string;
-  description: string;
-  textPrimary: string;
-  textSecondary: string;
-  fontBody: string;
-  fontHeading: string;
-  graphicUrl: string;
-  cardTokens: ThemeCardTokens;
-};
-
-type GlobalThemeContextValue = {
-  theme: GlobalTheme;
-  themes: GlobalTheme[];
-  loading: boolean;
-  connected: boolean;
-  selectTheme: (theme: GlobalTheme) => void;
-  refreshThemes: () => Promise<void>;
-};
-
+type GlobalTheme = CyberTheme & SkinConfig & { themeKey: string; description: string; textPrimary: string; textSecondary: string; fontBody: string; fontHeading: string; graphicUrl: string };
+type GlobalThemeContextValue = { theme: GlobalTheme; themes: GlobalTheme[]; loading: boolean; connected: boolean; muted: boolean; selectTheme: (theme: GlobalTheme) => Promise<boolean>; refreshThemes: () => Promise<void>; setMuted: (value: boolean) => void; appearance: AppearanceSettings; backgrounds: BackgroundScene[]; selectAppearance: (layer: AppearanceLayer, key: string) => void; selectAppearanceBundle: (settings: Partial<AppearanceSettings>) => void; saveAppearanceBundle: (settings: Partial<AppearanceSettings>) => Promise<boolean> };
 const GlobalThemeContext = createContext<GlobalThemeContextValue | null>(null);
-const validHex = (value: unknown, fallback: string) => typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value) ? value : fallback;
-const numberValue = (value: unknown, fallback: number) => Number.isFinite(Number(value)) ? Number(value) : fallback;
-
-function fromRow(row: GlobalThemeRow, index: number): GlobalTheme {
-  const fallback = CYBER_THEME_PRESETS[index % CYBER_THEME_PRESETS.length] ?? DEFAULT_CYBER_THEME;
-  return {
-    ...fallback,
-    preset: index,
-    themeKey: String(row.theme_key || `theme-${String(index + 1).padStart(3, "0")}`),
-    name: String(row.name || fallback.name),
-    description: String(row.description || ""),
-    bg: validHex(row.background_color, fallback.bg),
-    surface: validHex(row.surface_color, fallback.surface),
-    primary: validHex(row.primary_color, fallback.primary),
-    accent: validHex(row.accent_color, fallback.accent),
-    textPrimary: validHex(row.text_primary_color, "#ffffff"),
-    textSecondary: validHex(row.text_secondary_color, "#c9bfd2"),
-    fontBody: String(row.font_body || "Noto Sans Thai"),
-    fontHeading: String(row.font_heading || "Chakra Petch"),
-    graphicUrl: String(row.graphic_url || ""),
-    cardTokens: normalizeThemeCardTokens(row.theme_tokens),
-    border: (row.border_style === "neon" || row.border_style === "rail" || row.border_style === "hud" || row.border_style === "minimal" ? row.border_style : "gradient") as CyberTheme["border"],
-    button: (row.button_style === "outline" || row.button_style === "gradient" ? row.button_style : "solid") as CyberTheme["button"],
-    radius: numberValue(row.radius, 16),
-    glow: numberValue(row.glow, 12),
-    motion: row.motion_enabled !== false,
-  };
-}
 
 function fallbackTheme(): GlobalTheme {
-  return fromRow({ theme_key: "local-default", name: DEFAULT_CYBER_THEME.name, background_color: DEFAULT_CYBER_THEME.bg, surface_color: DEFAULT_CYBER_THEME.surface, primary_color: DEFAULT_CYBER_THEME.primary, accent_color: DEFAULT_CYBER_THEME.accent }, 0);
+  const skin = normalizeSkinRow({ theme_key: "local-default", name: DEFAULT_CYBER_THEME.name, background_color: DEFAULT_CYBER_THEME.bg, surface_color: DEFAULT_CYBER_THEME.surface, primary_color: DEFAULT_CYBER_THEME.primary, accent_color: DEFAULT_CYBER_THEME.accent }, 0);
+  return { ...DEFAULT_CYBER_THEME, ...skin, preset: 0 } as GlobalTheme;
+}
+function validHex(value: unknown): value is string { return typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value); }
+function fromRow(row: SkinRow, index: number): GlobalTheme {
+  const fallback = CYBER_THEME_PRESETS[index % CYBER_THEME_PRESETS.length] ?? DEFAULT_CYBER_THEME;
+  const theme = { version: Number(row.version) || 1, preset: index, name: String(row.name || row.theme_key || `Theme ${index + 1}`), bg: String(row.background_color), surface: String(row.surface_color), primary: String(row.primary_color), accent: String(row.accent_color), border: (["gradient", "neon", "rail", "hud", "minimal"].includes(String(row.border_style)) ? String(row.border_style) : "gradient") as CyberTheme["border"], button: (["solid", "outline", "gradient"].includes(String(row.button_style)) ? String(row.button_style) : "solid") as CyberTheme["button"], radius: Number(row.radius) || 16, glow: Number(row.glow) || 12, motion: row.motion_enabled !== false } satisfies CyberTheme;
+  const skin = normalizeSkinRow({ ...row, theme_key: row.theme_key || `theme-${index + 1}`, background_color: theme.bg, surface_color: theme.surface, primary_color: theme.primary, accent_color: theme.accent, radius: theme.radius, glow: theme.glow, motion_enabled: theme.motion }, index);
+  return { ...fallback, ...theme, ...skin, preset: index } as GlobalTheme;
+}
+function fromBackgroundRow(row: Record<string, unknown>, index: number): BackgroundScene {
+  return { backgroundKey: String(row.background_key || `background-${String(index + 1).padStart(3, "0")}`), name: String(row.name || "Cosmic Background"), description: String(row.description || ""), sceneType: String(row.scene_type || "cosmic"), sceneConfig: row.scene_config && typeof row.scene_config === "object" ? row.scene_config as Record<string, unknown> : {}, animationProfile: String(row.animation_profile || "none"), motionEnabled: row.motion_enabled !== false };
 }
 
-export function GlobalThemeRuntime({ children }: { children: React.ReactNode }) {
+function excludesAppearanceEffects(pathname: string) {
+  return /^\/(?:chats|mobile-inbox|line-chat)(?:\/|$)/i.test(pathname);
+}
+
+export function GlobalThemeRuntime({ children, pathname = "/" }: { children: React.ReactNode; pathname?: string }) {
   const [themes, setThemes] = useState<GlobalTheme[]>(() => [fallbackTheme()]);
-  const [activeKey, setActiveKey] = useState(() => {
-    try { return localStorage.getItem(GLOBAL_THEME_KEY) || ""; } catch { return ""; }
-  });
+  const [activeKey, setActiveKey] = useState(() => { try { return localStorage.getItem(GLOBAL_THEME_KEY) || ""; } catch { return ""; } });
   const [loading, setLoading] = useState(true);
   const [connected, setConnected] = useState(false);
+  const [muted, setMutedState] = useState(() => { try { return localStorage.getItem("darkside-audio-muted-v1") === "true"; } catch { return false; } });
+  const [appearance, setAppearance] = useState<AppearanceSettings>(() => readAppearanceSettings());
+  const [backgrounds, setBackgrounds] = useState<BackgroundScene[]>([]);
+
+  const persistSelection = async (assetType: "theme" | "background" | "other", assetKey: string): Promise<boolean> => {
+    try {
+      const api = getSupabase("vault");
+      if (!api) return false;
+      const result = await api.from("app_customization_selections").upsert({ app_key: APPEARANCE_APP_KEY, scope_key: APPEARANCE_SCOPE_KEY, asset_type: assetType, asset_key: assetKey, is_active: true, updated_by: "appearance-control-room" }, { onConflict: "app_key,scope_key,asset_type" });
+      return !result.error;
+    } catch { return false; /* local state remains the immediate fallback */ }
+  };
 
   const refreshThemes = async () => {
     setLoading(true);
@@ -108,70 +58,65 @@ export function GlobalThemeRuntime({ children }: { children: React.ReactNode }) 
       if (!status.vault) { setConnected(false); return; }
       const api = getSupabase("vault");
       if (!api) { setConnected(false); return; }
-      const result = await api.from("app_themes").select("theme_key,name,description,background_color,surface_color,primary_color,accent_color,text_primary_color,text_secondary_color,font_body,font_heading,graphic_url,border_style,button_style,radius,glow,motion_enabled,border_color,border_opacity,border_width,shadow_color,shadow_opacity,shadow_blur,glass_opacity,backdrop_blur,theme_tokens,is_enabled,sort_order").eq("is_enabled", true).order("sort_order", { ascending: true });
-      if (result.error) throw result.error;
-      const rows = (result.data ?? []) as GlobalThemeRow[];
-      if (!rows.length) { setConnected(true); return; }
-      const next = rows.map(fromRow);
-      setThemes(next);
-      setConnected(true);
-      setActiveKey(current => next.some(item => item.themeKey === current) ? current : next[0].themeKey);
-    } catch {
-      setConnected(false);
-    } finally {
-      setLoading(false);
-    }
+      const base = await api.from("app_themes").select("theme_key,name,description,background_color,surface_color,primary_color,accent_color,border_style,button_style,radius,glow,motion_enabled,is_enabled,sort_order,version").eq("is_enabled", true).order("sort_order", { ascending: true });
+      if (base.error) throw base.error;
+      const rows = ((base.data ?? []) as SkinRow[]).filter(row => [row.background_color, row.surface_color, row.primary_color, row.accent_color].every(validHex));
+      const next = rows.length ? rows.map((row, index) => fromRow(row, index)) : [fallbackTheme()];
+      const purpleNeon = next.find(item => /quantum|violet|purple|ultraviolet|plasma/i.test(`${item.themeKey} ${item.name}`)) ?? next[0];
+      setThemes(next); setConnected(true);
+      next.forEach(item => tacticalAudio.preload(item));
+      const backgroundResult = await api.from("app_backgrounds").select("background_key,name,description,scene_type,scene_config,animation_profile,motion_enabled,sort_order").eq("is_enabled", true).order("sort_order", { ascending: true });
+      if (!backgroundResult.error) setBackgrounds((backgroundResult.data ?? []).map((row, index) => fromBackgroundRow(row as Record<string, unknown>, index)));
+      const selection = await api.from("app_customization_selections").select("asset_key").eq("app_key", APPEARANCE_APP_KEY).eq("scope_key", APPEARANCE_SCOPE_KEY).eq("asset_type", "theme").eq("is_active", true).maybeSingle();
+      const selectedFromRoom = String(selection.data?.asset_key || "");
+      if (selection.error) {
+        setActiveKey(current => next.some(item => item.themeKey === current) ? current : purpleNeon.themeKey);
+      } else {
+        const sharedThemeKey = next.some(item => item.themeKey === selectedFromRoom) ? selectedFromRoom : purpleNeon.themeKey;
+        setActiveKey(sharedThemeKey);
+        try { localStorage.setItem(GLOBAL_THEME_KEY, sharedThemeKey); } catch { /* database remains authoritative */ }
+      }
+      const backgroundSelection = await api.from("app_customization_selections").select("asset_key").eq("app_key", APPEARANCE_APP_KEY).eq("scope_key", APPEARANCE_SCOPE_KEY).eq("asset_type", "background").eq("is_active", true).maybeSingle();
+      const selectedBackground = String(backgroundSelection.data?.asset_key || "");
+      const otherSelection = await api.from("app_customization_selections").select("asset_key").eq("app_key", APPEARANCE_APP_KEY).eq("scope_key", APPEARANCE_SCOPE_KEY).eq("asset_type", "other").eq("is_active", true).maybeSingle();
+      if (otherSelection.data?.asset_key) { try { const saved = JSON.parse(String(otherSelection.data.asset_key)) as Partial<AppearanceSettings>; const merged = normalizeAppearanceSettings({ ...saved, ...(selectedBackground ? { background: selectedBackground } : {}) }); setAppearance(merged); saveAppearanceSettings(merged); if (merged.chatFrame) saveCyberFrame(merged.chatFrame); } catch { /* keep local */ } }
+      else if (selectedBackground) setAppearance(current => normalizeAppearanceSettings({ ...current, background: selectedBackground }));
+    } catch { setConnected(false); } finally { setLoading(false); }
   };
-
   useEffect(() => { void refreshThemes(); }, []);
-  useEffect(() => {
-    const sync = () => { try { setActiveKey(localStorage.getItem(GLOBAL_THEME_KEY) || ""); } catch { /* private mode */ } };
-    window.addEventListener(GLOBAL_THEME_EVENT, sync);
-    window.addEventListener("storage", sync);
-    return () => { window.removeEventListener(GLOBAL_THEME_EVENT, sync); window.removeEventListener("storage", sync); };
-  }, []);
-
+  useEffect(() => { const sync = () => { try { setActiveKey(localStorage.getItem(GLOBAL_THEME_KEY) || ""); } catch {} }; window.addEventListener(GLOBAL_THEME_EVENT, sync); window.addEventListener("storage", sync); return () => { window.removeEventListener(GLOBAL_THEME_EVENT, sync); window.removeEventListener("storage", sync); }; }, []);
   const theme = useMemo(() => themes.find(item => item.themeKey === activeKey) ?? themes[0] ?? fallbackTheme(), [activeKey, themes]);
-  useEffect(() => {
-    try {
-      localStorage.setItem(GLOBAL_THEME_PAYLOAD_KEY, JSON.stringify(theme));
-      localStorage.removeItem("st-st-global-public-config-v1");
-    } catch { /* private mode or blocked storage */ }
-  }, [theme]);
-  const selectTheme = (next: GlobalTheme) => {
-    setActiveKey(next.themeKey);
-    try { localStorage.setItem(GLOBAL_THEME_KEY, next.themeKey); window.dispatchEvent(new CustomEvent(GLOBAL_THEME_EVENT)); } catch { /* private mode */ }
+  useEffect(() => { injectSkin(theme); tacticalAudio.preload(theme); try { localStorage.setItem(GLOBAL_THEME_PAYLOAD_KEY, JSON.stringify(theme)); localStorage.removeItem("st-bb-global-public-config-v1"); } catch {} }, [theme]);
+  const selectTheme = async (next: GlobalTheme) => { setActiveKey(next.themeKey); tacticalAudio.play("switch", next); try { localStorage.setItem(GLOBAL_THEME_KEY, next.themeKey); window.dispatchEvent(new CustomEvent(GLOBAL_THEME_EVENT)); } catch {} return persistSelection("theme", next.themeKey); };
+  const selectAppearance = (layer: AppearanceLayer, key: string) => { setAppearance(current => { const next = normalizeAppearanceSettings({ ...current, [layer]: key }); try { saveAppearanceSettings(next); void persistSelection(layer === "background" ? "background" : "other", layer === "background" ? key : JSON.stringify(next)); } catch {} return next; }); };
+  const selectAppearanceBundle = (settings: Partial<AppearanceSettings>) => { setAppearance(current => { const next = normalizeAppearanceSettings({ ...current, ...settings }); try { saveAppearanceSettings(next); void persistSelection("other", JSON.stringify(next)); if (next.background !== current.background) void persistSelection("background", next.background); } catch {} return next; }); };
+  const saveAppearanceBundle = async (settings: Partial<AppearanceSettings>) => {
+    const next = normalizeAppearanceSettings({ ...appearance, ...settings });
+    setAppearance(next);
+    try { saveAppearanceSettings(next); } catch { /* Vault remains the shared source when available */ }
+    const saved = await persistSelection("other", JSON.stringify(next));
+    if (next.background !== appearance.background) await persistSelection("background", next.background);
+    return saved;
   };
-  const style = {
-    "--global-bg": theme.bg,
-    "--global-surface": theme.surface,
-    "--global-primary": theme.primary,
-    "--global-accent": theme.accent,
-    "--global-text": theme.textPrimary,
-    "--global-text-muted": theme.textSecondary,
-    "--global-font-body": theme.fontBody,
-    "--global-font-heading": theme.fontHeading,
-    "--global-radius": `${theme.radius}px`,
-    "--global-glow": `${theme.glow}px`,
-    "--global-border-style": theme.border,
-    "--global-button-style": theme.button,
-    "--global-card-radius": `${theme.cardTokens.radius ?? theme.radius}px`,
-    "--global-card-border-width": `${theme.cardTokens.borderWidth ?? 1}px`,
-    "--global-card-glow": `${theme.cardTokens.glow ?? theme.glow}px`,
-    "--global-card-sheen": theme.cardTokens.sheen === false ? "0" : "1",
-    "--global-frame-enabled": theme.cardTokens.frame?.enabled ? "1" : "0",
-    "--global-frame-opacity": String(theme.cardTokens.frame?.opacity ?? 0.45),
-    "--global-frame-width": `${theme.cardTokens.frame?.width ?? 1}px`,
-    "--global-frame-color": theme.cardTokens.frame?.color || theme.primary,
-    "--global-frame-accent": theme.cardTokens.frame?.accent || theme.accent,
-    "--global-graphic": theme.graphicUrl ? `url(${theme.graphicUrl})` : "none",
-  } as React.CSSProperties;
-
-  return <GlobalThemeContext.Provider value={{ theme, themes, loading, connected, selectTheme, refreshThemes }}><div className="global-theme-runtime" data-global-theme={theme.themeKey} data-global-border={theme.border} style={style}>{children}</div></GlobalThemeContext.Provider>;
+  const setMuted = (value: boolean) => { setMutedState(value); tacticalAudio.setMuted(value); };
+  const chromeValue = Number(appearance.chrome);
+  const chromePercent = Math.min(68, Math.max(0, Number.isFinite(chromeValue) ? chromeValue : 42));
+  const glowScale = Math.min(1, Math.max(0, Number(appearance.glow) || 0));
+  const blurScale = Math.min(1, Math.max(0, Number(appearance.blur) || 0));
+  const effectsExcluded = excludesAppearanceEffects(pathname);
+  const runtimeStyle = {
+    "--appearance-chrome-opacity": `${chromePercent}%`,
+    "--appearance-glow-scale": String(glowScale),
+    "--appearance-glow-6": `${6 * glowScale}px`,
+    "--appearance-glow-7": `${7 * glowScale}px`,
+    "--appearance-glow-16": `${16 * glowScale}px`,
+    "--appearance-glow-18": `${18 * glowScale}px`,
+    "--appearance-glow-24": `${24 * glowScale}px`,
+    "--appearance-glow-radius": `${22 * glowScale}px`,
+    "--appearance-backdrop-blur": `${18 * blurScale}px`,
+    "--appearance-border-width": `${Number(appearance.borderWidth ?? "1")}px`,
+    ...(!effectsExcluded ? { "--global-glow": `${Math.max(0, Number(theme.glow) || 0) * glowScale}px` } : {}),
+  } as CSSProperties;
+  return <GlobalThemeContext.Provider value={{ theme, themes, loading, connected, selectTheme, refreshThemes, muted, setMuted, appearance, backgrounds, selectAppearance, selectAppearanceBundle, saveAppearanceBundle }}><div className="global-theme-runtime" style={runtimeStyle} data-global-theme={theme.themeKey} data-global-border={theme.border} data-global-button={theme.button} data-global-motion={theme.motion ? "on" : "off"} data-appearance-effects-excluded={effectsExcluded ? "true" : "false"} data-appearance-glow={appearance.glow ?? "0"} data-appearance-blur={appearance.blur ?? "0"} data-appearance-border-width={appearance.borderWidth ?? "1.0"} data-appearance-chat-frame={appearance.chatFrame ?? "f03"} data-appearance-base={appearance.base} data-appearance-accent={appearance.accent} data-appearance-background={appearance.background} data-appearance-card={appearance.card} data-appearance-frame={appearance.frame} data-appearance-state={appearance.state} data-appearance-button={appearance.button} data-appearance-chrome={appearance.chrome} data-appearance-radius={appearance.radius} data-appearance-edge={appearance.edge} data-background-animation={backgrounds.find(item => item.backgroundKey === appearance.background)?.animationProfile || "none"}>{children}</div></GlobalThemeContext.Provider>;
 }
-
-export function useGlobalThemeRuntime() {
-  const value = useContext(GlobalThemeContext);
-  if (!value) throw new Error("useGlobalThemeRuntime must be used inside GlobalThemeRuntime");
-  return value;
-}
+export function useGlobalThemeRuntime() { const value = useContext(GlobalThemeContext); if (!value) throw new Error("useGlobalThemeRuntime must be used inside GlobalThemeRuntime"); return value; }

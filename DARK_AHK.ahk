@@ -25,7 +25,7 @@ global ProductData := Map(
     "VOXX_GREEN",             {name: "VOXX_GREEN", price: 300, emo: "🟢"},
     "MOND_GREEN",             {name: "MOND_GREEN", price: 240, emo: "🟢"},
     "CAVALLO_GREEN",          {name: "CAVALLO_GREEN", price: 250, emo: "🟢"},
-
+  
     "VESS_RED",               {name: "VESS_RED", price: 260, emo: "🔴"},
     "SEVIOS_RED",             {name: "SEVIOS_RED", price: 200, emo: "🔴"},
     "ROYAL_RED",              {name: "ROYAL_RED", price: 230, emo: "🔴"},
@@ -35,15 +35,15 @@ global ProductData := Map(
     "VESS_GOLD",              {name: "VESS_GOLD", price: 230, emo: "🔴"},
     "PLATINUM_BLACK",         {name: "PLATINUM_BLACK", price: 250, emo: "⚫"},
     "MILANO_KINGS",           {name: "MILANO_KINGS", price: 250, emo: "🔴"},
-    "VESS_GOLD",              {name: "VESS_GOLD",price: 230,emo: "🟡"},
-
+    "VESS_GOLD",              {name: "VESS_GOLD",price: 230,emo: "🟡"},                                       
+                                            
     "OS_WATERMELON",          {name: "OS_WATERMELON", price: 350, emo: "🍉"},
     "OS_PINEAPPLE",           {name: "OS_PINEAPPLE", price: 350, emo: "🍍"},
     "OS_BLUEBERRY",           {name: "OS_BLUEBERRY", price: 350, emo: "🍇"},
     "OS_MANGO",               {name: "OS_MANGO", price: 350, emo: "🥭"},
     "OS_STRAWBERRY",          {name: "OS_STRAWBERRY", price: 350, emo:"🍓"},
-    "🟣CAVALLO_TWIN_X_BALL(คาวาโล่ม่วง) 1 คอต",{name: "🟣CAVALLO_TWIN_X_BALL(คาวาโล่ม่วง) 1 คอต ", price: 350, emo: "🟣"},
-    "VESS_CRUSH_MINT.X.MANGO",{name: "VESS_CRUSH_MINT.X.MANGO ", price: 350, emo: "🥭"},
+    "🟣CAVALLO_TWIN_X_BALL(คาวาโล่ม่วง) 1 คอต",{name: "🟣CAVALLO_TWIN_X_BALL(คาวาโล่ม่วง) 1 คอต ", price: 350, emo: "🟣"},  
+    "VESS_CRUSH_MINT.X.MANGO",{name: "VESS_CRUSH_MINT.X.MANGO ", price: 350, emo: "🥭"},             
     "VESS_CRUSH_MINT.X.GRAPE",{name: "VESS_CRUSH_MINT.X.GRAPE", price: 350, emo: "🍇"},
     "VESS_MINT_COOL",         {name: "VESS_MINT_COOL", price: 300, emo: "❄"},
 )
@@ -134,7 +134,7 @@ MainGui.Add("Text", "xm y+15 cff7300", "🏢 เลือกค่ายมื�
 
 ; ⚡ สับสายแจตรงนี้: เปลี่ยนเป็น Text +0x200 Border เพื่อล้างขอบขาวระบบวินโดวส์ให้เนียนกริบเหมือนหน้าเว็บ
 
-MainGui.Add("Text", "x+10 w120 h35 Background" . Store_BtnBg . " c" . Store_BtnFg . " Center +0x200 Border", "💗เจ๊บี ST").OnEvent("Click", SelectStore)
+MainGui.Add("Text", "x+10 w120 h35 Background" . Store_BtnBg . " c" . Store_BtnFg . " Center +0x200 Border", "💗เจ๊บี BB").OnEvent("Click", SelectStore)
 MainGui.Add("Text", "x+10 w120 h35 Background" . Store_BtnBg . " c" . Store_BtnFg . " Center +0x200 Border", "🅱🅱ร้าน:เจ๊บี ").OnEvent("Click", SelectStore)
 
 MainGui.Add("Text", "x+10 w120 h35 Background" . Store_BtnBg . " c" . Store_BtnFg . " Center +0x200 Border", "🤠ร้าน:ลุงสิงโต").OnEvent("Click", SelectStore)
@@ -190,7 +190,7 @@ for price in CODPrices {
     btn := MainGui.Add("Text", (A_Index == 1 ? "xm y+5" : "x+4") . " w48 h32 Background" . Cod_BtnBg . " c" . Cod_BtnFg . " Center +0x200 Border", price)
     btn.codValue := price
     btn.OnEvent("Click", SelectCOD)
-
+      
 }
 
 ; --- แสดงหน้างานบอร์ดล่างสุด ---
@@ -215,7 +215,7 @@ WM_ACTIVATE(wParam, lParam, msg, hwnd) {
 SelectStore(btn, *) {
     global CurrentStore
     CurrentStore := btn.Text  ; ส่งต่อความจริงจากปุ่มหน้าบ้านทันที
-    UpdateLiveClock()
+    UpdateLiveClock()         
      try SoundPlay("C:\AHK_MASTER\เสียง\freesound_community-sci-fi-reverse-1-proceesed-97689 (1).mp3          ")
 }
 ; ===================================================================
@@ -231,16 +231,16 @@ F11::
     if !ClipWait(0.5)
     {
         return
-
+       
     }
-
+    
     ; --- ดึงข้อมูลดิบจากแรมคอมพิวเตอร์เข้ามาก่อน ---
     RawChatText := Trim(A_Clipboard, " `t`r`n")
-
+    
     ; 👤 [PART 1: INTEL SCAN SORTING] ระบบสแกนเจาะจงเนื้อหา ล้างเบอร์หลอนแยกท่อนเป๊ะ
     Var_Name := "", Var_Address := "", Var_Phone := ""
 
-
+ 
 
 
     ; 1. สกัดเบอร์โทรเฉพาะบรรทัดที่มีโครงสร้างเบอร์ 9-10 หลักจริงๆ (ไม่เอาไปปนกับรหัสไปรษณีย์)
@@ -262,11 +262,11 @@ F11::
     ; ใช้ RegEx ลบเบอร์โทรทิ้งไม่ว่าจะอยู่หน้าหรือหลัง
     CleanedBase := RegExReplace(RawChatText, "0[0-9]{9}", "")
     CleanedBase := Trim(CleanedBase, "`t`r`n ")
-
+    
     ; 2. ล้างคำสั่งระบบหรือสัญลักษณ์ขยะออกเพื่อคัดแยกโครงสร้าง
     CleanChat := RegExReplace(RawChatText, "i)(เพื่อความรวดเร็ว|ชื่อ-ที่อยู่:|เบอร์โทร:|รับข้อมูลปุ๊บ|จองคิวจัดส่ง|✅|📱|📍|👤)", "")
     CleanChat := Trim(CleanChat, " `t`r`n")
-
+ 
     ; 2. ลบเบอร์โทรออกจากข้อความดิบ เพื่อให้เหลือแค่ชื่อและที่อยู่สำหรับ CleanedBase
     CleanedBase := RegExReplace(RawChatText, "0[0-9]{9}", "")
     ; 3. วนลูปอ่านข้อมูลแยกแยะตามคีย์เวิร์ดจริง (ไม่สนลำดับบรรทัดก่อนหลัง)
@@ -274,12 +274,12 @@ F11::
         Line := Trim(A_LoopField)
         if (Line = "")
             continue
-
+            
         ; ถ้าบรรทัดนี้คือเบอร์โทรศัพท์หลัก ให้ข้ามไปเลย ไม่เอามาใส่ชื่อหรือที่อยู่
         LineDigitsOnly := RegExReplace(Line, "\D", "")
         if (Var_Phone != "" and (LineDigitsOnly = Var_Phone or InStr(Line, Var_Phone)))
             continue
-
+            
         ; เคลียร์เบอร์โทรส่วนเกินออกจากบรรทัดข้อความ
         CleanLine := RegExReplace(Line, "[0-9\-]{9,12}", "")
         CleanLine := Trim(RegExReplace(CleanLine, "i)(เบอร์โทร|เบอร์โทรศัพท์|โทร|เบอร์|:|\s)", ""))
@@ -292,7 +292,7 @@ F11::
         isZipCode := RegExMatch(Line, "^\d{5}$")
         ; ดักจับบ้านเลขที่นำหน้า (เช่น 304 ม.5 หรือ 55/1)
         isHouseNum := RegExMatch(Line, "^\d+(\/\d+)?\s+(ม|หมู่)")
-
+        
         if (isAddressKeyword or isZipCode or isHouseNum) {
             ; ✂️ สับเครื่องหมายจุลภาคให้กลายเป็นการเว้นบรรทัดใหม่ทันที
             LineSplit := StrReplace(Line, ",", "`r`n")
@@ -310,12 +310,12 @@ F11::
             }
         }
     }
-
+    
     ; 4. ถอนวิญญาณเบอร์ขยะออกจากช่องที่อยู่อีกชั้นเพื่อความชัวร์
     if (Var_Phone != "") {
         Var_Address := RegExReplace(Var_Address, "i)(เบอร์โทร|เบอร์โทรศัพท์|โทร|เบอร์)?[\s\-\:]*[0-9\-]{9,12}", "")
     }
-
+    
     ; 5. ล้างบรรทัดว่างส่วนเกินในช่องที่อยู่ให้กระชับสบายตา
     CleanedAddress := ""
     Loop Parse, Var_Address, "`n", "`r" {
@@ -328,15 +328,15 @@ F11::
         }
     }
     Var_Address := CleanedAddress
-
+   
     ; 🎯 ประกอบร่างสร้างฟอร์แมตมหาเทพ: ชื่อ (บรรทัด 1) -> เบอร์ (บรรทัด 2) -> ที่อยู่สับแยกบรรทัดไร้คอมม่า (บรรทัด 3)
     BaseText := Var_Name "`r`n" Var_Phone "`r`n" Var_Address
-
+    
     ; ระบบจัดการค่าเริ่มต้นของบอส ปล่อยทำงานตามปกติ
     ProductListText := ""
     TotalCOD := 0
     CurrentProd := ""
-
+    
     ; เรียกฟังก์ชันคำนวณและแสดงผลดั้งเดิมของบอส
     BuildAndRefreshOrder()
     MainGui.Show()
@@ -349,12 +349,12 @@ SelectProduct(btn, *) {
         return
           try SoundPlay("C:\AHK_MASTER\เสียง\rescopicsound-ui-designed-hit-modern-interface-impact-sweetener-02-230488 (1).mp3")
     CurrentProd := ProductData[btn.productName]
-
+    
     if !InStr(ProductListText, CurrentProd.name) {
         ProductListText .= " " . CurrentProd.emo . " " . CurrentProd.name . "  1 คอต.`n"
         TotalCOD += CurrentProd.price
     }
-
+    
     BuildAndRefreshOrder()
 }
 
@@ -364,14 +364,14 @@ MultiplyProduct(btn, *) {
     if (BaseText == "" || CurrentProd == "")
         return
         try SoundPlay("C:\AHK_MASTER\เสียง\dragon-studio-futuristic-transition-390304.mp3")
-    Multiplier := Number(RegExReplace(btn.Text, "i)x", ""))
+    Multiplier := Number(RegExReplace(btn.Text, "i)x", "")) 
     newProductList := ""
     tempTotal := 0
-
+    
     Loop Parse, ProductListText, "`n", "`r" {
         if (A_LoopField == "")
             continue
-
+            
         if InStr(A_LoopField, CurrentProd.name) {
             newProductList .= " " . CurrentProd.emo . " " . CurrentProd.name . "  " . Multiplier . " คอต.`n"
             tempTotal += (CurrentProd.price * Multiplier)
@@ -388,10 +388,10 @@ MultiplyProduct(btn, *) {
             }
         }
     }
-
+    
     ProductListText := newProductList
     TotalCOD := tempTotal
-
+    
     BuildAndRefreshOrder()
     StatusText.Value := "คอมโบ " . btn.Text . " สำเร็จ! | ยอดรวม COD: " . TotalCOD
 
@@ -454,11 +454,11 @@ CurrentTime := FormatTime(, "HH:mm")
 
 
 ; 2. ส่งค่าเข้า GUI Controls และ Array พร้อมใช้งาน
-MainEdit.Value := FormattedText
+MainEdit.Value := FormattedText 
 EditBox.Value := FormattedText
 OrderArray := [FormattedText]
-
-
+   
+    
     StatusText.Value := "ออเดอร์ในหลุม: " . OrderArray.Length . " รายการ"
     UpdateLiveClock()
 }
@@ -475,14 +475,14 @@ ClearAll(btn := "", *) {
 
     MainEdit.Value := ""
     StatusText.Value := "ออเดอร์ในหลุมดำ: 0 รายการ"
-
+    
     try {
         SoundPlay("C:\AHK_MASTER\เสียง\soundshelfstudio-ui-drop-error-521939.mp3")
     }
-
+    
     ToolTip("ล้างกระดานเรียบร้อยแล้ว! พร้อมรบต่อ!")
     SetTimer(() => ToolTip(), -2000)
-       MainGui.Hide()
+       MainGui.Hide() 
 
 }
 
@@ -497,35 +497,35 @@ DumpAll(btn := "", *) {
         MsgBox("อย่าเพิ่งรีบครับจารย์! ลืมเลือกค่ายส่ง เช็กด่วนครับ!", "เตือนสติอินเลเซอร์", "Icon! T2")
         return
     }
-
+    
     ; 🌟 ดึงจากจอกลาง (EditBox) ที่จารย์พิมพ์แก้สดๆ หน้างานเอาไปก๊อปปี้
     LatestText := EditBox.Value
-
+    
     if (LatestText != "") {
         A_Clipboard := LatestText ; สั่งก๊อปปี้ลง Clipboard ทันที
-
+        
      ;  try {
      ;   try SoundPlay("C:\AHK_MASTER\เสียง\47313572-sci-fi-sfx15-350844.mp3")
     ;   }
-
-        ToolTip("พ่นออเดอร์เรียบร้อย!")
-        SetTimer(() => ToolTip(), -2000)
-
+        
+        ToolTip("พ่นออเดอร์เรียบร้อย!") 
+        SetTimer(() => ToolTip(), -2000) 
+        
         ; 🌟 ล้างประวัติเพื่อเตรียมรับบิลถัดไป
         BaseText := ""
         ProductListText := ""
         CurrentProd := ""
         OrderArray := []
         Var_Phone := ""
-
+        
         ; 🌟 สั่งเคลียร์ตัวหนังสือในกล่องให้โล่งสะอาด (แต่กล่องไม่หาย!)
         MainEdit.Value := ""
         EditBox.Value := ""
         StatusText.Value := "ออเดอร์ในหลุม: 0 รายการ"
-
+        
         ; อัปเดตนาฬิกาขวาบนให้กลับมาสแตนด์บาย
         UpdateLiveClock()
-
+        
     } else {
         ToolTip("ไม่มีออเดอร์ในหลุมกลางครับ!")
         SetTimer(() => ToolTip(), -2000)
@@ -553,43 +553,43 @@ CleanAll(*) {
     TotalCOD := 0
     CurrentProd := ""
     OrderArray := []
-
+    
     ; 🌟 สั่งกวาดขยะตัวหนังสือออกให้หมดทั้ง 2 จอ
     MainEdit.Value := ""
     EditBox.Value := " "
     StatusText.Value := "ออเดอร์ในหลุม: 0 รายการ"
-
+    
     ; เซ็ตค่ายเริ่มต้นใหม่
     CurrentStore := "ยังไม่ได้เลือกค่าย"
-
+    
     ; อัปเดตสเตตัสนาฬิกา
     UpdateLiveClock()
 }
 ; --- F12: รีโหลดระบบกรณีฉุกเฉิน ---
 F12:: {
     try SoundPlay("C:\AHK_MASTER\เสียง\25541.mp3")
-
+    
     ; ⚡ ยัด 2 บรรทัดนี้เพิ่มเข้าไปก่อนรีโหลด
     Sleep(500)                      ; ปล่อยให้เสียงไซไฟดังสั้นๆ แป๊บนึง (ปรับตัวเลขได้ตามชอบ)
 
-
+    
     Reload()
 }
 
 UpdateLiveClock() {
     global StatusBox, CurrentStore
-
+    
     LiveTime := A_DD . "/" . A_MM . "/" . SubStr(A_YYYY, 3, 2) . "  |  " . A_Hour . ":" . A_Min . ":" . A_Sec . " น."
-
+    
     if (CurrentStore == "" || CurrentStore == "ยังไม่ได้เลือกค่าย") {
-        StatusBox.Value := "`n`n⏰ " . LiveTime
+        StatusBox.Value := "`n`n⏰ " . LiveTime 
                         . "`n`n`n`n⚠️ ⚠️ ⚠️`n`n"
                         . "ยังไม่ได้เลือกค่ายสตรีม!!!`n"
                         . "กรุณากดเลือกค่ายด้านล่างก่อนครับ"
     } else {
-        StatusBox.Value := "`n`n⏰ " . LiveTime
+        StatusBox.Value := "`n`n⏰ " . LiveTime 
                         . "`n`n`n`n✅ ล็อกค่ายสำเร็จ`n`n"
-                        . "กำลังใช้งานค่าย: " . CurrentStore
+                        . "กำลังใช้งานค่าย: " . CurrentStore 
                         . "`n`nพร้อมพ่นออเดอร์ [F10]"
     }
 }
@@ -628,17 +628,17 @@ IsKeyboardENG() {
 SendProductText(ProductCode) {
     A_Clipboard := ""                     ; 1. ล้างคิวคลิปบอร์ดก่อน
     A_Clipboard := ProductCode            ; 2. ยัดรหัสสินค้าเข้าไป
-
+   
     if ClipWait(0.5) {                     ; 3. รอดาต้าเข้าคลิปบอร์ดเสร็จชัวร์ๆ
         Sleep(50)                         ; 🌟 เพิ่มหน่วงก่อนกดวาง (เพื่อให้คลิปบอร์ดพร้อม 100%)
         Send("^v")                        ; 4. สั่งวางข้อมูล
         Sleep(150)                        ; 🌟 เพิ่มหน่วงหลังกดวาง (ให้วินโดวส์ดึงดาต้าไปใช้เสร็จก่อนล้างท่อ)
     }
-
+   
     try {
         SoundPlay("C:\AHK_MASTER\เสียง\-1-86845.mp3")
     }
-
+   
     A_Clipboard := ""                     ; 5. ล้างท่อป้องกันค้าง
 }
 
@@ -763,7 +763,7 @@ $NumpadDiv:: {
         text .= "✅ ส่งไวมาก สินค้าจะถึงภายใน 2-3 วันนับจากวันส่ง 🍁 `n"
         text .= "✅ สินค้าไม่ตรงปก มีปัญหา ยินดีเคลมเต็มจำนวน❤🎱`n`n"
         text .= "* ╳╳╳╳╳⚡FLASH EXPRESS ╳╳╳╳╳ *"
-
+        
         SendProductText(text)
                     Sleep(200)
         Send("{Enter}") ; สั่งส่งข้อความ
@@ -779,7 +779,7 @@ $NumpadMult:: {
         text .= "เดี๋ยวของถึงหน้าบ้านแล้ว จะมีเจ้าหน้าที่โทรหาพี่อีกทีนะครับ! 🙏" . "`n"
         text .= "📦แกะเช็กของหน้าบ้านได้เลย สบายใจได้ครับพี่! 🛡✨" . "`n`n"
         text .= "◤◢◤◢◤◢◤[⚡FLASH EXPRESS]◢◤◢◤◢◤◢"
-
+        
         SendProductText(text)
         Sleep(200)
         Send("{Enter}") ; ส่งข้อความทันที
@@ -799,7 +799,7 @@ global is_running
         text .= "📸 รบกวนถ่ายวิดีโอตอนแกะกล่องพัสดุไว้ด้วยนะครับ " . "`n"
         text .= "หากสินค้ามีปัญหา ทางร้านยินดีเคลมให้ทันทีครับ ขอบคุณครับ 🙏" . "`n"
         text .= "━━━━━━ ❖ ── ✦ ── ❖ ━━━━━━"
-
+        
         SendProductText(text)
         Sleep(200)
         Send("{Enter}") ; สั่งส่งข้อความ

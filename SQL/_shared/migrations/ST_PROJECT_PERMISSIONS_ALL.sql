@@ -1,4 +1,4 @@
--- ST SINGTO STORE · PROJECT PERMISSIONS BUNDLE
+-- BB STORE · PROJECT PERMISSIONS BUNDLE
 -- ================================================================
 -- ใช้กับ Supabase project ของ ST เท่านั้น
 -- ไฟล์นี้จัดสิทธิ์ ไม่สร้าง/ลบข้อมูล และไม่เปิด PUBLIC แบบกว้าง
@@ -154,7 +154,7 @@ declare
 begin
   foreach relation_name in array array[
     'parcels',
-    'xXx_🧿RDERCONTROL_xXx'
+    '🧿BB_xXx_ORDERCONTROL'
   ] loop
     if to_regclass(format('public.%I', relation_name)) is not null then
       execute format('grant select, insert, update on table public.%I to service_role', relation_name);

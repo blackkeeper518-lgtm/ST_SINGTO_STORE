@@ -114,7 +114,7 @@ create table public."🗝️HERMES_ARCHIVE" (
   node2_group_is_latest text null,
   node2_group_has_change text null,
   node2_bill_color_decision text null,
-  ghost_reflected_to_st text null,
+  ghost_reflected_to_bb text null,
   ghost_reflection_source text null,
   node2_ghost_old_order text null,
   node2_route_signal text null,

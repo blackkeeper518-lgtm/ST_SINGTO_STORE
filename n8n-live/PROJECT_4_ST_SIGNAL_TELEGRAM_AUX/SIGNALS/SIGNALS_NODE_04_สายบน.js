@@ -158,7 +158,7 @@ const address = firstExisting(row, [
   const carrier = firstExisting(row, ['shipping_carrier', 'rescue_shipping_carrier', 'carrier']);
   const parcelStatusEmoji = getParcelStatusEmoji(row);
 
-
+  
   // 🎨 จัดฟอร์แมต HTML สำหรับส่ง Telegram
   const htmlHeader = [
     header ? `<b>${escapeHtml(header)}</b>` : '',

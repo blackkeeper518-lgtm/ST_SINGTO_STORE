@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { readGenesisOrderHistory } from "@/lib/canonical";
+import { historyChangeLabel, historyProductDisplay } from "@/lib/history-product";
 import { Archive, ExternalLink, RefreshCw, Search, Sparkles } from "lucide-react";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -27,12 +28,13 @@ export default function OrderHistory() {
   const orders = needle
     ? allOrders.filter((order: any) => [
         order.order_number, order.upsert_key, order.customer_name, order.facebook_name,
-        order.phone, order.page_name, order.sku, order.product_display, order.full_address,
+        order.phone, order.page_name, order.sku, order.master_sku, order.final_product, order.final_display_for_packer,
+        order.telegram_product_display, order.product_items_v5, order.product_items_matched, order.full_address,
       ].some((value) => String(value ?? "").toLocaleLowerCase().includes(needle)))
     : allOrders;
   const codTotal = orders.reduce((sum: number, order: any) => sum + (Number(order.cod_amount) || 0), 0);
 
-  return <div className="min-h-[calc(100vh-2rem)] space-y-5 bg-[#070716] p-2 text-white sm:p-4 lg:p-6">
+  return <div className="st-runtime-room order-history-runtime-room mx-auto min-h-[calc(100vh-2rem)] w-full max-w-[1280px] space-y-5 bg-transparent p-2 text-white sm:p-4 lg:p-6">
     <header className="relative overflow-hidden rounded-3xl border border-fuchsia-400/25 bg-[radial-gradient(ellipse_at_top_left,_rgba(168,85,247,0.20),_transparent_50%),linear-gradient(120deg,_#120d28,_#09091a)] p-5 shadow-[0_0_18px_rgba(168,85,247,.18),0_0_42px_rgba(34,211,238,.08)] sm:p-6">
       <div className="pointer-events-none absolute -right-8 -top-10 h-40 w-40 rounded-full bg-fuchsia-500/10 blur-3xl" />
       <div className="relative flex flex-wrap items-start justify-between gap-4">
@@ -66,7 +68,7 @@ export default function OrderHistory() {
       <p className="mt-2 text-xs text-rose-100/55">ห้องนี้ไม่สลับไปอ่านโต๊ะอื่นอัตโนมัติ</p>
     </CardContent></Card> : null}
 
-    <Card className="overflow-hidden rounded-3xl border-violet-300/15 bg-[#0b0a1b]/95 shadow-[0_0_18px_rgba(34,211,238,.07)]">
+    <Card className="genesis-sent-card relative overflow-hidden rounded-3xl border-violet-300/15 bg-[#0b0a1b]/95 shadow-[0_0_18px_rgba(34,211,238,.07)]">
       <CardHeader className="border-b border-violet-300/10 bg-gradient-to-r from-violet-500/[0.08] to-cyan-400/[0.04]">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <CardTitle className="text-base text-violet-50">🔥 SENT · GENESIS</CardTitle>
@@ -83,7 +85,7 @@ export default function OrderHistory() {
               {orders.map((order: any) => <tr key={order.upsert_key || order.id} className="border-b border-violet-200/[0.06] align-top transition-colors hover:bg-cyan-300/[0.035]">
                 <td className="p-3"><p className="font-semibold text-cyan-100">{order.order_number || "—"}</p><p className="mt-1 font-mono text-[10px] text-violet-100/40">{order.upsert_key || ""}</p><Badge className="mt-2 border-orange-300/25 bg-orange-400/10 text-orange-200">🔥SENT</Badge></td>
                 <td className="p-3"><p className="font-medium text-white">{order.customer_name || "ไม่ระบุชื่อ"}</p><p className="mt-1 text-cyan-100/65">{order.phone || "ไม่ระบุเบอร์"}</p><p className="mt-1 max-w-xs text-violet-100/50">{order.full_address || "ไม่ระบุที่อยู่"}</p></td>
-                <td className="max-w-xs whitespace-pre-wrap p-3 text-violet-50/80">{order.product_display || "ไม่มีข้อมูลสินค้าใน GENESIS"}</td>
+                <td className="max-w-xs whitespace-pre-wrap p-3 text-violet-50/80">{historyProductDisplay(order)}{historyChangeLabel(order) ? <p className="mt-2 text-[11px] text-fuchsia-200/75">{historyChangeLabel(order)}</p> : null}</td>
                 <td className="p-3"><Badge className="border-fuchsia-300/20 bg-fuchsia-400/10 text-fuchsia-100">{Number(order.cod_amount ?? 0).toLocaleString("th-TH")} บาท</Badge></td>
                 <td className="p-3"><p className="text-cyan-100/80">{order.page_name || "—"}</p><p className="mt-1 text-violet-100/50">{order.shipping_carrier || "—"}</p></td>
                 <td className="whitespace-nowrap p-3 font-mono text-cyan-100/70">{order.order_time_display || "—"}</td>

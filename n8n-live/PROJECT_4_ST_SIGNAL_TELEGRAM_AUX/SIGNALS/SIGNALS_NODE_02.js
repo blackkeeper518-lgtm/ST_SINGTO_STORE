@@ -113,10 +113,11 @@ function formatPackerProduct(rawProduct, fallbackQty) {
 // -------------------------------------------------------
 // 🎯 คำนวณจุดตัดรอบธุรกิจบ่าย 2 (14:00 BKK Cutoff)
 // -------------------------------------------------------
-// 🎯 เสกคำนวณจุดตัดรอบ: ล็อคเป้าสี่ทุ่มตรงของเมื่อวาน (22:00 น. Yesterday)
-const yesterdayCutoff = new Date(nowBKK);
-yesterdayCutoff.setDate(yesterdayCutoff.getDate() - 2); // ถอยหลังกลับไปเมื่อวาน
-yesterdayCutoff.setHours(13, 45, 0, 0);                 // ตั้งเวลาล็อกตายที่ 22:00 น. ตรงเป๊ะ
+// รอบธุรกิจเริ่มทุกวันเวลา 14:00 น. Asia/Bangkok
+// ก่อน 14:00 ให้ถือว่ายังอยู่ในรอบของเมื่อวาน; ตั้งแต่ 14:00 เป็นต้นไปใช้รอบวันนี้
+const businessCutoff = new Date(nowBKK);
+if (nowBKK.getHours() < 14) businessCutoff.setDate(businessCutoff.getDate() - 1);
+businessCutoff.setHours(14, 0, 0, 0);
 
 const calendarTodaySetting = colorMap[dayNames[nowBKK.getDay()]] || { color: WHITE_ROUTE, emoji: "⚪" };
 
@@ -224,7 +225,7 @@ function parseTimelineLine(line) {
 // คำขอเลขจริงของลูกค้า ไม่รวมข้อความที่เป็นแค่เลข/การตอบจากร้าน
 const TRACKING_REQUEST_RE = /(?:ขอ\s*(?:เลข|เลขพัสดุ|เลขติดตาม|เลขแทร็ก|เลข\s*tracking|เลข\s*AWB)|ขอ\s*(?:เช็ค|เช็ก)\s*เลข|รบกวนแจ้งเลขพัสดุ|ส่งเลขพัสดุให้หน่อย|มีเลขพัสดุไหม|เลขพัสดุออกหรือยัง|เช็คพัสดุ|เช็กพัสดุ|ติดตามพัสดุ|สถานะพัสดุ|tracking\s*(?:number|parcel)?|AWB)/iu;
 
-const BOT_OR_STORE_SENDER_RE = /(?:ร้าน|สโตร์|store|เพจ|bot|ระบบ|แอดมิน|st\s*store|stεїз|เบอร์หนึ่งสโตร์|เจ๊บี|ลุงสิงโต)/iu;
+const BOT_OR_STORE_SENDER_RE = /(?:ร้าน|สโตร์|store|เพจ|bot|ระบบ|แอดมิน|bb\s*store|bbεїз|เบอร์หนึ่งสโตร์|เจ๊บี|ลุงสิงโต)/iu;
 
 function isCustomerTrackingRequest(event) {
   if (!event || !event.body) return false;
@@ -371,28 +372,28 @@ for (const item of items) {
   if (d.final_order_qty === 1 && effectivePrice >= 1000) { fiboScore += 13; isSaltyGold = true; }
   d.is_salty_gold = isSaltyGold;
 
-  let fiboTier = "💲 21_GOLDEN_FLOOR";
+  let fiboTier = "💲 21_GOLDEN_FLOOR"; 
   let mathematicallyPrice = 200;
   if (fiboScore >= 89) { fiboTier = "👑 144_ULTIMATE_VIP"; mathematicallyPrice = 2000; }
   else if (fiboScore >= 55) { fiboTier = "🌟 89_GOLDEN_TOP"; mathematicallyPrice = 1000; }
   else if (fiboScore >= 34) { fiboTier = "🏆 55_GOLDEN_RATIO"; mathematicallyPrice = 700; }
   else if (fiboScore >= 21) { fiboTier = "💵 34_GOLDEN_MEDIUM"; mathematicallyPrice = 400; }
-
-  d.fibo_score = fiboScore;
-  d.fibo_tier = fiboTier;
+  
+  d.fibo_score = fiboScore; 
+  d.fibo_tier = fiboTier; 
   d.fibo_badge = `🔥 FIBO-${fiboScore} [${fiboTier}]`;
   d.mathematically_price = mathematicallyPrice;
   d.final_order_price = nodePrice > 0 ? nodePrice : (extractedPrice > 0 ? extractedPrice : mathematicallyPrice);
 
   // 4. VIP TAGGING
-  let vipTag = "🔰 BRONZE_FOOT_SOLDIER";
+  let vipTag = "🔰 BRONZE_FOOT_SOLDIER"; 
   let isVIP = false;
   if (fiboScore >= 89) { vipTag = "👑 ULTIMATE_VIP_EXPRESS"; isVIP = true; }
   else if (fiboScore >= 55) { vipTag = "🌟 GOLDEN_TOP_EXPRESS"; isVIP = true; }
   else if (fiboScore >= 34) { vipTag = "🏆 GOLDEN_RATIO_COMMANDER"; isVIP = true; }
   else if (fiboScore >= 21) { vipTag = "💵 MEDIUM_SOLDIER"; }
   if (isSaltyGold) vipTag = `🧈_GOLDEN_TURBO [${vipTag}]`;
-  d.is_vip = isVIP;
+  d.is_vip = isVIP; 
   d.vip_tag = vipTag;
 
   // 5. ORDER TIME PARSING
@@ -431,20 +432,20 @@ for (const item of items) {
   d.order_time_contract_locked = true;
 
 
-  let cleanHour = nowBKK.getHours();
+  let cleanHour = nowBKK.getHours(); 
   let cleanMin = targetDateObj.getMinutes();
   const rawDisplay = String(d.order_time_display || d.time_th || "").trim();
   const matchTime = rawDisplay.match(/(?:^|\s)(\d{1,2}):(\d{2})(?::\d{2})?/);
   if (matchTime) { cleanHour = parseInt(matchTime[1], 10); cleanMin = parseInt(matchTime[2], 10); }
   d.order_hour = cleanHour;
 
-  const orderExactDate = new Date(targetDateObj);
+  const orderExactDate = new Date(targetDateObj); 
   orderExactDate.setHours(cleanHour, cleanMin, 0, 0);
 
   // 6. ROUTING LOGIC (ตัดรอบบ่าย 2 แน่นอน คลีน ไร้หนอนเหลือง)
   const routingOrderTimeMs = orderExactDate.getTime();
-  const hoursPastCutoff = (yesterdayCutoff.getTime() - routingOrderTimeMs) / (1000 * 3600);
-  const isCurrentBusinessOrder = routingOrderTimeMs >= yesterdayCutoff.getTime();
+  const hoursPastCutoff = (businessCutoff.getTime() - routingOrderTimeMs) / (1000 * 3600);
+  const isCurrentBusinessOrder = routingOrderTimeMs >= businessCutoff.getTime();
 
   const orderCalendarDate = new Date(targetDateObj);
   const orderDayName = dayNames[orderCalendarDate.getDay()];
@@ -452,11 +453,11 @@ for (const item of items) {
 
   if (isCurrentBusinessOrder) {
     // ⚪ ออเดอร์สดใหม่ (สั่งหลัง 14:00 น. เมื่อวานเป็นต้นมา)
-    d.routing_tag = settingByOrderDay.color;
-    d.status_color = settingByOrderDay.color;
+    d.routing_tag = settingByOrderDay.color;     
+    d.status_color = settingByOrderDay.color; 
 
-    d.status_color_backup = WHITE_ROUTE;
-    d.routing_tag_backup = WHITE_ROUTE;
+    d.status_color_backup = WHITE_ROUTE;         
+    d.routing_tag_backup = WHITE_ROUTE;          
 
     d.target_room = 'WHITE_ROOM';
     d.is_safety_white = true;
@@ -470,8 +471,8 @@ for (const item of items) {
     d.routing_tag = settingByOrderDay.color;
     d.status_color = settingByOrderDay.color;
 
-    d.status_color_backup = GHOST_ROUTE;
-    d.routing_tag_backup = GHOST_ROUTE;
+    d.status_color_backup = GHOST_ROUTE;         
+    d.routing_tag_backup = GHOST_ROUTE;          
 
     d.target_room = 'COLOR_ROOM';
     d.is_safety_white = false;
@@ -670,6 +671,27 @@ for (const entries of gateGroups.values()) {
   }
   if (cluster.length) clusters.push(cluster);
 }
+
+function gatePackerIncomplete(row) {
+  const packer = row?.packer_obj && typeof row.packer_obj === 'object' ? row.packer_obj : {};
+  const cod = Number(String(row.cod_amount ?? packer.cod_value ?? '').replace(/[^0-9.-]/g, '')) || 0;
+  const phone = String(row.phone ?? row.extracted_phone ?? packer.phone_number ?? '').replace(/\D/g, '');
+  const zip = String(row.zipcode ?? packer.zipcode ?? '').match(/(?<!\d)[1-9]\d{4}(?!\d)/u)?.[0] || '';
+  const items = Array.isArray(row.product_items_v5)
+    ? row.product_items_v5
+    : (Array.isArray(packer.product_items) ? packer.product_items : []);
+  const mappedProduct = items.some(item => item?.sku && Number(item.quantity) > 0)
+    || Boolean(String(row.master_sku || '').trim());
+  return row.source_gate_status === 'BLACK_REVIEW'
+    || row.source_gate_color === '⚫'
+    || row.risk_alert_allowed === false
+    || packer.source_gate_status === 'BLACK_REVIEW'
+    || cod < 200
+    || !/^0(?:[2-7]\d{7}|[689]\d{8})$/u.test(phone)
+    || !zip
+    || !mappedProduct;
+}
+
 for (const cluster of clusters) {
   cluster.sort((a, b) => a.timeMs - b.timeMs || a.index - b.index);
   const total = cluster.length;
@@ -694,7 +716,9 @@ for (const cluster of clusters) {
     // ====================================================================
     // 🛑 1. ด่านตรวจเช็กบิลไม่ครบ (Absolute Guard: ถ้าพัง ตัดจบลงดำทันทีห้ามเลี้ยวซ้ายขวา)
     // ====================================================================
-    const isDataIncomplete = row.darksideBillDataComplete === false || row.bill_data_complete === false || row.source_gate_color === '⚫' || row.source_gate_status === 'BLACK_REVIEW';
+    const isDataIncomplete = row.darksideBillDataComplete === false
+      || row.bill_data_complete === false
+      || gatePackerIncomplete(row);
 
     if (isDataIncomplete) {
       row.currentThreadTotalBills = total;
@@ -758,8 +782,7 @@ for (const item of result) {
   const row = item.json || {};
   const isDataIncomplete = row.darksideBillDataComplete === false
     || row.bill_data_complete === false
-    || row.source_gate_color === '⚫'
-    || row.source_gate_status === 'BLACK_REVIEW';
+    || gatePackerIncomplete(row);
   const ghostFromGatekeeper =
     row.routing_tag_backup === '👻Ghost_Black' ||
     row.status_color_backup === '👻Ghost_Black';
@@ -775,12 +798,12 @@ for (const item of result) {
     row.target_room = 'HERMES_ARCHIVE';
     row.node2_route_signal = 'GHOST_OLD_ORDER';
     row.node2_ghost_old_order = true;
-    row.ghost_reflected_to_st = true;
+    row.ghost_reflected_to_bb = true;
     row.ghost_reflection_source = row.routing_tag_backup === '👻Ghost_Black'
       ? 'routing_tag_backup'
       : 'status_color_backup';
   } else {
-    row.ghost_reflected_to_st = false;
+    row.ghost_reflected_to_bb = false;
     row.ghost_reflection_source = '';
     row.node2_ghost_old_order = Boolean(ghostFromGatekeeper);
     if (routeBeforeGhost === '🔴' || row.tracking_request_48h === true || row.tracking_request_same_thai_date === true) {

@@ -37,8 +37,21 @@ describe("Order Deck floating product shortcuts", () => {
     ];
     expect(applySharedDeckHighlights(products, { configured: false, productNames: [] })).toEqual(products);
     expect(applySharedDeckHighlights(products, { configured: true, productNames: ["cloud-shared"] }).map(item => [item.product, item.featured])).toEqual([
-      ["legacy-local", false],
       ["cloud-shared", true],
+      ["legacy-local", false],
+    ]);
+  });
+
+  it("keeps shared highlight order newest-first while leaving unselected products after it", () => {
+    const products = [
+      { product: "older", terms: [], imageUrls: ["https://cdn.example/older.jpg"], featured: false },
+      { product: "unselected", terms: [], imageUrls: ["https://cdn.example/unselected.jpg"], featured: true },
+      { product: "newest", terms: [], imageUrls: ["https://cdn.example/newest.jpg"], featured: false },
+    ];
+    expect(applySharedDeckHighlights(products, { configured: true, productNames: ["newest", "older"] }).map(item => item.product)).toEqual([
+      "newest",
+      "older",
+      "unselected",
     ]);
   });
 
@@ -65,6 +78,18 @@ describe("Order Deck floating product shortcuts", () => {
     expect(deckFrame).toContain("onFeaturedProductsChange");
     expect(chatHub).toContain("onFeaturedProductsChange={saveSharedProductHighlights}");
     expect(mobileInbox).toContain("onFeaturedProductsChange={saveSharedProductHighlights}");
+  });
+
+  it("imports script-card images only from ACTIVE rows, never DRAFT rows", () => {
+    expect(deckFrame).toContain('select: "id,sku,title,status,blocks_json,updated_at", status: "eq.ACTIVE"');
+    expect(deckSource).toContain("String(row.status||'').trim().toUpperCase()!=='ACTIVE'");
+  });
+
+  it("automatically syncs cloud images when the embedded Deck starts, with a cooldown", () => {
+    expect(deckSource).toContain("function scheduleStartupProductImageSync()");
+    expect(deckSource).toContain("if(Date.now()-lastSync<60000)return");
+    expect(deckSource).toContain("window.setTimeout(()=>void loadProductImagesFromScriptCards(),800)");
+    expect(deckSource).toContain("scheduleStartupProductImageSync();");
   });
 
   it("passes local images from pinned editor records through the Deck index and iframe bridge", () => {
@@ -103,26 +128,37 @@ describe("Order Deck floating product shortcuts", () => {
   it("mounts the pinned-image dock and Deck bridge in Mobile Inbox before opening the Deck", () => {
     expect(mobileInbox).toContain('openRoom && selected ? <div className="mobile-inbox-deck-bridge"');
     expect(mobileInbox).toContain("onProductIndexReady={setDeckImageProducts}");
+    const modalDeck = mobileInbox.slice(mobileInbox.indexOf("{orderDeckOpen && selected"));
+    expect(modalDeck).toContain("sharedHighlights={sharedProductHighlights}");
+    expect(modalDeck).toContain("onFeaturedProductsChange={saveSharedProductHighlights}");
+    expect(modalDeck).toContain("onProductIndexReady={setDeckImageProducts}");
     expect(mobileInbox).toContain("productImagesRequest={productImagesRequest}");
     expect(mobileInbox).toContain("onProductImagesSelected={receiveProductImages}");
     expect(mobileInbox).toContain("<MobileInboxProductDock products={featuredImageProducts}");
     expect(mobileInbox).toContain("onSelect={requestProductImagesFromDeck}");
-    expect(mobileInbox).toContain("window.setTimeout(() => setProductDockVisible(true), 3000)");
-    expect(mobileInbox).toContain("if (replyImages.length > 0) setProductDockDismissed(true);");
-    expect(mobileInbox).toContain("else if (replyText.trim()) setProductDockCollapsed(true);");
+    expect(mobileInbox).toContain("setProductDockCollapsed(true);");
+    expect(mobileInbox).not.toContain("productDockDismissed");
+    expect(mobileInbox).toContain("busy={uploading || sendReply.isPending || messagesQuery.isFetching || Boolean(loadingProduct)}");
+    expect(mobileInbox).toContain("aria-label=\"คำตอบด่วนจากสคริปต์ที่บันทึกไว้\"");
     expect(mobileInbox).toContain("collapsed={productDockCollapsed}");
     expect(mobileInbox).toContain("onToggleCollapsed={() => setProductDockCollapsed(value => !value)}");
     expect(mobileDock).toContain("📌 สินค้าไฮไลท์");
-    expect(mobileDock).toContain("className=\"mobile-inbox-product-dock__reopen\"");
+    expect(mobileDock).toContain("mobile-inbox-product-dock__reopen");
     expect(mobileDock).toContain("onClick={() => onSelect(item.product)}");
     expect(mobileDock).toContain("onClick={onToggleCollapsed}");
+    expect(mobileDock).toContain("products.length ?");
+    expect(mobileDock).toContain("aria-busy={busy}");
   });
 
   it("does not sync unrelated Deck saves as highlight changes", () => {
     expect(deckSource).toContain("function saveAdPages(syncOnline=false)");
-    expect(deckSource).toContain("if(syncOnline&&window.parent!==window)");
-    expect(deckSource).toContain("currentAdPage().selected=[...selected];saveAdPages(true)");
-    expect(deckSource).toContain("page.selected=[...next];saveAdPages(true)");
+    expect(deckSource).toContain("if(syncOnline&&activeAdPageId===adPages[0]?.id&&window.parent!==window)");
+    expect(deckSource).toContain("page.id==='page-1'||adPageNameKey(page.name)==='เพจ 1'");
+    expect(deckSource).toContain("activeAdPageId=localStorage.getItem('drak-active-ad-page-v1')||adPages[0].id");
+    expect(deckSource).toContain("productNames:[...new Set([...(adPages[0]?.selected||[])");
+    expect(deckSource).toContain("adPages=adPages.map((page,index)=>index===0?{...page,selected:[...selected]}:page)");
+    expect(deckSource).toContain("currentAdPage().selected=cb.checked?[name,...current.filter(item=>item!==name)]:current.filter(item=>item!==name)");
+    expect(deckSource).toContain("page.selected=isPinned?current.filter(item=>item!==name):[name,...current.filter(item=>item!==name)]");
     expect(deckSource).toContain("saveAdPages(false);renderAdPageSelect();renderAdProductChecks()");
   });
 

@@ -35,7 +35,7 @@
               "type": "string"
             },
             {
-              "id": "8b57338c-0aaa-40ef-st7b-c428faba4526",
+              "id": "8b57338c-0aaa-40ef-bb7b-c428faba4526",
               "name": "upsert_key",
               "value": "={{ $('⛓️THE DEAD INTERSECTION').item.json.upsert_key }}",
               "type": "string"
@@ -47,7 +47,7 @@
               "type": "string"
             },
             {
-              "id": "aba1c42b-fst3-4e27-ba91-e96acac1522a",
+              "id": "aba1c42b-fbb3-4e27-ba91-e96acac1522a",
               "name": "message_id",
               "value": "={{ $('⛓️THE DEAD INTERSECTION').item.json.message_id }}",
               "type": "string"
@@ -59,7 +59,7 @@
               "type": "string"
             },
             {
-              "id": "84ef6db2-b69c-4287-ast9-a5ee55659259",
+              "id": "84ef6db2-b69c-4287-abb9-a5ee55659259",
               "name": "page_name",
               "value": "={{ $('⛓️THE DEAD INTERSECTION').item.json.page_name }}",
               "type": "string"
@@ -71,7 +71,7 @@
               "type": "string"
             },
             {
-              "id": "e69848cf-ae13-45eb-8892-72st7e88e7c5",
+              "id": "e69848cf-ae13-45eb-8892-72bb7e88e7c5",
               "name": "send_facebook_route",
               "value": "={{ $('⛓️THE DEAD INTERSECTION').item.json.send_facebook_route }}",
               "type": "string"
@@ -119,7 +119,7 @@
               "type": "string"
             },
             {
-              "id": "c65aa233-eb89-4294-80ae-5b12974st7c6",
+              "id": "c65aa233-eb89-4294-80ae-5b12974bb7c6",
               "name": "phone_candidates",
               "value": "={{ $('⛓️THE DEAD INTERSECTION').item.json.phone_candidates }}",
               "type": "string"
@@ -178,6 +178,6 @@
   "pinData": {},
   "meta": {
     "templateCredsSetupCompleted": true,
-    "instanceId": "f4fcccb61c84d5d75854e90735e6c1d4dc7f96a459sta4b39bf25fd07d0f4e26"
+    "instanceId": "f4fcccb61c84d5d75854e90735e6c1d4dc7f96a459bba4b39bf25fd07d0f4e26"
   }
 }

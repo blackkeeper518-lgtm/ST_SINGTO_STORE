@@ -60,6 +60,6 @@
   "pinData": {},
   "meta": {
     "templateCredsSetupCompleted": true,
-    "instanceId": "f4fcccb61c84d5d75854e90735e6c1d4dc7f96a459sta4b39bf25fd07d0f4e26"
+    "instanceId": "f4fcccb61c84d5d75854e90735e6c1d4dc7f96a459bba4b39bf25fd07d0f4e26"
   }
 }

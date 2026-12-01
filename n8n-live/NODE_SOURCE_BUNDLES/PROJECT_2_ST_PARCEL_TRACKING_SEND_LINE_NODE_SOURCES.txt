@@ -1,4 +1,4 @@
-ST SINGTO STORE — PROJECT_2_ST_PARCEL_TRACKING_SEND_LINE — NODE SOURCE BUNDLE
+BB STORE — PROJECT_2_ST_PARCEL_TRACKING_SEND_LINE — NODE SOURCE BUNDLE
 หมายเหตุ: ไฟล์นี้รวม source ของ Code/Function nodes เพื่ออ่าน ค้นหา และก๊อปทีละ node เท่านั้น
 ไม่ใช่ n8n workflow import เพราะไม่มี connections; ใช้ *_PASTE.json สำหรับ Import from Clipboard
 ====================================================================================================
@@ -96,7 +96,7 @@ return inputItems.map((item) => {
 
 
 ====================================================================================================
-NODE 02 | FILE: EXPRESS/👑ST_EXPRESS_01.js | BYTES: 4170
+NODE 02 | FILE: EXPRESS/👑BB_EXPRESS_01.js | BYTES: 4170
 ====================================================================================================
 
 // n8n Code node — Mode: Run Once for All Items
@@ -192,7 +192,7 @@ return $input.all().flatMap(({ json: row = {} }) => {
 
 
 ====================================================================================================
-NODE 03 | FILE: EXPRESS/👑ST_EXPRESS_02.js | BYTES: 3400
+NODE 03 | FILE: EXPRESS/👑BB_EXPRESS_02.js | BYTES: 3400
 ====================================================================================================
 
 function value(r, k) {
@@ -282,7 +282,7 @@ return inputItems.map((item) => {
 
 
 ====================================================================================================
-NODE 04 | FILE: EXPRESS/👑ST_EXPRESS_FULL.js | BYTES: 0
+NODE 04 | FILE: EXPRESS/👑BB_EXPRESS_FULL.js | BYTES: 0
 ====================================================================================================
 
 
@@ -290,7 +290,7 @@ NODE 04 | FILE: EXPRESS/👑ST_EXPRESS_FULL.js | BYTES: 0
 
 
 ====================================================================================================
-NODE 05 | FILE: EXPRESS/👑ST_EXPRESS_FULL2.js | BYTES: 63047
+NODE 05 | FILE: EXPRESS/👑BB_EXPRESS_FULL2.js | BYTES: 63047
 ====================================================================================================
 
 {
@@ -303,7 +303,7 @@ NODE 05 | FILE: EXPRESS/👑ST_EXPRESS_FULL2.js | BYTES: 63047
         -15008,
         6096
       ],
-      "id": "8543d8b4-477b-4e99-8bc8-0bfb8596sta2",
+      "id": "8543d8b4-477b-4e99-8bc8-0bfb8596bba2",
       "name": "🎱🍁#DARKSIDEMARKETING2"
     },
     {
@@ -327,7 +327,7 @@ NODE 05 | FILE: EXPRESS/👑ST_EXPRESS_FULL2.js | BYTES: 63047
       "credentials": {
         "supabaseApi": {
           "id": "fUL1nUoNWuBjchp1",
-          "name": "🌌ST_ORDERS2"
+          "name": "🌌BB_ORDERS2"
         }
       }
     },
@@ -396,7 +396,7 @@ NODE 05 | FILE: EXPRESS/👑ST_EXPRESS_FULL2.js | BYTES: 63047
                       "type": "string",
                       "operation": "equals"
                     },
-                    "id": "3fc0a29e-1342-4dc3-stf8-42480605735d"
+                    "id": "3fc0a29e-1342-4dc3-bbf8-42480605735d"
                   }
                 ],
                 "combinator": "and"
@@ -414,7 +414,7 @@ NODE 05 | FILE: EXPRESS/👑ST_EXPRESS_FULL2.js | BYTES: 63047
         -15680,
         5296
       ],
-      "id": "8cd4e3a7-fb0c-4852-stc7-49bc192c0d71",
+      "id": "8cd4e3a7-fb0c-4852-bbc7-49bc192c0d71",
       "name": "Switch"
     },
     {
@@ -432,7 +432,7 @@ NODE 05 | FILE: EXPRESS/👑ST_EXPRESS_FULL2.js | BYTES: 63047
                 "conditions": [
                   {
                     "id": "43e7ccd4-eff3-429b-bdfb-bcdfc8fb5c8c",
-                    "leftValue": "={{ $json.st_express_send_route }}",
+                    "leftValue": "={{ $json.bb_express_send_route }}",
                     "rightValue": "⚪",
                     "operator": {
                       "type": "string",
@@ -456,7 +456,7 @@ NODE 05 | FILE: EXPRESS/👑ST_EXPRESS_FULL2.js | BYTES: 63047
                 "conditions": [
                   {
                     "id": "3f45f9a3-ab1a-4291-bcca-95a9019e3d1d",
-                    "leftValue": "={{ $json.st_express_send_route }}",
+                    "leftValue": "={{ $json.bb_express_send_route }}",
                     "rightValue": "🟦",
                     "operator": {
                       "type": "string",
@@ -480,7 +480,7 @@ NODE 05 | FILE: EXPRESS/👑ST_EXPRESS_FULL2.js | BYTES: 63047
                 "conditions": [
                   {
                     "id": "5ec59028-1923-4c09-8d97-123e567a9672",
-                    "leftValue": "={{ $json.st_express_send_route }}",
+                    "leftValue": "={{ $json.bb_express_send_route }}",
                     "rightValue": "🟨",
                     "operator": {
                       "type": "string",
@@ -504,7 +504,7 @@ NODE 05 | FILE: EXPRESS/👑ST_EXPRESS_FULL2.js | BYTES: 63047
                 "conditions": [
                   {
                     "id": "bc264af8-5ebc-46ca-bfec-55687302d37f",
-                    "leftValue": "={{ $json.st_express_send_route }}",
+                    "leftValue": "={{ $json.bb_express_send_route }}",
                     "rightValue": "🟠",
                     "operator": {
                       "type": "string",
@@ -604,7 +604,7 @@ NODE 05 | FILE: EXPRESS/👑ST_EXPRESS_FULL2.js | BYTES: 63047
                       "type": "string",
                       "operation": "equals"
                     },
-                    "id": "3fc0a29e-1342-4dc3-stf8-42480605735d"
+                    "id": "3fc0a29e-1342-4dc3-bbf8-42480605735d"
                   }
                 ],
                 "combinator": "and"
@@ -673,7 +673,7 @@ NODE 05 | FILE: EXPRESS/👑ST_EXPRESS_FULL2.js | BYTES: 63047
       "credentials": {
         "telegramApi": {
           "id": "e60ukliyR12WX6Pe",
-          "name": "ฺฺSTSTB"
+          "name": "ฺฺBBBBB"
         }
       }
     },
@@ -698,7 +698,7 @@ NODE 05 | FILE: EXPRESS/👑ST_EXPRESS_FULL2.js | BYTES: 63047
       "credentials": {
         "telegramApi": {
           "id": "e60ukliyR12WX6Pe",
-          "name": "ฺฺSTSTB"
+          "name": "ฺฺBBBBB"
         }
       }
     },
@@ -723,7 +723,7 @@ NODE 05 | FILE: EXPRESS/👑ST_EXPRESS_FULL2.js | BYTES: 63047
       "credentials": {
         "telegramApi": {
           "id": "e60ukliyR12WX6Pe",
-          "name": "ฺฺSTSTB"
+          "name": "ฺฺBBBBB"
         }
       }
     },
@@ -790,7 +790,7 @@ NODE 05 | FILE: EXPRESS/👑ST_EXPRESS_FULL2.js | BYTES: 63047
       "credentials": {
         "supabaseApi": {
           "id": "fUL1nUoNWuBjchp1",
-          "name": "🌌ST_ORDERS"
+          "name": "🌌BB_ORDERS"
         }
       }
     },
@@ -857,7 +857,7 @@ NODE 05 | FILE: EXPRESS/👑ST_EXPRESS_FULL2.js | BYTES: 63047
       "credentials": {
         "supabaseApi": {
           "id": "fUL1nUoNWuBjchp1",
-          "name": "🌌ST_ORDERS"
+          "name": "🌌BB_ORDERS"
         }
       }
     },
@@ -924,7 +924,7 @@ NODE 05 | FILE: EXPRESS/👑ST_EXPRESS_FULL2.js | BYTES: 63047
       "credentials": {
         "supabaseApi": {
           "id": "fUL1nUoNWuBjchp1",
-          "name": "🌌ST_ORDERS"
+          "name": "🌌BB_ORDERS"
         }
       }
     },
@@ -991,7 +991,7 @@ NODE 05 | FILE: EXPRESS/👑ST_EXPRESS_FULL2.js | BYTES: 63047
       "credentials": {
         "supabaseApi": {
           "id": "fUL1nUoNWuBjchp1",
-          "name": "🌌ST_ORDERS"
+          "name": "🌌BB_ORDERS"
         }
       }
     },
@@ -1058,7 +1058,7 @@ NODE 05 | FILE: EXPRESS/👑ST_EXPRESS_FULL2.js | BYTES: 63047
       "credentials": {
         "supabaseApi": {
           "id": "fUL1nUoNWuBjchp1",
-          "name": "🌌ST_ORDERS"
+          "name": "🌌BB_ORDERS"
         }
       }
     },
@@ -1125,7 +1125,7 @@ NODE 05 | FILE: EXPRESS/👑ST_EXPRESS_FULL2.js | BYTES: 63047
       "credentials": {
         "supabaseApi": {
           "id": "fUL1nUoNWuBjchp1",
-          "name": "🌌ST_ORDERS"
+          "name": "🌌BB_ORDERS"
         }
       }
     },
@@ -1195,7 +1195,7 @@ NODE 05 | FILE: EXPRESS/👑ST_EXPRESS_FULL2.js | BYTES: 63047
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({\n  chat_link_key: String($json.chat_link_key ?? ''),\n  page_id: String($json.page_id ?? ''),\n\n  thread_id: String(\n    $json.thread_id ??\n    $json.threadId ??\n    String($json.chat_link_key ?? '').split('*t*')[1] ??\n    ''\n  ),\n\n  threadId: String(\n    $json.thread_id ??\n    $json.threadId ??\n    String($json.chat_link_key ?? '').split('*t*')[1] ??\n    ''\n  ),\n\n  page_name: $json.page_name ?? undefined,\n  portal_key: $json.portal_key ?? undefined,\n\n  customer_id: $json.customer_id ?? $json.recipient_id ?? undefined,\n  recipient_id: $json.recipient_id ?? undefined,\n\n  // ชื่อ Facebook เป็นฟิลด์หลักใหม่\n  facebook_name: $json.facebook_name ?? undefined,\n\n  message_id: $json.message_id ?? undefined,\n  speaker: 'page',\n  is_sent: true,\n\n  occurred_at: $json.occurred_at ?? $now,\n  sync_status: 'READY_TO_SAVE',\n\n  tracking_number: $json.tracking_number ?? undefined,\n  parcel_status_emoji: $json.parcel_status_emoji ?? undefined,\n  facebook_tracking_message: $json.facebook_tracking_message ?? undefined,\n  drakside_tracking_message: $json.drakside_tracking_message ?? undefined,\n\n  // ถ้ามีค่าใหม่ค่อยเขียน ถ้าไม่มีจะไม่แตะค่าฐานข้อมูลเดิม\n  facebook_tracking_status: $json.facebook_tracking_status ?? undefined,\n  facebook_tracking_sent_at: $json.facebook_tracking_sent_at ?? undefined,\n\n\n  order_number: $json.order_number ?? undefined,\n  order_number_display: $json.order_number_display ?? undefined,\n  cod_amount: $json.cod_amount ?? undefined,\n  phone: $json.phone ?? undefined,\n  shipping_carrier: $json.shipping_carrier ?? undefined,\n  address_display_packer: $json.address_display_packer ?? undefined,\n  manus_for_packer: $json.manus_for_packer ?? undefined,\n  dedupe_key:\n    String($json.message_id ?? '') +\n    ':' +\n    String($json.recipient_id ?? ''),\n\n  // ตัดช่องว่างท้ายชื่อออก\n  target_room: 'Pg_Chat⭐BINARY_xXx_STAR',\n\n  source_lane: '🌌ST_EXPRESS',\n\n  // ฟิลด์เดิมให้ไว้อันดับท้ายสุด\n  recipient_name: $json.recipient_name ?? undefined,\n  customer_name: $json.customer_name ?? undefined\n}) }}\n",
+        "jsonBody": "={{ JSON.stringify({\n  chat_link_key: String($json.chat_link_key ?? ''),\n  page_id: String($json.page_id ?? ''),\n\n  thread_id: String(\n    $json.thread_id ??\n    $json.threadId ??\n    String($json.chat_link_key ?? '').split('*t*')[1] ??\n    ''\n  ),\n\n  threadId: String(\n    $json.thread_id ??\n    $json.threadId ??\n    String($json.chat_link_key ?? '').split('*t*')[1] ??\n    ''\n  ),\n\n  page_name: $json.page_name ?? undefined,\n  portal_key: $json.portal_key ?? undefined,\n\n  customer_id: $json.customer_id ?? $json.recipient_id ?? undefined,\n  recipient_id: $json.recipient_id ?? undefined,\n\n  // ชื่อ Facebook เป็นฟิลด์หลักใหม่\n  facebook_name: $json.facebook_name ?? undefined,\n\n  message_id: $json.message_id ?? undefined,\n  speaker: 'page',\n  is_sent: true,\n\n  occurred_at: $json.occurred_at ?? $now,\n  sync_status: 'READY_TO_SAVE',\n\n  tracking_number: $json.tracking_number ?? undefined,\n  parcel_status_emoji: $json.parcel_status_emoji ?? undefined,\n  facebook_tracking_message: $json.facebook_tracking_message ?? undefined,\n  drakside_tracking_message: $json.drakside_tracking_message ?? undefined,\n\n  // ถ้ามีค่าใหม่ค่อยเขียน ถ้าไม่มีจะไม่แตะค่าฐานข้อมูลเดิม\n  facebook_tracking_status: $json.facebook_tracking_status ?? undefined,\n  facebook_tracking_sent_at: $json.facebook_tracking_sent_at ?? undefined,\n\n\n  order_number: $json.order_number ?? undefined,\n  order_number_display: $json.order_number_display ?? undefined,\n  cod_amount: $json.cod_amount ?? undefined,\n  phone: $json.phone ?? undefined,\n  shipping_carrier: $json.shipping_carrier ?? undefined,\n  address_display_packer: $json.address_display_packer ?? undefined,\n  manus_for_packer: $json.manus_for_packer ?? undefined,\n  dedupe_key:\n    String($json.message_id ?? '') +\n    ':' +\n    String($json.recipient_id ?? ''),\n\n  // ตัดช่องว่างท้ายชื่อออก\n  target_room: 'Pg_Chat⭐BINARY_xXx_STAR',\n\n  source_lane: '🌌BB_EXPRESS',\n\n  // ฟิลด์เดิมให้ไว้อันดับท้ายสุด\n  recipient_name: $json.recipient_name ?? undefined,\n  customer_name: $json.customer_name ?? undefined\n}) }}\n",
         "options": {
           "timeout": 30000
         }
@@ -1214,7 +1214,7 @@ NODE 05 | FILE: EXPRESS/👑ST_EXPRESS_FULL2.js | BYTES: 63047
       "credentials": {
         "httpHeaderAuth": {
           "id": "RFBFxvVQtqpXFuL5",
-          "name": "🌌ST_CHAT"
+          "name": "🌌BB_CHAT"
         }
       }
     },
@@ -1247,7 +1247,7 @@ NODE 05 | FILE: EXPRESS/👑ST_EXPRESS_FULL2.js | BYTES: 63047
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({\n  chat_link_key: String($json.chat_link_key ?? ''),\n  page_id: String($json.page_id ?? ''),\n\n  thread_id: String(\n    $json.thread_id ??\n    $json.threadId ??\n    String($json.chat_link_key ?? '').split('*t*')[1] ??\n    ''\n  ),\n\n  threadId: String(\n    $json.thread_id ??\n    $json.threadId ??\n    String($json.chat_link_key ?? '').split('*t*')[1] ??\n    ''\n  ),\n\n  page_name: $json.page_name ?? undefined,\n  portal_key: $json.portal_key ?? undefined,\n\n  customer_id: $json.customer_id ?? $json.recipient_id ?? undefined,\n  recipient_id: $json.recipient_id ?? undefined,\n\n  // ชื่อ Facebook เป็นฟิลด์หลักใหม่\n  facebook_name: $json.facebook_name ?? undefined,\n\n  message_id: $json.message_id ?? undefined,\n  speaker: 'page',\n  is_sent: true,\n\n  occurred_at: $json.occurred_at ?? $now,\n  sync_status: 'READY_TO_SAVE',\n\n  tracking_number: $json.tracking_number ?? undefined,\n  parcel_status_emoji: $json.parcel_status_emoji ?? undefined,\n  facebook_tracking_message: $json.facebook_tracking_message ?? undefined,\n  drakside_tracking_message: $json.drakside_tracking_message ?? undefined,\n\n  // ถ้ามีค่าใหม่ค่อยเขียน ถ้าไม่มีจะไม่แตะค่าฐานข้อมูลเดิม\n  facebook_tracking_status: $json.facebook_tracking_status ?? undefined,\n  facebook_tracking_sent_at: $json.facebook_tracking_sent_at ?? undefined,\n\n\n  order_number: $json.order_number ?? undefined,\n  order_number_display: $json.order_number_display ?? undefined,\n  cod_amount: $json.cod_amount ?? undefined,\n  phone: $json.phone ?? undefined,\n  shipping_carrier: $json.shipping_carrier ?? undefined,\n  address_display_packer: $json.address_display_packer ?? undefined,\n  manus_for_packer: $json.manus_for_packer ?? undefined,\n  dedupe_key:\n    String($json.message_id ?? '') +\n    ':' +\n    String($json.recipient_id ?? ''),\n\n  // ตัดช่องว่างท้ายชื่อออก\n  target_room: 'Pg_Chat⭐BINARY_xXx_STAR',\n\n  source_lane: '🌌ST_EXPRESS',\n\n  // ฟิลด์เดิมให้ไว้อันดับท้ายสุด\n  recipient_name: $json.recipient_name ?? undefined,\n  customer_name: $json.customer_name ?? undefined\n}) }}\n",
+        "jsonBody": "={{ JSON.stringify({\n  chat_link_key: String($json.chat_link_key ?? ''),\n  page_id: String($json.page_id ?? ''),\n\n  thread_id: String(\n    $json.thread_id ??\n    $json.threadId ??\n    String($json.chat_link_key ?? '').split('*t*')[1] ??\n    ''\n  ),\n\n  threadId: String(\n    $json.thread_id ??\n    $json.threadId ??\n    String($json.chat_link_key ?? '').split('*t*')[1] ??\n    ''\n  ),\n\n  page_name: $json.page_name ?? undefined,\n  portal_key: $json.portal_key ?? undefined,\n\n  customer_id: $json.customer_id ?? $json.recipient_id ?? undefined,\n  recipient_id: $json.recipient_id ?? undefined,\n\n  // ชื่อ Facebook เป็นฟิลด์หลักใหม่\n  facebook_name: $json.facebook_name ?? undefined,\n\n  message_id: $json.message_id ?? undefined,\n  speaker: 'page',\n  is_sent: true,\n\n  occurred_at: $json.occurred_at ?? $now,\n  sync_status: 'READY_TO_SAVE',\n\n  tracking_number: $json.tracking_number ?? undefined,\n  parcel_status_emoji: $json.parcel_status_emoji ?? undefined,\n  facebook_tracking_message: $json.facebook_tracking_message ?? undefined,\n  drakside_tracking_message: $json.drakside_tracking_message ?? undefined,\n\n  // ถ้ามีค่าใหม่ค่อยเขียน ถ้าไม่มีจะไม่แตะค่าฐานข้อมูลเดิม\n  facebook_tracking_status: $json.facebook_tracking_status ?? undefined,\n  facebook_tracking_sent_at: $json.facebook_tracking_sent_at ?? undefined,\n\n\n  order_number: $json.order_number ?? undefined,\n  order_number_display: $json.order_number_display ?? undefined,\n  cod_amount: $json.cod_amount ?? undefined,\n  phone: $json.phone ?? undefined,\n  shipping_carrier: $json.shipping_carrier ?? undefined,\n  address_display_packer: $json.address_display_packer ?? undefined,\n  manus_for_packer: $json.manus_for_packer ?? undefined,\n  dedupe_key:\n    String($json.message_id ?? '') +\n    ':' +\n    String($json.recipient_id ?? ''),\n\n  // ตัดช่องว่างท้ายชื่อออก\n  target_room: 'Pg_Chat⭐BINARY_xXx_STAR',\n\n  source_lane: '🌌BB_EXPRESS',\n\n  // ฟิลด์เดิมให้ไว้อันดับท้ายสุด\n  recipient_name: $json.recipient_name ?? undefined,\n  customer_name: $json.customer_name ?? undefined\n}) }}\n",
         "options": {
           "timeout": 30000
         }
@@ -1266,7 +1266,7 @@ NODE 05 | FILE: EXPRESS/👑ST_EXPRESS_FULL2.js | BYTES: 63047
       "credentials": {
         "httpHeaderAuth": {
           "id": "RFBFxvVQtqpXFuL5",
-          "name": "🌌ST_CHAT"
+          "name": "🌌BB_CHAT"
         }
       }
     },
@@ -1299,7 +1299,7 @@ NODE 05 | FILE: EXPRESS/👑ST_EXPRESS_FULL2.js | BYTES: 63047
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({\n  chat_link_key: String($json.chat_link_key ?? ''),\n  page_id: String($json.page_id ?? ''),\n\n  thread_id: String(\n    $json.thread_id ??\n    $json.threadId ??\n    String($json.chat_link_key ?? '').split('*t*')[1] ??\n    ''\n  ),\n\n  threadId: String(\n    $json.thread_id ??\n    $json.threadId ??\n    String($json.chat_link_key ?? '').split('*t*')[1] ??\n    ''\n  ),\n\n  page_name: $json.page_name ?? undefined,\n  portal_key: $json.portal_key ?? undefined,\n\n  customer_id: $json.customer_id ?? $json.recipient_id ?? undefined,\n  recipient_id: $json.recipient_id ?? undefined,\n\n  // ชื่อ Facebook เป็นฟิลด์หลักใหม่\n  facebook_name: $json.facebook_name ?? undefined,\n\n  message_id: $json.message_id ?? undefined,\n  speaker: 'page',\n  is_sent: true,\n\n  occurred_at: $json.occurred_at ?? $now,\n  sync_status: 'READY_TO_SAVE',\n\n  tracking_number: $json.tracking_number ?? undefined,\n  parcel_status_emoji: $json.parcel_status_emoji ?? undefined,\n  facebook_tracking_message: $json.facebook_tracking_message ?? undefined,\n  drakside_tracking_message: $json.drakside_tracking_message ?? undefined,\n\n  // ถ้ามีค่าใหม่ค่อยเขียน ถ้าไม่มีจะไม่แตะค่าฐานข้อมูลเดิม\n  facebook_tracking_status: $json.facebook_tracking_status ?? undefined,\n  facebook_tracking_sent_at: $json.facebook_tracking_sent_at ?? undefined,\n\n\n  order_number: $json.order_number ?? undefined,\n  order_number_display: $json.order_number_display ?? undefined,\n  cod_amount: $json.cod_amount ?? undefined,\n  phone: $json.phone ?? undefined,\n  shipping_carrier: $json.shipping_carrier ?? undefined,\n  address_display_packer: $json.address_display_packer ?? undefined,\n  manus_for_packer: $json.manus_for_packer ?? undefined,\n  dedupe_key:\n    String($json.message_id ?? '') +\n    ':' +\n    String($json.recipient_id ?? ''),\n\n  // ตัดช่องว่างท้ายชื่อออก\n  target_room: 'Pg_Chat⭐BINARY_xXx_STAR',\n\n  source_lane: '🌌ST_EXPRESS',\n\n  // ฟิลด์เดิมให้ไว้อันดับท้ายสุด\n  recipient_name: $json.recipient_name ?? undefined,\n  customer_name: $json.customer_name ?? undefined\n}) }}\n",
+        "jsonBody": "={{ JSON.stringify({\n  chat_link_key: String($json.chat_link_key ?? ''),\n  page_id: String($json.page_id ?? ''),\n\n  thread_id: String(\n    $json.thread_id ??\n    $json.threadId ??\n    String($json.chat_link_key ?? '').split('*t*')[1] ??\n    ''\n  ),\n\n  threadId: String(\n    $json.thread_id ??\n    $json.threadId ??\n    String($json.chat_link_key ?? '').split('*t*')[1] ??\n    ''\n  ),\n\n  page_name: $json.page_name ?? undefined,\n  portal_key: $json.portal_key ?? undefined,\n\n  customer_id: $json.customer_id ?? $json.recipient_id ?? undefined,\n  recipient_id: $json.recipient_id ?? undefined,\n\n  // ชื่อ Facebook เป็นฟิลด์หลักใหม่\n  facebook_name: $json.facebook_name ?? undefined,\n\n  message_id: $json.message_id ?? undefined,\n  speaker: 'page',\n  is_sent: true,\n\n  occurred_at: $json.occurred_at ?? $now,\n  sync_status: 'READY_TO_SAVE',\n\n  tracking_number: $json.tracking_number ?? undefined,\n  parcel_status_emoji: $json.parcel_status_emoji ?? undefined,\n  facebook_tracking_message: $json.facebook_tracking_message ?? undefined,\n  drakside_tracking_message: $json.drakside_tracking_message ?? undefined,\n\n  // ถ้ามีค่าใหม่ค่อยเขียน ถ้าไม่มีจะไม่แตะค่าฐานข้อมูลเดิม\n  facebook_tracking_status: $json.facebook_tracking_status ?? undefined,\n  facebook_tracking_sent_at: $json.facebook_tracking_sent_at ?? undefined,\n\n\n  order_number: $json.order_number ?? undefined,\n  order_number_display: $json.order_number_display ?? undefined,\n  cod_amount: $json.cod_amount ?? undefined,\n  phone: $json.phone ?? undefined,\n  shipping_carrier: $json.shipping_carrier ?? undefined,\n  address_display_packer: $json.address_display_packer ?? undefined,\n  manus_for_packer: $json.manus_for_packer ?? undefined,\n  dedupe_key:\n    String($json.message_id ?? '') +\n    ':' +\n    String($json.recipient_id ?? ''),\n\n  // ตัดช่องว่างท้ายชื่อออก\n  target_room: 'Pg_Chat⭐BINARY_xXx_STAR',\n\n  source_lane: '🌌BB_EXPRESS',\n\n  // ฟิลด์เดิมให้ไว้อันดับท้ายสุด\n  recipient_name: $json.recipient_name ?? undefined,\n  customer_name: $json.customer_name ?? undefined\n}) }}\n",
         "options": {
           "timeout": 30000
         }
@@ -1318,7 +1318,7 @@ NODE 05 | FILE: EXPRESS/👑ST_EXPRESS_FULL2.js | BYTES: 63047
       "credentials": {
         "httpHeaderAuth": {
           "id": "RFBFxvVQtqpXFuL5",
-          "name": "🌌ST_CHAT"
+          "name": "🌌BB_CHAT"
         }
       }
     },
@@ -1629,7 +1629,7 @@ NODE 05 | FILE: EXPRESS/👑ST_EXPRESS_FULL2.js | BYTES: 63047
   "pinData": {},
   "meta": {
     "templateCredsSetupCompleted": true,
-    "instanceId": "f4fcccb61c84d5d75854e90735e6c1d4dc7f96a459sta4b39bf25fd07d0f4e26"
+    "instanceId": "f4fcccb61c84d5d75854e90735e6c1d4dc7f96a459bba4b39bf25fd07d0f4e26"
   }
 }
 
@@ -2058,7 +2058,7 @@ NODE 08 | FILE: LINE_WEBHOOK/LINE OA - Inbox Bridge_FULL.js | BYTES: 8112
       "parameters": {
         "jsCode": "const body =\n  typeof $json.body === 'string'\n    ? JSON.parse($json.body)\n    : ($json.body || {});\n\nconst events = Array.isArray(body.events)\n  ? body.events\n  : [];\n\nreturn events.map((event) => {\n  const source = event.source || {};\n  const message = event.message || {};\n\n  const lineUserId = source.userId || null;\n  const destination = body.destination || null;\n\n  // ลูกค้า 1 คนต่อ 1 ห้อง\n  const conversationId = lineUserId\n    ? `line_${lineUserId}`\n    : null;\n\n  const occurredAt = event.timestamp\n    ? new Date(event.timestamp).toISOString()\n    : new Date().toISOString();\n\n  const isMessageEvent = event.type === 'message';\n\n  return {\n    json: {\n      // ระบุแพลตฟอร์มและ OA\n      channel: 'line',\n      source: 'line',\n      destination,\n      oa_id: destination,\n\n      // ห้องแชท\n      conversation_id: conversationId,\n\n      // Event\n      event_id: event.webhookEventId || null,\n      webhook_event_id: event.webhookEventId || null,\n      event_type: event.type || null,\n      event_timestamp: event.timestamp || null,\n      created_at: occurredAt,\n\n      // LINE User\n      line_user_id: lineUserId,\n      user_id: lineUserId,\n      source_type: source.type || null,\n      group_id: source.groupId || null,\n      room_id: source.roomId || null,\n\n      // Message\n      line_message_id: message.id || null,\n      message_id: message.id || null,\n      message_type: message.type || null,\n      message_text: message.text || null,\n      text: message.text || null,\n\n      // ใช้แยกฝั่งลูกค้า/แอดมิน\n      direction: 'inbound',\n      speaker: 'customer',\n\n      // ใช้ตอบกลับภายหลัง\n      reply_token: event.replyToken || null,\n\n      // ยังไม่รู้ชื่อจาก Webhook โดยตรง\n      // Server จะดึงชื่อจริงจาก LINE Profile API\n      display_name: null,\n      profile_picture_url: null,\n\n      // เก็บ Event ดิบไว้ตรวจสอบ\n      raw_event: event,\n      raw_payload: body,\n\n      // ช่วยกรอง Event ที่ไม่ใช่ข้อความ\n      is_message_event: isMessageEvent,\n    },\n  };\n});\n"
       },
-      "id": "1b5638f0-8413-47ef-stfd-fb30eb314ced",
+      "id": "1b5638f0-8413-47ef-bbfd-fb30eb314ced",
       "name": "Verify Signature + Normalize",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -2151,7 +2151,7 @@ NODE 08 | FILE: LINE_WEBHOOK/LINE OA - Inbox Bridge_FULL.js | BYTES: 8112
         },
         "options": {}
       },
-      "id": "25ste792-22e2-4dd8-8cc6-7b9890593a7e",
+      "id": "25bbe792-22e2-4dd8-8cc6-7b9890593a7e",
       "name": "Supported Message Type?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -2205,7 +2205,7 @@ NODE 08 | FILE: LINE_WEBHOOK/LINE OA - Inbox Bridge_FULL.js | BYTES: 8112
       "credentials": {
         "httpHeaderAuth": {
           "id": "RFBFxvVQtqpXFuL5",
-          "name": "🌌ST_CHAT"
+          "name": "🌌BB_CHAT"
         }
       }
     }
@@ -2265,7 +2265,7 @@ NODE 08 | FILE: LINE_WEBHOOK/LINE OA - Inbox Bridge_FULL.js | BYTES: 8112
   },
   "pinData": {},
   "meta": {
-    "instanceId": "f4fcccb61c84d5d75854e90735e6c1d4dc7f96a459sta4b39bf25fd07d0f4e26"
+    "instanceId": "f4fcccb61c84d5d75854e90735e6c1d4dc7f96a459bba4b39bf25fd07d0f4e26"
   }
 }
 
@@ -2390,7 +2390,7 @@ NODE 10 | FILE: TRACKING/Pg_Chat⭐BINARY_xXx_STAR7(ส่งแล้ว).js | 
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({\n\n  chat_link_key: String($json.chat_link_key ?? ''),\n  upsert_key: String($json.upsert_key ?? ''),\n  page_id: String($json.page_id ?? ''),\n\n  thread_id: String(\n    $json.thread_id ??\n    $json.threadId ??\n    ''\n  ),\n\n  threadId: String(\n    $json.threadId ??\n    $json.thread_id ??\n    ''\n  ),\n\n  page_name: $json.page_name ?? undefined,\n  portal_key: $json.portal_key ?? undefined,\n\n  customer_id:\n    $json.customer_id ??\n    $json.recipient_id ??\n    undefined,\n\n  recipient_id: $json.recipient_id ?? undefined,\n\n  // ชื่อจาก Facebook API\n  facebook_name: $json.facebook_name ?? undefined,\n\n  message_id: $json.message_id ?? undefined,\n\n  speaker: 'page',\n  is_sent: true,\n\n  occurred_at: $json.occurred_at ?? $now,\n  sync_status: 'READY_TO_SAVE',\n\n  message_text: $json.message_text ?? undefined,\n  tracking_number: $json.tracking_number ?? undefined,\n  parcel_status_emoji: $json.parcel_status_emoji ?? undefined,\n\n  facebook_tracking_message:\n    $json.facebook_tracking_message ?? undefined,\n\n  drakside_tracking_message:\n    $json.drakside_tracking_message ?? undefined,\n\n  // จุดสำคัญ: โหนดล่างนี้บันทึกหลังส่งสำเร็จ จึงปั้มตรง ๆ\n  facebook_tracking_status: '⚡SENT',\n  facebook_tracking_sent_at: $now,\n\norder_number: $json.order_number ?? undefined,\n  order_number_display: $json.order_number_display ?? undefined,\n  cod_amount: $json.cod_amount ?? undefined,\n  phone: $json.phone ?? undefined,\n  shipping_carrier: $json.shipping_carrier ?? undefined,\n  address_display_packer:\n    $json.address_display_packer ?? undefined,\n  manus_for_packer: $json.manus_for_packer ?? undefined,\n  dedupe_key:\n    String($json.message_id ?? '') +\n    ':' +\n    String($json.recipient_id ?? ''),\n\n  target_room: 'Pg_Chat⭐BINARY_xXx_STAR',\n  source_lane: '🌌ST_TRACKING',\n\n  // ฟิลด์เดิมไว้ท้ายสุด\n  recipient_name: $json.recipient_name ?? undefined,\n  customer_name: $json.customer_name ?? undefined\n\n}) }}\n",
+        "jsonBody": "={{ JSON.stringify({\n\n  chat_link_key: String($json.chat_link_key ?? ''),\n  upsert_key: String($json.upsert_key ?? ''),\n  page_id: String($json.page_id ?? ''),\n\n  thread_id: String(\n    $json.thread_id ??\n    $json.threadId ??\n    ''\n  ),\n\n  threadId: String(\n    $json.threadId ??\n    $json.thread_id ??\n    ''\n  ),\n\n  page_name: $json.page_name ?? undefined,\n  portal_key: $json.portal_key ?? undefined,\n\n  customer_id:\n    $json.customer_id ??\n    $json.recipient_id ??\n    undefined,\n\n  recipient_id: $json.recipient_id ?? undefined,\n\n  // ชื่อจาก Facebook API\n  facebook_name: $json.facebook_name ?? undefined,\n\n  message_id: $json.message_id ?? undefined,\n\n  speaker: 'page',\n  is_sent: true,\n\n  occurred_at: $json.occurred_at ?? $now,\n  sync_status: 'READY_TO_SAVE',\n\n  message_text: $json.message_text ?? undefined,\n  tracking_number: $json.tracking_number ?? undefined,\n  parcel_status_emoji: $json.parcel_status_emoji ?? undefined,\n\n  facebook_tracking_message:\n    $json.facebook_tracking_message ?? undefined,\n\n  drakside_tracking_message:\n    $json.drakside_tracking_message ?? undefined,\n\n  // จุดสำคัญ: โหนดล่างนี้บันทึกหลังส่งสำเร็จ จึงปั้มตรง ๆ\n  facebook_tracking_status: '⚡SENT',\n  facebook_tracking_sent_at: $now,\n\norder_number: $json.order_number ?? undefined,\n  order_number_display: $json.order_number_display ?? undefined,\n  cod_amount: $json.cod_amount ?? undefined,\n  phone: $json.phone ?? undefined,\n  shipping_carrier: $json.shipping_carrier ?? undefined,\n  address_display_packer:\n    $json.address_display_packer ?? undefined,\n  manus_for_packer: $json.manus_for_packer ?? undefined,\n  dedupe_key:\n    String($json.message_id ?? '') +\n    ':' +\n    String($json.recipient_id ?? ''),\n\n  target_room: 'Pg_Chat⭐BINARY_xXx_STAR',\n  source_lane: '🌌BB_TRACKING',\n\n  // ฟิลด์เดิมไว้ท้ายสุด\n  recipient_name: $json.recipient_name ?? undefined,\n  customer_name: $json.customer_name ?? undefined\n\n}) }}\n",
         "options": {
           "timeout": 30000
         }
@@ -2409,7 +2409,7 @@ NODE 10 | FILE: TRACKING/Pg_Chat⭐BINARY_xXx_STAR7(ส่งแล้ว).js | 
       "credentials": {
         "httpHeaderAuth": {
           "id": "RFBFxvVQtqpXFuL5",
-          "name": "🌌ST_CHAT"
+          "name": "🌌BB_CHAT"
         }
       }
     }
@@ -2424,7 +2424,7 @@ NODE 10 | FILE: TRACKING/Pg_Chat⭐BINARY_xXx_STAR7(ส่งแล้ว).js | 
   "pinData": {},
   "meta": {
     "templateCredsSetupCompleted": true,
-    "instanceId": "f4fcccb61c84d5d75854e90735e6c1d4dc7f96a459sta4b39bf25fd07d0f4e26"
+    "instanceId": "f4fcccb61c84d5d75854e90735e6c1d4dc7f96a459bba4b39bf25fd07d0f4e26"
   }
 }
 
@@ -2668,7 +2668,7 @@ NODE 12 | FILE: TRACKING/TRACKING_NODE_HTTP.js | BYTES: 2016
   "connections": {},
   "pinData": {},
   "meta": {
-    "instanceId": "f4fcccb61c84d5d75854e90735e6c1d4dc7f96a459sta4b39bf25fd07d0f4e26"
+    "instanceId": "f4fcccb61c84d5d75854e90735e6c1d4dc7f96a459bba4b39bf25fd07d0f4e26"
   }
 }
 
@@ -2772,7 +2772,7 @@ NODE 13 | FILE: TRACKING/TRACKING_NODE_SB.js | BYTES: 3490
       "credentials": {
         "supabaseApi": {
           "id": "Zh6TPBgVH5JoqWt6",
-          "name": "xXx_🧿RDERCONTROL_xXx"
+          "name": "🧿BB_xXx_ORDERCONTROL"
         }
       },
       "onError": "continueRegularOutput"
@@ -2787,7 +2787,7 @@ NODE 13 | FILE: TRACKING/TRACKING_NODE_SB.js | BYTES: 3490
   },
   "pinData": {},
   "meta": {
-    "instanceId": "f4fcccb61c84d5d75854e90735e6c1d4dc7f96a459sta4b39bf25fd07d0f4e26"
+    "instanceId": "f4fcccb61c84d5d75854e90735e6c1d4dc7f96a459bba4b39bf25fd07d0f4e26"
   }
 }
 
@@ -2910,7 +2910,7 @@ NODE 14 | FILE: TRACKING/TRACKING_NODE_SET.js | BYTES: 3565
   },
   "pinData": {},
   "meta": {
-    "instanceId": "f4fcccb61c84d5d75854e90735e6c1d4dc7f96a459sta4b39bf25fd07d0f4e26"
+    "instanceId": "f4fcccb61c84d5d75854e90735e6c1d4dc7f96a459bba4b39bf25fd07d0f4e26"
   }
 }
 
@@ -2949,7 +2949,7 @@ NODE 15 | FILE: TRACKING/parcels4.js | BYTES: 4075
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({\n  sent_at: $now.toISO(),\n  parcel_status_emoji: '⚡SENT',\n  delivery_status:'⚡SENT',\n  source_lane: '🌌ST_TRAaCKING',\nupsert_key:\n $('📌📣').item.json.upsert_key ?? $json.upsert_key ?? null,\n  consignee:\n    $('📌📣').item.json.consignee ?? $json.consignee ?? null,\n  phone_number:\n    $('📌📣').item.json.phone_number ?? $json.phone_number ?? null,\n  address:\n    $('📌📣').item.json.address ?? $json.address ?? null,\n  cod_amount:\n    $('📌📣').item.json.cod_amount ?? $json.cod_amount ?? null,\n\n  order_number:\n    $('📌📣').item.json.order_number ?? $json.order_number ?? null,\n  upsert_key:\n    $('📌📣').item.json.upsert_key ?? $json.upsert_key ?? null,\n  recipient_id:\n    $('📌📣').item.json.recipient_id ?? $json.recipient_id ?? null,\n  page_id:\n    $('📌📣').item.json.page_id ?? $json.page_id ?? null,\n  page_name:\n    $('📌📣').item.json.page_name ?? $json.page_name ?? null,\n  tracking_number :\n    $('📌📣').item.json.tracking_number  ?? $json.tracking_number  ?? null,\n  facebook_tracking_status:\n    $('📌📣').item.json.facebook_tracking_status ?? $json.facebook_tracking_status ?? null,\n  facebook_tracking_sent_at:\n    $('📌📣').item.json.facebook_tracking_sent_at ?? $json.facebook_tracking_sent_at ?? null,\n  facebook_tracking_message:\n    $('📌📣').item.json.facebook_tracking_message ?? $json.facebook_tracking_message ?? null,\n  drakside_tracking_message:\n    $('📌📣').item.json.drakside_tracking_message ?? $json.drakside_tracking_message ?? null,\n  chat_link_key:\n   $('📌📣').item.json.chat_link_key,\n  fb_tracking_message_for_web:\n    $('📌📣').item.json.fb_tracking_message_for_web\n    ?? $('📌📣').item.json.facebook_tracking_message\n    ?? $json.fb_tracking_message_for_web\n    ?? $json.facebook_tracking_message\n    ?? null,\n\n  ds_tracking_message_for_web:\n    $('📌📣').item.json.ds_tracking_message_for_web\n    ?? $('📌📣').item.json.drakside_tracking_message\n    ?? $json.ds_tracking_message_for_web\n    ?? $json.drakside_tracking_message\n    ?? null\n}) }}\n",
+        "jsonBody": "={{ JSON.stringify({\n  sent_at: $now.toISO(),\n  parcel_status_emoji: '⚡SENT',\n  delivery_status:'⚡SENT',\n  source_lane: '🌌BB_TRAaCKING',\nupsert_key:\n $('📌📣').item.json.upsert_key ?? $json.upsert_key ?? null,\n  consignee:\n    $('📌📣').item.json.consignee ?? $json.consignee ?? null,\n  phone_number:\n    $('📌📣').item.json.phone_number ?? $json.phone_number ?? null,\n  address:\n    $('📌📣').item.json.address ?? $json.address ?? null,\n  cod_amount:\n    $('📌📣').item.json.cod_amount ?? $json.cod_amount ?? null,\n\n  order_number:\n    $('📌📣').item.json.order_number ?? $json.order_number ?? null,\n  upsert_key:\n    $('📌📣').item.json.upsert_key ?? $json.upsert_key ?? null,\n  recipient_id:\n    $('📌📣').item.json.recipient_id ?? $json.recipient_id ?? null,\n  page_id:\n    $('📌📣').item.json.page_id ?? $json.page_id ?? null,\n  page_name:\n    $('📌📣').item.json.page_name ?? $json.page_name ?? null,\n  tracking_number :\n    $('📌📣').item.json.tracking_number  ?? $json.tracking_number  ?? null,\n  facebook_tracking_status:\n    $('📌📣').item.json.facebook_tracking_status ?? $json.facebook_tracking_status ?? null,\n  facebook_tracking_sent_at:\n    $('📌📣').item.json.facebook_tracking_sent_at ?? $json.facebook_tracking_sent_at ?? null,\n  facebook_tracking_message:\n    $('📌📣').item.json.facebook_tracking_message ?? $json.facebook_tracking_message ?? null,\n  drakside_tracking_message:\n    $('📌📣').item.json.drakside_tracking_message ?? $json.drakside_tracking_message ?? null,\n  chat_link_key:\n   $('📌📣').item.json.chat_link_key,\n  fb_tracking_message_for_web:\n    $('📌📣').item.json.fb_tracking_message_for_web\n    ?? $('📌📣').item.json.facebook_tracking_message\n    ?? $json.fb_tracking_message_for_web\n    ?? $json.facebook_tracking_message\n    ?? null,\n\n  ds_tracking_message_for_web:\n    $('📌📣').item.json.ds_tracking_message_for_web\n    ?? $('📌📣').item.json.drakside_tracking_message\n    ?? $json.ds_tracking_message_for_web\n    ?? $json.drakside_tracking_message\n    ?? null\n}) }}\n",
         "options": {
           "timeout": 120000
         }
@@ -2978,7 +2978,7 @@ NODE 15 | FILE: TRACKING/parcels4.js | BYTES: 4075
   "pinData": {},
   "meta": {
     "templateCredsSetupCompleted": true,
-    "instanceId": "f4fcccb61c84d5d75854e90735e6c1d4dc7f96a459sta4b39bf25fd07d0f4e26"
+    "instanceId": "f4fcccb61c84d5d75854e90735e6c1d4dc7f96a459bba4b39bf25fd07d0f4e26"
   }
 }
 
@@ -3514,7 +3514,7 @@ NODE 17 | FILE: TRACKING/⛓️THE DEAD INTERSECTION.js | BYTES: 3989
                       "type": "string",
                       "operation": "equals"
                     },
-                    "id": "3fc0a29e-1342-4dc3-stf8-42480605735d"
+                    "id": "3fc0a29e-1342-4dc3-bbf8-42480605735d"
                   }
                 ],
                 "combinator": "and"
@@ -3551,7 +3551,7 @@ NODE 17 | FILE: TRACKING/⛓️THE DEAD INTERSECTION.js | BYTES: 3989
   "pinData": {},
   "meta": {
     "templateCredsSetupCompleted": true,
-    "instanceId": "f4fcccb61c84d5d75854e90735e6c1d4dc7f96a459sta4b39bf25fd07d0f4e26"
+    "instanceId": "f4fcccb61c84d5d75854e90735e6c1d4dc7f96a459bba4b39bf25fd07d0f4e26"
   }
 }
 
@@ -3611,7 +3611,7 @@ NODE 18 | FILE: TRACKING/👣facebook_tracking_message.js | BYTES: 1484
   "pinData": {},
   "meta": {
     "templateCredsSetupCompleted": true,
-    "instanceId": "f4fcccb61c84d5d75854e90735e6c1d4dc7f96a459sta4b39bf25fd07d0f4e26"
+    "instanceId": "f4fcccb61c84d5d75854e90735e6c1d4dc7f96a459bba4b39bf25fd07d0f4e26"
   }
 }
 
@@ -3628,7 +3628,7 @@ NODE 19 | FILE: TRACKING/📣 PRE-SEND LOCK · PARCEL · ANTI-LEAK.js | BYTES: 1
 // 1. คัดรายการที่ลง Facebook แล้วออกจากคิว
 // 2. กันรายการซ้ำที่มาจาก ROGUE สองฝั่ง
 // 3. แยกสี 🟢 🟡 🔴 ให้ไหลต่อไปพร้อมกัน
-// 4. ปั๊ม ⚡SENT ลง xXx_🧿RDERCONTROL_xXx ก่อน Facebook API
+// 4. ปั๊ม ⚡SENT ลง 🧿BB_xXx_ORDERCONTROL ก่อน Facebook API
 // 5. ให้ Rogue ตัดออกจากคิวทันที และ Dead Note รับไปแสดงประวัติ
 //
 // สถานะ:
@@ -3950,7 +3950,7 @@ return output.map((item) => ({
 
 
 ====================================================================================================
-NODE 20 | FILE: TRACKING/xXx_🧿RDERCONTROL_xXx.js | BYTES: 2016
+NODE 20 | FILE: TRACKING/🧿BB_xXx_ORDERCONTROL.js | BYTES: 2016
 ====================================================================================================
 
 {
@@ -4013,6 +4013,6 @@ NODE 20 | FILE: TRACKING/xXx_🧿RDERCONTROL_xXx.js | BYTES: 2016
   "connections": {},
   "pinData": {},
   "meta": {
-    "instanceId": "f4fcccb61c84d5d75854e90735e6c1d4dc7f96a459sta4b39bf25fd07d0f4e26"
+    "instanceId": "f4fcccb61c84d5d75854e90735e6c1d4dc7f96a459bba4b39bf25fd07d0f4e26"
   }
 }

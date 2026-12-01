@@ -1,4 +1,4 @@
-ST SINGTO STORE — PROJECT_1_ST_ORDER — NODE SOURCE BUNDLE
+BB STORE — PROJECT_1_ST_ORDER — NODE SOURCE BUNDLE
 หมายเหตุ: ไฟล์นี้รวม source ของ Code/Function nodes เพื่ออ่าน ค้นหา และก๊อปทีละ node เท่านั้น
 ไม่ใช่ n8n workflow import เพราะไม่มี connections; ใช้ *_PASTE.json สำหรับ Import from Clipboard
 ====================================================================================================
@@ -6,7 +6,7 @@ ST SINGTO STORE — PROJECT_1_ST_ORDER — NODE SOURCE BUNDLE
 
 
 ====================================================================================================
-NODE 01 | FILE: 👑ST_ORDER_01.js | BYTES: 126710
+NODE 01 | FILE: 👑BB_ORDER_01.js | BYTES: 126710
 ====================================================================================================
 
 //⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘
@@ -99,7 +99,7 @@ function hasTrackingRequestSameThaiDate(rawMsgs, currentIndex) {
      // 1. แปลงเวลาต้นฉบับ Facebook ให้เป็น ISO UTC
 
 const ARMY_APP_ID = "2166169297530889";
-const BUSTLE_WINDOW = 20;
+const BUBBLE_WINDOW = 20;
 
 
 //⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘
@@ -107,13 +107,13 @@ const BUSTLE_WINDOW = 20;
 //⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘
 
 const MASTERCONFIG = [
-  { "page_index": "ST_01", "page_id": "103411062505149", "page_name": "🎀STεїзเบอร์หนึ่งสโตร์", "system_status": "ON", "assigned_agent": "#🌟ไนท์รา", "assigned_hashtag": "🔮#ST_ORDER_01" },
-  { "page_index": "ST_02", "page_id": "113923148350742", "page_name": "🎶ST ↠ STORE", "system_status": "ON", "assigned_agent": "#✨Venika", "assigned_hashtag": "🔮#ST_ORDER_02" },
-  { "page_index": "ST_03", "page_id": "111414924711459", "page_name": "🍇STสโตร์.", "system_status": "ON", "assigned_agent": "#🌼Mali", "assigned_hashtag": "🔮#ST_ORDER_03" },
-  { "page_index": "ST_04", "page_id": "1047257891810878", "page_name": "💗Bb store๐", "system_status": "ON", "assigned_agent": "#🍉TANGMO", "assigned_hashtag": "🔮#ST_ORDER_04" },
-  { "page_index": "ST_05", "page_id": "1064404466767377", "page_name": "เจ๊บี 🅱🅱", "system_status": "ON", "assigned_agent": "#🍁เจ๊บี", "assigned_hashtag": "🔮#ST_ORDER_05" },
-  { "page_index": "ST_06", "page_id": "1235719106287717", "page_name": "🛒ร้าน:เจ๊บี", "system_status": "ON", "assigned_agent": "#🍀ใบบัว", "assigned_hashtag": "🔮#ST_ORDER_06" },
-  { "page_index": "ST_07", "page_id": "1032290633303246", "page_name": "💬ร้าน:เจ๊ B", "system_status": "ON", "assigned_agent": "#🪐วีนัส", "assigned_hashtag": "🔮#ST_ORDER_07" }
+  { "page_index": "BB_01", "page_id": "103411062505149", "page_name": "🎀BBεїзเบอร์หนึ่งสโตร์", "system_status": "ON", "assigned_agent": "#🌟ไนท์รา", "assigned_hashtag": "🔮#BB_ORDER_01" },
+  { "page_index": "BB_02", "page_id": "113923148350742", "page_name": "🎶BB ↠ STORE", "system_status": "ON", "assigned_agent": "#✨Venika", "assigned_hashtag": "🔮#BB_ORDER_02" },
+  { "page_index": "BB_03", "page_id": "111414924711459", "page_name": "🍇BBสโตร์.", "system_status": "ON", "assigned_agent": "#🌼Mali", "assigned_hashtag": "🔮#BB_ORDER_03" },
+  { "page_index": "BB_04", "page_id": "1047257891810878", "page_name": "💗Bb store๐", "system_status": "ON", "assigned_agent": "#🍉TANGMO", "assigned_hashtag": "🔮#BB_ORDER_04" },
+  { "page_index": "BB_05", "page_id": "1064404466767377", "page_name": "เจ๊บี 🅱🅱", "system_status": "ON", "assigned_agent": "#🍁เจ๊บี", "assigned_hashtag": "🔮#BB_ORDER_05" },
+  { "page_index": "BB_06", "page_id": "1235719106287717", "page_name": "🛒ร้าน:เจ๊บี", "system_status": "ON", "assigned_agent": "#🍀ใบบัว", "assigned_hashtag": "🔮#BB_ORDER_06" },
+  { "page_index": "BB_07", "page_id": "1032290633303246", "page_name": "💬ร้าน:เจ๊ B", "system_status": "ON", "assigned_agent": "#🪐วีนัส", "assigned_hashtag": "🔮#BB_ORDER_07" }
 ];
 
 //⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘
@@ -284,7 +284,9 @@ for (const tid in threads) {
     let SNIPER_X_TEXT = m.message || "";
     SNIPER_X_TEXT = SNIPER_X_TEXT
       .replace(/\\n/g, "\n")
-      .replace(/\\\s*n/gi, "\n");
+      .replace(/\\\s*n/gi, "\n")
+      // marker โซนแดงเป็นข้อความบอท ไม่ใช่สินค้า ต้องตัดก่อนทุก parser
+      .replace(/\*{2,}\s*โซนแดง/giu, "");
 
     // ประมวลผลต่อ
   }
@@ -294,7 +296,11 @@ for (const tid in threads) {
   for(let i=0; i<rawMsgs.length; i++){
     const m = rawMsgs[i];
     let SNIPER_X_TEXT = m.message || "";
-    SNIPER_X_TEXT = SNIPER_X_TEXT.replace(/\\n/g,'\n').replace(/\\\s*n/gi,'\n');
+    SNIPER_X_TEXT = SNIPER_X_TEXT
+      .replace(/\\n/g,'\n')
+      .replace(/\\\s*n/gi,'\n')
+      // ต้องลบก่อนจับ COD/สินค้า/ที่อยู่; raw message ยังเก็บไว้เป็นหลักฐานภายหลัง
+      .replace(/\*{2,}\s*โซนแดง/giu, "");
 
     // ยอมรับทั้งคำว่า COD หรือ ยอดรวม หรือ ออเดอร์
   const realOrderTimeUtc = normalizeFacebookTime(m.created_time);
@@ -345,7 +351,7 @@ let evTime = [];
 // เดินย้อนหลังเพื่อเก็บข้อความลูกค้า
 for (
   let j = i - 1;
-  j >= Math.max(0, i - BUSTLE_WINDOW);
+  j >= Math.max(0, i - BUBBLE_WINDOW);
   j--
 ) {
   const up = rawMsgs[j];
@@ -466,40 +472,24 @@ function getChatStatus(lastInteractionTime) {
       const rawCod = codMatch ? (codMatch[1] || codMatch[2]) : (SNIPER_X_TEXT.match(/\b\d{2,4}\b/)?.[0] || "0");
       const hascodAmount  = Number(rawCod.replace(/[, ]/g, "")) || 0;
 
-      // 3. ดึงสัญลักษณ์ 🚨, ✅, 🤖, 🍁 ดีไซน์บล็อกขนานดึงอินเด็กซ์ สั้นๆ ไร้คำแต่งเติม
-      const botMatch = SNIPER_X_TEXT.match(/(🚨)/);
-      const botFlag = botMatch ? botMatch[1] : "";
+      // 3. แยกธงผู้เขียนออกจาก marker ของก้อนออเดอร์อย่างชัดเจน
+      // #BB_ORDER✅ และ ✅#BB_ORDER เป็น marker เท่านั้น ไม่ใช่ธงแอดมินคน
+      const orderMarkerPattern = /#BB_ORDER✅|✅#BB_ORDER/gu;
+      const orderMarkerText = SNIPER_X_TEXT.replace(orderMarkerPattern, "");
+      const botFlag = /🚨/u.test(orderMarkerText) ? "🚨" : "";
+      const BBFlag = /#BB_ORDER✅|✅#BB_ORDER/u.test(SNIPER_X_TEXT) ? "#BB_ORDER✅" : "";
+      const successFlag = /✅/u.test(orderMarkerText) ? "✅" : "";
+      const readyFlag = /🤖/u.test(orderMarkerText) ? "🤖" : "";
+      const GuFlag = /🍁/u.test(orderMarkerText) ? "🍁" : "";
 
-      const ST_ORDER = SNIPER_X_TEXT.match(/(✅#ST_ORDER)/);
-      const STFlag = ST_ORDER ? ST_ORDER[1] : "";
+      const isSelfBot = GuFlag !== "" && readyFlag !== "";
+      const isPlainHumanAdmin =
+        successFlag !== "" && !botFlag && !readyFlag && !GuFlag && !BBFlag;
+      const isGeneralBot = botFlag !== "" && !isSelfBot;
+      const hasOrderSignature = botFlag !== "" || BBFlag !== "" || successFlag !== "" || readyFlag !== "" || GuFlag !== "";
 
-      // สกัด ✅ ปกติ (ต้องไม่ไช่ ✅#ST_ORDER เพื่อป้องกันการสับสน)
-      const checkMatch = !STFlag && SNIPER_X_TEXT.match(/(✅)/);
-      const successFlag = checkMatch ? checkMatch[0] : "";
-
-      const alertMatch = SNIPER_X_TEXT.match(/(🤖)/);
-      const readyFlag = alertMatch ? alertMatch[1] : "";
-
-      const GuMatch = SNIPER_X_TEXT.match(/(🍁)/);
-      const GuFlag = GuMatch ? GuMatch[1] : "";
-
-      // คัดสรรความบริสุทธิ์ของธงเบิกทาง (คุณสมบัติชี้ขาดออเดอร์แท้)
-      const hasOrderSignature = botFlag !== "" || STFlag !== "" || successFlag !== "" || readyFlag !== "" || GuFlag !== "";
-
-             // ============================================================
-      // 🔪 [กล่องคำสั่งชี้ขาดฟิกพิเศษของอาจารย์ - สัญญาสอยทันที]
-      // ============================================================
-      const KILLER_KEYWORDS = ["🍁", "🤖", " ✅", "🚨", "✅#ST_ORDER "];
-
-      // 1. เช็คธงชี้ขาดทั่วไปในแชท
-      const isKillerFlag = KILLER_KEYWORDS.some(k => SNIPER_X_TEXT.includes(k));
-
-      // 2. เช็คเงื่อนไขแอดมินคนพิมพ์สด (คำว่า COD ต้องอยู่บรรทัดแรกสุดเท่านั้น)
-      const firstLineText = (SNIPER_X_TEXT.split('\n')[0] || "").trim();
-      const isHumanKiller = firstLineText.includes("COD");
-
-      // รวมพลังชี้ขาดรวบยอด (เจอธง หรือ แอดมินคีย์ COD บรรทัดแรก = ชี้ขาดทันที)
-      const isAbsoluteKiller = isKillerFlag || isHumanKiller;
+      // ใช้เฉพาะประเภทผู้เขียนที่รู้แน่ชัดเป็น hard bypass; 🤖 เดี่ยวต้อง audit
+      const isAbsoluteKiller = isPlainHumanAdmin || isSelfBot || isGeneralBot;
 
       // ============================================================
       // 🔥 [ด่านชี้ขาดความปลอดภัยสูงสุดตามสั่ง - ดีดขยะทิ้ง 100%] 🔥
@@ -519,7 +509,7 @@ function getChatStatus(lastInteractionTime) {
       // 1. สกัดเศษสัญลักษณ์ที่เจอจริง
       let extractedSignatureEmoji = "";
       if (botFlag !== "") extractedSignatureEmoji += "🚨 ";
-      if (STFlag !== "")  extractedSignatureEmoji += "✅#ST_ORDER ";
+      if (BBFlag !== "")  extractedSignatureEmoji += "✅#BB_ORDER ";
       if (successFlag !== "") extractedSignatureEmoji += "✅ ";
       if (readyFlag !== "") extractedSignatureEmoji += "🤖 ";
       if (GuFlag !== "")    extractedSignatureEmoji += "🍁 ";
@@ -529,21 +519,21 @@ function getChatStatus(lastInteractionTime) {
       let sniperAuthorClass = "UNKNOWN_SOURCE";
       let authorNameTH = "ไม่ทราบ";
 
-      if (botFlag !== "") {
+      if (isGeneralBot) {
         sniperAuthorClass = "🚨OFFICIAL_BOT";
         authorNameTH = "🚨 แอดมิน BOT";
-      } else if (STFlag !== "") {
-        // ถ้าเจอ ✅#ST_ORDER เป็นบอทของระบบเจ๊ ST
-        sniperAuthorClass = "🚨OFFICIAL_BOT";
-        authorNameTH = "🚨 ✅#ST_ORDER";
-      } else if (GuFlag !== "") {
-        // เจอใบเมเปิ้ล ชี้ชัดว่าเป็นคีย์ลัดร่างเทพของจารย์
+      } else if (isSelfBot) {
         sniperAuthorClass = "🍁DARK_HUMAN_AHK";
         authorNameTH = "🍁แอดมินผม DARK_HUMAN_AHK";
-      } else if (successFlag !== "" || readyFlag !== "") {
-        // เจอ ✅ ปกติ หรือ 🤖 ถือว่าเป็นแอดมินคนพิมพ์สด/คีย์มือ
+      } else if (isPlainHumanAdmin) {
         sniperAuthorClass = "👤HUMAN_ADMIN";
         authorNameTH = "✅แอดมินคน";
+      } else if (readyFlag !== "") {
+        sniperAuthorClass = "🤖GENERAL_BOT_AUDIT";
+        authorNameTH = "🤖 บอททั่วไป/ต้องตรวจ packer_obj";
+      } else if (BBFlag !== "") {
+        sniperAuthorClass = "ORDER_BLOCK_MARKER";
+        authorNameTH = "#BB_ORDER ก้อนออเดอร์";
       }
 
       // ============================================================
@@ -553,7 +543,7 @@ function getChatStatus(lastInteractionTime) {
         ? rawMsgs.filter(m => {
             const isTargetFacebook = String(m.facebook_name || '').trim() === String(fbCustomerName || '').trim();
             const mText = String(m.message || m.original || '').normalize('NFC');
-            const hasFlag = /(🚨|✅|🤖|🍁|#ST_ORDER)/iu.test(mText);
+            const hasFlag = /(🚨|✅|🤖|🍁|#BB_ORDER)/iu.test(mText);
             return isTargetFacebook && hasFlag;
           })
         : [];
@@ -600,7 +590,7 @@ function getChatStatus(lastInteractionTime) {
  * - ไม่เติมเลข 0 เพื่อซ่อมเบอร์ในประเทศที่ขาดหลัก
  * - ไม่แก้ความยาวผิด และไม่เดาเมื่อมีหลายเบอร์
  */
-const text = SNIPER_X_TEXT || '';
+let text = SNIPER_X_TEXT || '';
 let customer_name = "";
 
 // 1. ดักจับตามโครงสร้างป้ายกำกับปกติ (กรณีบอทสรุป หรือมีคำว่า ชื่อ:)
@@ -1088,7 +1078,15 @@ const finalAddress = isUsableAddress(addressFromOrderBlock)
 // =================================================================
 
 const rawText = String(m.message ?? "");
-SNIPER_X_TEXT = rawText.replace(/\\n/g, "\n").replace(/\\r/g, "\r");
+SNIPER_X_TEXT = rawText
+  .replace(/\\n/g, "\n")
+  .replace(/\\r/g, "\r")
+  // rawText ใช้เป็นหลักฐานดิบ; SNIPER_X_TEXT ใช้ parse จึงต้องสะอาดตั้งแต่จุดนี้
+  .replace(/\*{2,}\s*โซนแดง/giu, "");
+const cleanOrderMatch = SNIPER_X_TEXT.match(/🚨[\s\S]*?(?:#BB_ORDER✅|✅#BB_ORDER)/u);
+const cleanOrderBlock = cleanOrderMatch ? cleanOrderMatch[0].trim() : SNIPER_X_TEXT;
+// parse เฉพาะก้อนออเดอร์; ข้อความหลัง marker ยังเก็บใน rawText เป็นหลักฐาน แต่ไม่ปนฟิวด์
+text = cleanOrderBlock;
 const rows = text.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
 const divider = s => /^[━╌═⫘─└───────────────┘\s]{3,}$/u.test(s) || /^[◦⊱✿✧･ﾟ*🌸]+$/u.test(s);
 // แบบที่ 2 (ของจาร์ย)
@@ -1098,7 +1096,7 @@ const markerIndex = rows.findIndex(s => marker.test(s));
     let detectedShippingCarrier = '⚡FLASH EXPRESS'; // Default
 
 // 🎯 ล้าง/มองข้ามคำว่า "รหัสไปรษณีย์" ออกก่อนประมวลผลขนส่ง
-const cleanTextForCarrier = rawText.replace(/(?:รหัส|เลข)\s*ไปรษณีย์/giu, '');
+const cleanTextForCarrier = text.replace(/(?:รหัส|เลข)\s*ไปรษณีย์/giu, '');
 
 if (/(?:เคอรี่|kerry|kex)/iu.test(cleanTextForCarrier)) {
   detectedShippingCarrier = '🔶KERRY EXPRESS';
@@ -1117,11 +1115,13 @@ if (/(?:เคอรี่|kerry|kex)/iu.test(cleanTextForCarrier)) {
 
 
 
-const isStandardOrder =
-  /🚨\s*\[สถานะ\s*:\s*ปิดยอดสำเร็จ!?\s*\]\s*🚨/u.test(text) &&
-  /🆔\s*เลขออเดอร์\s*[:：]/u.test(text) &&
-  /💰\s*ยอด(?:รวม)?\s*COD/iu.test(text) &&
-  /📦\s*รายการสินค้า\s*[:：]/u.test(text);
+const hasCleanOrderEnvelope =
+  /^\s*🚨[\s\S]*?(?:#BB_ORDER✅|✅#BB_ORDER)\s*$/u.test(text);
+const hasOrderProductSection =
+  /📦\s*(?:รายการสินค้า|รายการ)\s*[:：]/iu.test(text) ||
+  /(?:สินค้า|รายการสินค้า)\s*[:：]/iu.test(text);
+const hasOrderCod = /(?:💰\s*)?(?:ยอด\s*)?(?:รวม\s*)?COD\s*[:：]?\s*\d/iu.test(text);
+const isStandardOrder = hasCleanOrderEnvelope && hasOrderCod && hasOrderProductSection;
 
 const isBotRecap =
   !isStandardOrder &&
@@ -1142,8 +1142,12 @@ if (!isBotRecap && markerIndex >= 0) {
     ? markerLine.slice(markerMatch.index + markerMatch[0].length).trim()
     : "";
 
-  if (inlineProduct && !/ORDER_MYSTORY/iu.test(inlineProduct)) {
-    productLines.push(inlineProduct);
+  const cleanProductLine = value => String(value ?? "")
+    .replace(/\*{2,}\s*โซนแดง/giu, "")
+    .trim();
+  const cleanInlineProduct = cleanProductLine(inlineProduct);
+  if (cleanInlineProduct && !/ORDER_MYSTORY/iu.test(cleanInlineProduct)) {
+    productLines.push(cleanInlineProduct);
   }
 
   for (let i = markerIndex + 1; i < rows.length; i++) {
@@ -1156,13 +1160,17 @@ if (!isBotRecap && markerIndex >= 0) {
       /(?:ขอบพระคุณ|ขอบคุณ|รายการออเดอร์|lin\.ee\/)/iu.test(line)
     ) break;
 
-    if (!/ORDER_MYSTORY/iu.test(line)) productLines.push(line);
+    const cleanLine = cleanProductLine(line);
+    if (cleanLine && !/ORDER_MYSTORY/iu.test(cleanLine)) productLines.push(cleanLine);
   }
 } else if (!isBotRecap && orderSourceType === "OTHER") {
   const lastLine = [...rows].reverse().find(s =>
     !divider(s) && !/^#/u.test(s) && !/ORDER_MYSTORY/iu.test(s)
   );
-  if (lastLine) productLines.push(lastLine);
+  if (lastLine) {
+    const cleanLastLine = lastLine.replace(/\*{2,}\s*โซนแดง/giu, "").trim();
+    if (cleanLastLine) productLines.push(cleanLastLine);
+  }
 }
 
 const finalSniperText = productLines.join("\n")
@@ -1274,7 +1282,7 @@ function darksideMissing(value) {
 function darksideRealProduct(value) {
   const product = darksideText(value);
   if (darksideMissing(product)) return false;
-  if (/(?:ยอดรวม\s*COD|ยอด\s*COD|COD\s*[:：]?)/iu.test(product)) return false;
+  if (/(?:ยอดรวม\s*COD|ยอด\s*COD|COD\s*[:：]?|พิมพ์ยืนยัน|ล็อกของ|ไม่มีค่าจัดส่ง|โซนแดง|#BB_ORDER)/iu.test(product)) return false;
 
   const hasExplicitQuantity =
     /(?:x|×)\s*\d+/iu.test(product) ||
@@ -1293,6 +1301,7 @@ function darksideRealProduct(value) {
 function darksideRealAddress(value) {
   const address = darksideText(value);
   if (darksideMissing(address)) return false;
+  if (/(?:ยอดรวม|พิมพ์ยืนยัน|ล็อกของ|ไม่มีค่าจัดส่ง|โซนแดง|#BB_ORDER)/iu.test(address)) return false;
   return /(?:หมู่|หมู่บ้าน|ต\.|ตำบล|อ\.|อำเภอ|จ\.|จังหวัด|แขวง|เขต|ถนน|ซอย)/iu.test(address) || /(?<!\d)\d{5}(?!\d)/u.test(address);
 }
 const packerDisplaySummary = orderItems
@@ -1314,16 +1323,16 @@ const extractedQtyDisplay = qtyItems.length
 
 
 
-const darksidePackerStatus = orderSourceType === "BOT_RECAP" ? "BOT_RECAP_BACKUP" : "READY_TO_PACK";
 const darksidePackerProduct = finalPackerDisplaySummary || packerDisplaySummary || finalSniperText;
 const darksidePackerAddress = pureCleanAddress;
 const darksideMissingReasons = [];
-if (darksidePackerStatus !== "READY_TO_PACK") darksideMissingReasons.push(`STATUS_${darksidePackerStatus || "MISSING"}`);
 if (!darksideRealProduct(darksidePackerProduct)) darksideMissingReasons.push("PRODUCT_MISSING_OR_INVALID");
 if (!darksideRealAddress(darksidePackerAddress)) darksideMissingReasons.push("ADDRESS_MISSING_OR_INVALID");
 const darksideBillDataComplete = darksideMissingReasons.length === 0;
+// BOT_RECAP เป็นเพียงชนิดแหล่งข้อความ; สถานะ packer สะท้อน completeness จริง
+const darksidePackerStatus = darksideBillDataComplete ? "READY_TO_PACK" : "INCOMPLETE";
 const darksideBillDataReason = darksideBillDataComplete ? "PACKER_OBJ_COMPLETE" : darksideMissingReasons.join("|");
-const stExpressSendRoute = darksideBillDataComplete ? '⚪' : '⚫';
+const bbExpressSendRoute = darksideBillDataComplete ? '⚪' : '⚫';
 
 const finalAuthorClass = String(
   m.sniperauthorclass ||
@@ -1346,7 +1355,7 @@ const isHumanAdminFinal =
   /ผู้เขียน\s*:\s*🍁แอดมินผม/iu.test(finalBalloonNotice);
 
 if (isHumanAdminFinal) {
-  m.st_express_send_route = '⚪';
+  m.bb_express_send_route = '⚪';
   m.route_reason_color = 'WHITE_READY';
   m.route_reason_label = '⚪ [HUMAN_ADMIN_CONFIRMED]';
 }
@@ -1399,13 +1408,13 @@ output.push({
   json: {
 
  chat_link_key: chatLinkKey,
-    st_express_send_route: stExpressSendRoute,
+    bb_express_send_route: bbExpressSendRoute,
  currentthreadtotalbills: currentthreadtotalbills,
           duplicate_count_th: duplicate_count_th,
           balloonnotice: balloonNotice,
           sniperauthorclass: sniperAuthorClass,
     // ... คอลัมน์ดั้งเดิม 89 ตัวในลูปของพี่ดึงมาใส่ให้ครบถ้วนไม่มีบิ่นหาย ...
-    upsert_key: `${masterConfigNode.page_index || "ST_00"}_${dynamicOrderNumber}_${validatedPhone}_${hasshipping_zipcode}`,
+    upsert_key: `${masterConfigNode.page_index || "BB_00"}_${dynamicOrderNumber}_${validatedPhone}_${hasshipping_zipcode}`,
     facebook_name: (fbCustomerName || '').trim(),
     threadId: threadId || "",
     time_th: `⏰${realOrderTimeStr}`,
@@ -1532,7 +1541,7 @@ return output;
 
 
 ====================================================================================================
-NODE 02 | FILE: 👑ST_ORDER_02.js | BYTES: 40827
+NODE 02 | FILE: 👑BB_ORDER_02.js | BYTES: 40827
 ====================================================================================================
 
 // ======================================================= //
@@ -1761,7 +1770,7 @@ function parseTimelineLine(line) {
 // คำขอเลขจริงของลูกค้า ไม่รวมข้อความที่เป็นแค่เลข/การตอบจากร้าน
 const TRACKING_REQUEST_RE = /(?:ขอ\s*(?:เลข|เลขพัสดุ|เลขติดตาม|เลขแทร็ก|เลข\s*tracking|เลข\s*AWB)|ขอ\s*(?:เช็ค|เช็ก)\s*เลข|รบกวนแจ้งเลขพัสดุ|ส่งเลขพัสดุให้หน่อย|มีเลขพัสดุไหม|เลขพัสดุออกหรือยัง|เช็คพัสดุ|เช็กพัสดุ|ติดตามพัสดุ|สถานะพัสดุ|tracking\s*(?:number|parcel)?|AWB)/iu;
 
-const BOT_OR_STORE_SENDER_RE = /(?:ร้าน|สโตร์|store|เพจ|bot|ระบบ|แอดมิน|st\s*store|stεїз|เบอร์หนึ่งสโตร์|เจ๊บี|ลุงสิงโต)/iu;
+const BOT_OR_STORE_SENDER_RE = /(?:ร้าน|สโตร์|store|เพจ|bot|ระบบ|แอดมิน|bb\s*store|bbεїз|เบอร์หนึ่งสโตร์|เจ๊บี|ลุงสิงโต)/iu;
 
 function isCustomerTrackingRequest(event) {
   if (!event || !event.body) return false;
@@ -2054,13 +2063,13 @@ d.tracking_request_route_hint = trackingRelevant
 
 // Node 2 เป็นเจ้าของเฉพาะ Route คำขอเลข 🔴/🟥
 // ไม่ทับสีจาก upstream ที่มีอยู่แล้ว
-const currentRoute = String(d.st_express_send_route || '').trim();
+const currentRoute = String(d.bb_express_send_route || '').trim();
 const preserveUpstreamRoute = ['⚫', '🟨', '🟠'].includes(currentRoute);
 
 if (!dataIncomplete && !preserveUpstreamRoute) {
   if (trackingRelevant) {
     // คำขอเลขภายใน 2 วัน
-    d.st_express_send_route = '🟥';
+    d.bb_express_send_route = '🟥';
     d.node2_route_signal = 'TRACKING_REQUEST';
     d.node2_tracking_request_detected = true;
     d.node2_tracking_request_48h = true;
@@ -2068,7 +2077,7 @@ if (!dataIncomplete && !preserveUpstreamRoute) {
     d.node2_tracking_request_route_hint = '🟥';
   } else if (trackingOlderThan2Days) {
     // คำขอเลขเก่ากว่า 2 วัน
-    d.st_express_send_route = '🔴';
+    d.bb_express_send_route = '🔴';
     d.node2_route_signal = 'TRACKING_REQUEST';
     d.node2_tracking_request_detected = true;
     d.node2_tracking_request_48h = false;
@@ -2389,10 +2398,10 @@ for (const cluster of clusters) {
     const rowTrackingRequested =
       row.tracking_request_48h === true || row.tracking_request_48h === 'true' ||
       row.tracking_request_same_thai_date === true || row.tracking_request_same_thai_date === 'true';
-    const routeBeforeTracking = String(row.st_express_send_route || '').trim();
+    const routeBeforeTracking = String(row.bb_express_send_route || '').trim();
     const protectDownstreamColor = ['⚫', '🟨', '🟠'].includes(routeBeforeTracking);
     if (rowTrackingRequested && !isDataIncomplete && !protectDownstreamColor) {
-      row.st_express_send_route = '🔴';
+      row.bb_express_send_route = '🔴';
       row.route_reason_emoji = '🔴';
       row.node2_route_signal = 'TRACKING_REQUEST';
     }
@@ -2409,11 +2418,11 @@ for (const item of result) {
   const ghostFromGatekeeper =
     row.routing_tag_backup === '👻Ghost_Black' ||
     row.status_color_backup === '👻Ghost_Black';
-  const routeBeforeGhost = String(row.st_express_send_route || '').trim();
+  const routeBeforeGhost = String(row.bb_express_send_route || '').trim();
   const preserveExistingNonNode2Color = ['⚫', '🟨', '🟠'].includes(routeBeforeGhost);
 
   if (ghostFromGatekeeper && !isDataIncomplete && !preserveExistingNonNode2Color) {
-    row.st_express_send_route = '👻';
+    row.bb_express_send_route = '👻';
     row.route_reason_emoji = '👻Ghost_Black';
     row.route_reason_color = 'GHOST_BLACK';
     row.route_reason_label = row.ghost_column || '👻 Ghost_Black — ออเดอร์เก่า/หลุดรอบ';
@@ -2421,12 +2430,12 @@ for (const item of result) {
     row.target_room = 'HERMES_ARCHIVE';
     row.node2_route_signal = 'GHOST_OLD_ORDER';
     row.node2_ghost_old_order = true;
-    row.ghost_reflected_to_st = true;
+    row.ghost_reflected_to_bb = true;
     row.ghost_reflection_source = row.routing_tag_backup === '👻Ghost_Black'
       ? 'routing_tag_backup'
       : 'status_color_backup';
   } else {
-    row.ghost_reflected_to_st = false;
+    row.ghost_reflected_to_bb = false;
     row.ghost_reflection_source = '';
     row.node2_ghost_old_order = Boolean(ghostFromGatekeeper);
     if (routeBeforeGhost === '🔴' || row.tracking_request_48h === true || row.tracking_request_same_thai_date === true) {
@@ -2450,11 +2459,11 @@ return result;
 
 
 ====================================================================================================
-NODE 03 | FILE: 👑ST_ORDER_03.js | BYTES: 8684
+NODE 03 | FILE: 👑BB_ORDER_03.js | BYTES: 8684
 ====================================================================================================
 
 // ============================================================
-// 🟥TRACKING_REQUEST🔴FINAL - ST EXPRESS SEND ROUTE - ปั้มแดงอย่างเดียว
+// 🟥TRACKING_REQUEST🔴FINAL - BB EXPRESS SEND ROUTE - ปั้มแดงอย่างเดียว
 // รองรับระบบ 7 เพจแบบ 100% ไดนามิก เช็กจากชื่อลูกค้าแทนการฟิกชื่อเพจ
 // ============================================================
 
@@ -2552,14 +2561,14 @@ function bindTrackingRequestToOrder(row, { maxDays = 3 } = {}) {
 // ---------- 3. NODE2 MAIN ----------
 return items.map(item => {
   const row = item.json;
-  const originalRoute = row.st_express_send_route;
+  const originalRoute = row.bb_express_send_route;
   const originalBackup = row.status_color_backup || row.routing_tag_backup || "⚪White";
 
   // 🔎 💥 [ดักจับสัญญาณส่งเลขพัสดุออโต้หมุดแดงสั้นเพียว]
   const timelineContent = Array.isArray(row.chat_timeline) ? row.chat_timeline.join("\n") : String(row.chat_timeline || "");
   const latestMessageContent = String(row.page_latest_message || "");
 
-  const hasAutoTrackingSignal = timelineContent.includes("📌") || latestMessageContent.includes("📌");
+  const hasAutoTrackingSignal = timelineContent.includes("📌📣") || latestMessageContent.includes("📌📣");
 
   const trackingCheck = bindTrackingRequestToOrder(row, { maxDays: 3 });
   row.tracking_check = trackingCheck;
@@ -2574,18 +2583,18 @@ return items.map(item => {
   // ⚡ ด่านตัดสินผลลัพธ์แยกเส้นทาง
   if (hasAutoTrackingSignal) {
     // เพิ่งรับเลขไปหรือระบบพ่นหมุดหมุดแดงออโต้ให้ล่าสุด -> ปั้มแดงกลม 🔴 ทันที
-    row.st_express_send_route = "🔴";
+    row.bb_express_send_route = "🔴";
     row.node2_route_signal = "TRACKING_REQUEST_AUTO";
     row.node2_tracking_request_detected = true;
     row.node2_tracking_request_48h = false;
-    row.node2_tracking_request_event = "พบสัญญาณแจ้งเลขพัสดุอัตโนมัติ 📌";
+    row.node2_tracking_request_event = "พบมาร์กส่งเลขแล้ว 📌📣";
     row.node2_tracking_request_route_hint = "🔴";
   } else if (trackingCheck.detected && askTime && orderTime) {
     const diffAfter = (askTime - orderTime) / 3600000;
 
     if (diffAfter < 48) {
       // ลูกค้าขอเลขภายใน 48 ชั่วโมงหลังสั่งซื้อ -> ต้องส่งเลข ปั้มแดงเหลี่ยม 🟥
-      row.st_express_send_route = "🟥";
+      row.bb_express_send_route = "🟥";
       row.node2_route_signal = "TRACKING_REQUEST";
       row.node2_tracking_request_detected = true;
       row.node2_tracking_request_48h = true;
@@ -2593,7 +2602,7 @@ return items.map(item => {
       row.node2_tracking_request_route_hint = "🟥";
     } else {
       // นอกเหนือจากนั้น ดันเข้าแดงกลม 🔴
-      row.st_express_send_route = "🔴";
+      row.bb_express_send_route = "🔴";
       row.node2_route_signal = "TRACKING_REQUEST";
       row.node2_tracking_request_detected = true;
       row.node2_tracking_request_48h = false;
@@ -2601,17 +2610,17 @@ return items.map(item => {
       row.node2_tracking_request_route_hint = "🔴";
     }
   } else {
-    row.st_express_send_route = originalRoute;
+    row.bb_express_send_route = originalRoute;
     row.node2_route_signal = "PASS_THROUGH";
     row.node2_tracking_request_detected = false;
     row.node2_tracking_request_48h = false;
   }
 
   // ปลั๊กอินคัดปลายทางแยกห้องเก็บตารางหลัก
-  if (row.st_express_send_route === "🟥" || row.st_express_send_route === "🔴") {
+  if (row.bb_express_send_route === "🟥" || row.bb_express_send_route === "🔴") {
     row.target_room = "RED_ROOM";
-    row.routing_tag = row.st_express_send_route === "🟥" ? "🟥 Red48" : "🔴 Red";
-    row.status_color = row.st_express_send_route === "🟥" ? "🟥 Red" : "🔴 Red";
+    row.routing_tag = row.bb_express_send_route === "🟥" ? "🟥 Red48" : "🔴 Red";
+    row.status_color = row.bb_express_send_route === "🟥" ? "🟥 Red" : "🔴 Red";
   } else {
     row.target_room = "WHITE_ROOM";
   }
@@ -2626,7 +2635,7 @@ return items.map(item => {
 
 
 ====================================================================================================
-NODE 04 | FILE: 👑ST_ORDER_04.js | BYTES: 31814
+NODE 04 | FILE: 👑BB_ORDER_04.js | BYTES: 31814
 ====================================================================================================
 
 // ============================================================
@@ -3270,7 +3279,7 @@ return output;
 
 
 ====================================================================================================
-NODE 05 | FILE: 👑ST_ORDER_05.js | BYTES: 74751
+NODE 05 | FILE: 👑BB_ORDER_05.js | BYTES: 74751
 ====================================================================================================
 
 // ============================================================
@@ -3773,7 +3782,7 @@ return [...grouped.values()].map(row => {
 
 
 ====================================================================================================
-NODE 06 | FILE: 👑ST_ORDER_06_สายบน.js | BYTES: 8486
+NODE 06 | FILE: 👑BB_ORDER_06_สายบน.js | BYTES: 8486
 ====================================================================================================
 
 // ============================================================
@@ -3983,7 +3992,7 @@ const address = firstExisting(row, [
 
 
 ====================================================================================================
-NODE 07 | FILE: 👑ST_ORDER_07_สายล่าง.js | BYTES: 36259
+NODE 07 | FILE: 👑BB_ORDER_07_สายล่าง.js | BYTES: 36259
 ====================================================================================================
 
 // ============================================================
@@ -4530,7 +4539,7 @@ return rows.map(({ index, json }) => ({
 
 
 ====================================================================================================
-NODE 08 | FILE: 👑ST_ORDER_08.js | BYTES: 47568
+NODE 08 | FILE: 👑BB_ORDER_08.js | BYTES: 47568
 ====================================================================================================
 
 // ============================================================
@@ -4646,7 +4655,7 @@ function timelineMessages(row) {
 // Real-order marker + bot recap detection (diagnostic/selection evidence)
 // ------------------------------------------------------------
 const TRACKING_REQUEST_RE = /(?:ขอ\s*(?:เลข|เลขพัสดุ|เลขติดตาม|เลขแทร็ก|เลข\s*tracking|เลข\s*AWB)|ขอ\s*(?:เช็ค|เช็ก)\s*เลข|รบกวนแจ้งเลขพัสดุ|ส่งเลขพัสดุให้หน่อย|มีเลขพัสดุไหม|เลขพัสดุออกหรือยัง|เช็คพัสดุ|เช็กพัสดุ|ติดตามพัสดุ|สถานะพัสดุ|tracking|AWB)/iu;
-const FORMAL_ORDER_MARKER_RE = /(?:🚨\s*\[\s*สถานะ\s*:\s*ปิดยอดสำเร็จ\s*\]\s*🚨|#\s*ST_ORDER\s*✅)/iu;
+const FORMAL_ORDER_MARKER_RE = /(?:🚨\s*\[\s*สถานะ\s*:\s*ปิดยอดสำเร็จ\s*\]\s*🚨|#\s*BB_ORDER\s*✅)/iu;
 const POSITIVE_BILL_TYPES = new Set(['HUMAN_ADMIN_BILL', 'HUMAN_DARK_AHK', 'OFFICIAL_BOT_BILL']);
 
 function rowOrderType(row) {
@@ -4718,7 +4727,7 @@ function buildOrderCycleGroups(entries) {
   return groups;
 }
 function isStoreOrBot(name) {
-  return /ST\s*store|STสโตร์|STεїз|เบอร์หนึ่งสโตร์|เจ๊บี|ร้าน|สโตร์|store|เพจ|bot|ระบบ|แอดมิน/iu.test(text(name));
+  return /BB\s*store|BBสโตร์|BBεїз|เบอร์หนึ่งสโตร์|เจ๊บี|ร้าน|สโตร์|store|เพจ|bot|ระบบ|แอดมิน/iu.test(text(name));
 }
 function formalOrderMarker(row) {
   const raw = rawBillText(row);
@@ -5317,7 +5326,7 @@ for (const [key, group] of groups.entries()) {
       // - ไม่มีการเปลี่ยน: ไม่เขียนทับ route เดิมจากโหนดข้างหน้า
       // ห้ามปั้ม ⚪ จาก Footer
       ...(hasChange
-        ? { st_express_send_route: isSelected ? '🟨' : '🟠' }
+        ? { bb_express_send_route: isSelected ? '🟨' : '🟠' }
         : {}),
 
       // ป้ายบิลใหม่/บิลเก่า สำหรับหน้าเว็บ
@@ -5408,7 +5417,7 @@ return rows.map(({ index, json }) => ({
 
 
 ====================================================================================================
-NODE 09 | FILE: 👑ST_ORDER_09.js | BYTES: 23999
+NODE 09 | FILE: 👑BB_ORDER_09.js | BYTES: 23999
 ====================================================================================================
 
 // ============================================================
@@ -5758,7 +5767,7 @@ for (const group of groups.values()) {
   for (const row of group) {
     const isNew = row.index === newRow.index;
     const isOld = hasPair && !isNew;
-    const incomingRoute = text(row.json.st_express_send_route);
+    const incomingRoute = text(row.json.bb_express_send_route);
     const rowIncomplete = row.json.darksideBillDataComplete === false
       || row.json.bill_data_complete === false
       || row.json.source_gate_color === '⚫'
@@ -5846,7 +5855,7 @@ for (const group of groups.values()) {
         history_route_status: isOld ? 'ARCHIVE_ONLY' : '',
         history_route_key: isOld ? winnerKey : '',
         customer_change_route_hint: isOld ? 'HISTORY_ROUTING' : (isNew && changes.length ? 'CURRENT_BILL_SEND_CANDIDATE' : 'NO_CHANGE'),
-        st_express_send_route: route,
+        bb_express_send_route: route,
         switch3_route: route,
         four2_route_reason: routeReason,
         four2_route_reason_label: routeReasonLabel,
@@ -5888,7 +5897,7 @@ return result;
 
 
 ====================================================================================================
-NODE 10 | FILE: 👑ST_ORDER_10.js | BYTES: 11583
+NODE 10 | FILE: 👑BB_ORDER_10.js | BYTES: 11583
 ====================================================================================================
 
 {
@@ -5908,7 +5917,7 @@ NODE 10 | FILE: 👑ST_ORDER_10.js | BYTES: 11583
                 "conditions": [
                   {
                     "id": "8b5b24f3-aebe-4090-a483-3d801431e4a9",
-                    "leftValue": "={{ $json.st_express_send_route}}",
+                    "leftValue": "={{ $json.bb_express_send_route}}",
                     "rightValue": "🟠",
                     "operator": {
                       "type": "string",
@@ -5933,7 +5942,7 @@ NODE 10 | FILE: 👑ST_ORDER_10.js | BYTES: 11583
                 "conditions": [
                   {
                     "id": "9b45fba5-fdd0-4452-956e-08ca67e6b059",
-                    "leftValue": "={{ $json.st_express_send_route}}",
+                    "leftValue": "={{ $json.bb_express_send_route}}",
                     "rightValue": "🟨",
                     "operator": {
                       "type": "string",
@@ -5958,7 +5967,7 @@ NODE 10 | FILE: 👑ST_ORDER_10.js | BYTES: 11583
                 "conditions": [
                   {
                     "id": "2fbee864-78ba-44ea-a353-0635820e2186",
-                    "leftValue": "={{ $json.st_express_send_route}}",
+                    "leftValue": "={{ $json.bb_express_send_route}}",
                     "rightValue": "🟦",
                     "operator": {
                       "type": "string",
@@ -5983,7 +5992,7 @@ NODE 10 | FILE: 👑ST_ORDER_10.js | BYTES: 11583
                 "conditions": [
                   {
                     "id": "db68cf51-c9c1-46c7-8188-76170bffde9f",
-                    "leftValue": "={{ $json.st_express_send_route}}",
+                    "leftValue": "={{ $json.bb_express_send_route}}",
                     "rightValue": "⚪",
                     "operator": {
                       "type": "string",
@@ -6007,7 +6016,7 @@ NODE 10 | FILE: 👑ST_ORDER_10.js | BYTES: 11583
                 "conditions": [
                   {
                     "id": "c9f4aab8-edca-44e9-be75-54a22c0dbae5",
-                    "leftValue": "={{ $json.st_express_send_route}}",
+                    "leftValue": "={{ $json.bb_express_send_route}}",
                     "rightValue": "⬛",
                     "operator": {
                       "type": "string",
@@ -6033,7 +6042,7 @@ NODE 10 | FILE: 👑ST_ORDER_10.js | BYTES: 11583
         -4000,
         7152
       ],
-      "id": "d5d7ebc8-1058-4575-a8ff-03d11stae5be",
+      "id": "d5d7ebc8-1058-4575-a8ff-03d11bbae5be",
       "name": "Switch6",
       "notes": "รองรับ ⚫/🔴/🟠/🟨/🟦/⚪/⬛ ตามสัญญาสี; ไฟล์แนบไม่มีโหนดปลายทางเชื่อมจาก Switch5 จึงต้องต่อ output เข้าห้อง Telegram/ระบบปลายทางก่อนใช้งานจริง."
     },
@@ -6249,6 +6258,6 @@ NODE 10 | FILE: 👑ST_ORDER_10.js | BYTES: 11583
   "pinData": {},
   "meta": {
     "templateCredsSetupCompleted": true,
-    "instanceId": "f4fcccb61c84d5d75854e90735e6c1d4dc7f96a459sta4b39bf25fd07d0f4e26"
+    "instanceId": "f4fcccb61c84d5d75854e90735e6c1d4dc7f96a459bba4b39bf25fd07d0f4e26"
   }
 }

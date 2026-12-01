@@ -1,4 +1,4 @@
--- ST SINGTO STORE · FULL RECOVERY BUNDLE
+-- BB STORE · FULL RECOVERY BUNDLE
 -- ================================================================
 -- รวม schema ตาราง + functions + indexes/migrations + views + permissions
 -- สำหรับกู้โครงสร้าง Supabase ของ ST ในการรันครั้งเดียว
@@ -20,7 +20,7 @@
 -- ================================================================
 create table if not exists public."🗝️HERMES_ARCHIVE" (
   upsert_key text not null,
-  st_express_send_route text null,
+  bb_express_send_route text null,
   currentthreadtotalbills text null,
   duplicate_count_th text null,
   balloonnotice text null,
@@ -134,7 +134,7 @@ create table if not exists public."🗝️HERMES_ARCHIVE" (
   node2_group_is_latest text null,
   node2_group_has_change text null,
   node2_bill_color_decision text null,
-  ghost_reflected_to_st text null,
+  ghost_reflected_to_bb text null,
   ghost_reflection_source text null,
   node2_ghost_old_order text null,
   node2_route_signal text null,
@@ -407,7 +407,7 @@ create index IF not exists hermes_telegram_status_idx on public."🗝️HERMES_A
 -- SOURCE: SQL/🌍1.สายออเดอร์หลัก (Main Order Pipeline)/🌀SINGULARITY_xXx_EXCHANGE.sql
 create table if not exists public."🌀SINGULARITY_xXx_EXCHANGE" (
   upsert_key text not null,
-  st_express_send_route text null,
+  bb_express_send_route text null,
   currentthreadtotalbills text null,
   duplicate_count_th text null,
   balloonnotice text null,
@@ -521,7 +521,7 @@ create table if not exists public."🌀SINGULARITY_xXx_EXCHANGE" (
   node2_group_is_latest text null,
   node2_group_has_change text null,
   node2_bill_color_decision text null,
-  ghost_reflected_to_st text null,
+  ghost_reflected_to_bb text null,
   ghost_reflection_source text null,
   node2_ghost_old_order text null,
   node2_route_signal text null,
@@ -794,7 +794,7 @@ create index IF not exists singularity_telegram_status_idx on public."🌀SINGUL
 -- SOURCE: SQL/🌍1.สายออเดอร์หลัก (Main Order Pipeline)/💀THANATOS_xXx_DEATH_NOTE.sql
 create table if not exists public."💀THANATOS_xXx_DEATH_NOTE" (
   upsert_key text not null,
-  st_express_send_route text null,
+  bb_express_send_route text null,
   currentthreadtotalbills text null,
   duplicate_count_th text null,
   balloonnotice text null,
@@ -908,7 +908,7 @@ create table if not exists public."💀THANATOS_xXx_DEATH_NOTE" (
   node2_group_is_latest text null,
   node2_group_has_change text null,
   node2_bill_color_decision text null,
-  ghost_reflected_to_st text null,
+  ghost_reflected_to_bb text null,
   ghost_reflection_source text null,
   node2_ghost_old_order text null,
   node2_route_signal text null,
@@ -1433,9 +1433,9 @@ create table if not exists public.page_tokens_vault (
 ) TABLESPACE pg_default;
 
 -- ================================================================
--- SOURCE: SQL/📦2.สายงานเลขพัสดุและการแจ้งกลับลูกค้า/xXx_🧿RDERCONTROL_xXx.sql
+-- SOURCE: SQL/📦2.สายงานเลขพัสดุและการแจ้งกลับลูกค้า/🧿BB_xXx_ORDERCONTROL.sql
 -- ================================================================
-create table if not exists public."xXx_🧿RDERCONTROL_xXx" (
+create table if not exists public."🧿BB_xXx_ORDERCONTROL" (
   upsert_key text not null,
   page_id text not null,
   "threadId" text null,
@@ -1487,7 +1487,7 @@ create table if not exists public."xXx_🧿RDERCONTROL_xXx" (
   latest_message text null,
   customer_time_val bigint null default 0,
   page_time_val bigint null default 0,
-  st_express_send_route text null default '⚪'::text,
+  bb_express_send_route text null default '⚪'::text,
   is_safety_white boolean null default true,
   order_hour integer null default 0,
   send_facebook_route text null,
@@ -1565,11 +1565,11 @@ create table if not exists public."xXx_🧿RDERCONTROL_xXx" (
   "dedupeKey" text null,
   time_slot_label text null,
   source_lane text null,
-  constraint "xXx_🧿RDERCONTROL_xXx_pkey" primary key (upsert_key),
+  constraint "🧿BB_xXx_ORDERCONTROL_pkey" primary key (upsert_key),
   constraint ordercontrol_message_id_key unique (message_id)
 ) TABLESPACE pg_default;
 
-create index IF not exists ordercontrol_phone_digits_idx on public."xXx_🧿RDERCONTROL_xXx" using btree (
+create index IF not exists ordercontrol_phone_digits_idx on public."🧿BB_xXx_ORDERCONTROL" using btree (
   regexp_replace(
     COALESCE(phone, ''::text),
     '[^0-9]'::text,
@@ -1592,9 +1592,9 @@ where
     ) is not null
   );
 
-create unique INDEX IF not exists st_ordercontrol_dedupe_key_uidx on public."xXx_🧿RDERCONTROL_xXx" using btree (dedupe_key) TABLESPACE pg_default;
+create unique INDEX IF not exists st_ordercontrol_dedupe_key_uidx on public."🧿BB_xXx_ORDERCONTROL" using btree (dedupe_key) TABLESPACE pg_default;
 
-create unique INDEX IF not exists st_ordercontrol_chat_link_key_uidx on public."xXx_🧿RDERCONTROL_xXx" using btree (chat_link_key) TABLESPACE pg_default;
+create unique INDEX IF not exists st_ordercontrol_chat_link_key_uidx on public."🧿BB_xXx_ORDERCONTROL" using btree (chat_link_key) TABLESPACE pg_default;
 
 -- ================================================================
 -- SOURCE: SQL/💬3.สายแชท/Cust_Chat⭐BINARY_xXx_STAR.sql
@@ -1766,7 +1766,7 @@ create table if not exists public."🏴‍☠️SIRIUS_xXx_CRASH" (
   carrier_employee text not null default ''::text,
   area text not null default ''::text,
   updated_at timestamp with time zone not null default now(),
-  constraint st_delivery_case_notes_pkey primary key (case_id)
+  constraint bb_delivery_case_notes_pkey primary key (case_id)
 ) TABLESPACE pg_default;
 
 -- ================================================================
@@ -1896,11 +1896,11 @@ alter table public.app_sounds
 
 -- 4) Current selections ------------------------------------------------------
 -- One active value per app/scope/type. Examples:
---   app_key=ST_SINGTO_STORE, scope_key=global, asset_type=theme, asset_key=theme-005
---   app_key=ST_SINGTO_STORE, scope_key=line:Uxxxx, asset_type=frame, asset_key=f03
+--   app_key=BB_STORE_ORDERS, scope_key=global, asset_type=theme, asset_key=theme-005
+--   app_key=BB_STORE_ORDERS, scope_key=line:Uxxxx, asset_type=frame, asset_key=f03
 create table if not exists public.app_customization_selections (
   id uuid primary key default gen_random_uuid(),
-  app_key text not null default 'ST_SINGTO_STORE',
+  app_key text not null default 'BB_STORE_ORDERS',
   scope_key text not null default 'global',
   asset_type text not null check (asset_type in ('theme','frame','sound','image','background','other')),
   asset_key text not null,
@@ -2035,7 +2035,7 @@ grant all on public.line_channels to service_role;
 
 -- Example only; replace values before running.
 -- insert into public.line_channels (channel_id, channel_name, oa_id, channel_access_token, channel_secret)
--- values ('2009895812', 'ST SINGTO STORE', 'U7astb0356ee92548feac19124976abd3', 'CHANNEL_ACCESS_TOKEN', 'CHANNEL_SECRET');
+-- values ('2009895812', 'BB STORE', 'U7abbb0356ee92548feac19124976abd3', 'CHANNEL_ACCESS_TOKEN', 'CHANNEL_SECRET');
 
 
 -- ================================================================
@@ -2255,7 +2255,7 @@ notify pgrst, 'reload schema';
 -- CHAT APPEND-ONLY HISTORY
 -- สาเหตุ: chat_link_key เป็น PRIMARY KEY จึงเก็บได้เพียง 1 แถวต่อห้อง
 -- chat_link_key ต้องซ้ำได้ เพราะเป็นคีย์ของห้อง ไม่ใช่คีย์ของข้อความ
--- รันใน Supabase โปรเจกต์ ST_CHAT หลังสำรองข้อมูลแล้ว
+-- รันใน Supabase โปรเจกต์ BB_CHAT หลังสำรองข้อมูลแล้ว
 
 -- เปลี่ยน primary key ของ Cust จาก chat_link_key เป็นแถวข้อความถาวร
 alter table public."Cust_Chat⭐BINARY_xXx_STAR"
@@ -2326,7 +2326,7 @@ commit;
 -- ================================================================
 -- SOURCE: SQL/20261117_chat_profile_picture.sql
 -- ================================================================
--- Store the real Messenger profile picture URL emitted by ST_CHAT.
+-- Store the real Messenger profile picture URL emitted by BB_CHAT.
 -- The URL comes from Meta's User Profile API and may expire; n8n refreshes it on later syncs.
 alter table public."Cust_Chat⭐BINARY_xXx_STAR"
   add column if not exists profile_picture_url text null;
@@ -2438,8 +2438,8 @@ commit;
 -- ================================================================
 -- SOURCE: SQL/CHAT/CHAT_NOTIFICATION_POLL_INDEX.sql
 -- ================================================================
--- ST_CHAT · index สำหรับ room-list query ที่เรียงตาม occurred_at และ row ID
--- รันใน Supabase โปรเจกต์ ST_CHAT ที่มีตาราง Cust_Chat
+-- BB_CHAT · index สำหรับ room-list query ที่เรียงตาม occurred_at และ row ID
+-- รันใน Supabase โปรเจกต์ BB_CHAT ที่มีตาราง Cust_Chat
 -- ไม่ลบ/แก้ข้อมูลเดิม; notification delta ใช้ message_row_id primary key อยู่แล้ว
 
 create index if not exists "Cust_Chat⭐BINARY_xXx_STAR_occurred_at_row_idx"
@@ -2765,7 +2765,7 @@ with
 select
   h.upsert_key,
   h.chat_link_key,
-  h.st_express_send_route,
+  h.bb_express_send_route,
   h.currentthreadtotalbills as "currentThreadTotalBills",
   h.duplicate_count_th,
   h.balloonnotice as "balloonNotice",
@@ -2954,7 +2954,7 @@ union all
 select
   s.upsert_key,
   s.chat_link_key,
-  s.st_express_send_route,
+  s.bb_express_send_route,
   s."currentThreadTotalBills",
   s.duplicate_count_th,
   s.balloonnotice as "balloonNotice",
@@ -3146,7 +3146,7 @@ with
 select
   upsert_key,
   chat_link_key,
-  st_express_send_route,
+  bb_express_send_route,
   "currentThreadTotalBills",
   duplicate_count_th,
   "balloonNotice",
@@ -3329,7 +3329,7 @@ where
 select
   upsert_key,
   chat_link_key,
-  st_express_send_route,
+  bb_express_send_route,
   "currentThreadTotalBills",
   duplicate_count_th,
   "balloonNotice",
@@ -3457,7 +3457,7 @@ with
 select
   upsert_key,
   chat_link_key,
-  st_express_send_route,
+  bb_express_send_route,
   "currentThreadTotalBills",
   duplicate_count_th,
   "balloonNotice",
@@ -3637,7 +3637,7 @@ where
   )
   and not (
     btrim(COALESCE(source_table, ''::text)) = '🌀SINGULARITY_xXx_EXCHANGE'::text
-    and btrim(COALESCE(st_express_send_route, ''::text)) = '🟠'::text
+    and btrim(COALESCE(bb_express_send_route, ''::text)) = '🟠'::text
   );
 
   create view public."🔸PARADOX_xXx_EXCHANGE"
@@ -3646,7 +3646,7 @@ with
 select
   upsert_key,
   chat_link_key,
-  st_express_send_route,
+  bb_express_send_route,
   "currentThreadTotalBills",
   duplicate_count_th,
   balloonnotice,
@@ -3760,7 +3760,7 @@ select
   node2_group_is_latest,
   node2_group_has_change,
   node2_bill_color_decision,
-  ghost_reflected_to_st,
+  ghost_reflected_to_bb,
   ghost_reflection_source,
   node2_ghost_old_order,
   node2_route_signal,
@@ -4014,7 +4014,7 @@ select
 from
   "🌀SINGULARITY_xXx_EXCHANGE" s
 where
-  btrim(COALESCE(st_express_send_route, ''::text)) = '🟠'::text
+  btrim(COALESCE(bb_express_send_route, ''::text)) = '🟠'::text
   and (
     (
       lower(btrim(COALESCE(telegram_sent, ''::text))) = any (
@@ -4057,7 +4057,7 @@ COMMIT;
 -- ================================================================
 -- SOURCE: SQL/views/parcel_delivery_views_combined.sql
 -- ================================================================
--- ST SINGTO STORE ORDERS · Parcel Delivery Views
+-- BB STORE ORDERS · Parcel Delivery Views
 -- รวมจากไฟล์แนบ pasted_content_2.txt
 -- ลำดับ dependency: SHADOW -> ROGUE -> VOID -> DEAD
 -- คง logic ของ SQL เดิม ไม่ได้เพิ่มเงื่อนไขทางธุรกิจ
@@ -4087,7 +4087,7 @@ from
       ord.parcel_status_emoji,
       ord.upsert_key
     from
-      "xXx_🧿RDERCONTROL_xXx" ord
+      "🧿BB_xXx_ORDERCONTROL" ord
     where
       NULLIF(btrim(ord.portal_key), ''::text) is not null
       and (
@@ -4233,7 +4233,7 @@ select
   ord.dedupe_key
 from
   "🔮SHADOW_xXx_RECALL" pcl
-  join "xXx_🧿RDERCONTROL_xXx" ord on ord.upsert_key = pcl.upsert_key
+  join "🧿BB_xXx_ORDERCONTROL" ord on ord.upsert_key = pcl.upsert_key
 where
   NULLIF(btrim(pcl.tracking_number), ''::text) is not null
   and (
@@ -4413,7 +4413,7 @@ select
   ord.facebook_tracking_message
 from
   parcels parcel
-  left join "xXx_🧿RDERCONTROL_xXx" ord on regexp_replace(
+  left join "🧿BB_xXx_ORDERCONTROL" ord on regexp_replace(
     COALESCE(ord.phone, ''::text),
     '[^0-9]'::text,
     ''::text,
@@ -4457,7 +4457,7 @@ where
 -- ================================================================
 -- SOURCE: SQL/migrations/ST_PROJECT_PERMISSIONS_ALL.sql
 -- ================================================================
--- ST SINGTO STORE · PROJECT PERMISSIONS BUNDLE
+-- BB STORE · PROJECT PERMISSIONS BUNDLE
 -- ================================================================
 -- ใช้กับ Supabase project ของ ST เท่านั้น
 -- ไฟล์นี้จัดสิทธิ์ ไม่สร้าง/ลบข้อมูล และไม่เปิด PUBLIC แบบกว้าง
@@ -4611,7 +4611,7 @@ declare
 begin
   foreach relation_name in array array[
     'parcels',
-    'xXx_🧿RDERCONTROL_xXx'
+    '🧿BB_xXx_ORDERCONTROL'
   ] loop
     if to_regclass(format('public.%I', relation_name)) is not null then
       execute format('grant select, insert, update on table public.%I to service_role', relation_name);

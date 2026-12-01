@@ -1,4 +1,4 @@
--- ST_STORE_ORDERS · App Customization Center
+-- BB_STORE_ORDERS_ORDERS · App Customization Center
 -- Run this script in the Chat Supabase project.
 -- The application server uses the Supabase service-role key; secrets are never stored in these tables.
 
@@ -96,7 +96,7 @@ values
   ('theme-007','Electric Ocean','Electric Ocean · built-in theme','#080f23','#13223c','#6fafff','#5effd6',7),
   ('theme-008','Solar Flare','Solar Flare · built-in theme','#1a0e0b','#2b1b16','#ffab68','#ff72c7',8),
   ('theme-009','Toxic Lime','Toxic Lime · built-in theme','#0d1609','#1b2713','#bcff63','#68eaff',9),
-  ('theme-010','Rose Hologram','Rose Hologram · built-in theme','#190d1e','#2a1830','#ff94dd','#sta2ff',10),
+  ('theme-010','Rose Hologram','Rose Hologram · built-in theme','#190d1e','#2a1830','#ff94dd','#bba2ff',10),
   ('theme-011','Plasma Purple','Plasma Purple · built-in theme','#120920','#211333','#cb8cff','#ff80aa',11),
   ('theme-012','Aqua Terminal','Aqua Terminal · built-in theme','#061918','#102a29','#5dffdf','#9baaff',12),
   ('theme-013','Sakura Circuit','Sakura Circuit · built-in theme','#190e17','#2c1d29','#ffa8cc','#7bfff0',13),
