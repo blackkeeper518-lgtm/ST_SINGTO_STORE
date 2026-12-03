@@ -5,7 +5,7 @@ export const APPEARANCE_SCOPE_KEY = "global";
 
 export type AppearanceLayer = "base" | "accent" | "background" | "card" | "frame" | "state" | "button" | "chrome" | "radius" | "edge";
 export const APPEARANCE_LAYERS: AppearanceLayer[] = ["base", "accent", "background", "card", "frame", "state", "button", "chrome", "radius", "edge"];
-export type AppearanceSettings = Record<AppearanceLayer, string> & { glow?: string; blur?: string; borderWidth?: string; chatFrame?: string };
+export type AppearanceSettings = Record<AppearanceLayer, string> & { glow?: string; blur?: string };
 export type BackgroundScene = {
   backgroundKey: string;
   name: string;
@@ -29,8 +29,6 @@ export const DEFAULT_APPEARANCE: AppearanceSettings = {
   edge: "gradient",
   glow: "0",
   blur: "0",
-  borderWidth: "1.0",
-  chatFrame: "f03",
 };
 
 export const APPEARANCE_OPTIONS: Record<AppearanceLayer, Array<{ key: string; name: string; description: string }>> = {
@@ -112,11 +110,7 @@ export function normalizeAppearanceSettings(input: Partial<AppearanceSettings> |
     const numeric = Number(value);
     return (Number.isFinite(numeric) ? Math.min(1, Math.max(0, numeric)) : 0).toFixed(2);
   };
-  const borderWidth = Number(input?.borderWidth);
-  const normalizedBorderWidth = (Number.isFinite(borderWidth) ? Math.min(3, Math.max(0, borderWidth)) : 1).toFixed(1);
-  const chatFrame = String(input?.chatFrame ?? "").trim().toLowerCase();
-  const validChatFrame = /^(?:f(?:0[1-9]|[1-5]\d|60)|frame-v2-(?:aurora|scan|orbit|pulse|hud))$/.test(chatFrame) ? chatFrame : DEFAULT_APPEARANCE.chatFrame;
-  return { ...layers, glow: normalizeScale(input?.glow), blur: normalizeScale(input?.blur), borderWidth: normalizedBorderWidth, chatFrame: validChatFrame };
+  return { ...layers, glow: normalizeScale(input?.glow), blur: normalizeScale(input?.blur) };
 }
 
 export function readAppearanceSettings(): AppearanceSettings {

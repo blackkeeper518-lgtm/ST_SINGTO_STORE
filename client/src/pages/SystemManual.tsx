@@ -54,6 +54,59 @@ const livePipelines = [
   { icon: "🚚", name: "👑ST_TRACK", detail: "สายส่งเลข ดึงเลขจาก parcels จับคู่กับออเดอร์ และสร้างข้อความแจ้งเลข", tone: "amber" as const },
 ];
 
+const roomDirectory = [
+  {
+    code: "ROOM 01",
+    title: "ORDER / MAIN",
+    icon: "🧾",
+    detail: "ออเดอร์หลัก สินค้า และตารางสนับสนุน",
+    guide: {
+      does: [
+        "รับและแสดงเฉพาะชุดออเดอร์สดที่ n8n คัดและประกอบมาแล้ว",
+        "ใช้ upsert_key เป็นคีย์กลาง และ order_time_display เป็นเวลาเดียวของระบบ",
+        "เรียงออเดอร์ แสดง COD แสดงสถานะ SENT และคำนวณ KPI รอบ 14:00",
+        "เก็บข้อมูลสินค้า ที่อยู่ ลูกค้า และข้อมูลสำหรับแต่งบิล Telegram ให้ครบตามชุดที่ยืนยัน",
+      ],
+      mustNot: [
+        "ห้ามกรองวันที่ซ้ำ เพราะ n8n คัดชุดออเดอร์สดมาแล้ว",
+        "ห้ามคัดออเดอร์ ส่ง Telegram หรือสร้างสถานะใหม่แทน n8n",
+        "ห้ามนำเลขพัสดุจาก ROOM 03 มาปนเป็นข้อมูลหลักของ ROOM 01",
+        "ห้ามใช้ order_time_bkk_iso หรือย้ายไปใช้ packer_obj จนกว่าจะมี adapter ที่ยืนยันแล้ว",
+      ],
+    },
+    tables: [
+      ["🗝️HERMES_ARCHIVE", "BASE TABLE"], ["🌀SINGULARITY_xXx_EXCHANGE", "BASE TABLE"], ["🌌MULTIVERSE_xXx_NEXUS", "VIEW"],
+      ["🌍GALACTIC_GATEWAY_TOKEN", "BASE TABLE"], ["🌟GENESIS_xXx_HISTORY", "VIEW"], ["💀THANATOS_xXx_DEATH_NOTE", "BASE TABLE"],
+      ["🔸PARADOX_xXx_EXCHANGE", "VIEW"], ["🛒product_master", "BASE TABLE"], ["🛰️PIONEER_xXx_CAPSULE", "VIEW"],
+    ],
+    tone: "cyan" as const,
+  },
+  {
+    code: "ROOM 02",
+    title: "CHAT",
+    icon: "💬",
+    detail: "ประวัติแชท เพจ และ LINE · ใช้ CHAT Supabase credentials ฝั่ง Server",
+    tables: [["Cust_Chat⭐BINARY_xXx_STAR", "BASE TABLE"], ["Pg_Chat⭐BINARY_xXx_STAR", "BASE TABLE"], ["🌈MILKY_WAY_xXx_TOKEN _PAGE", "BASE TABLE"], ["🌓VAGABOND_xXx_DISMISS", "VIEW"], ["🏴‍☠️SIRIUS_xXx_CRASH", "BASE TABLE"]],
+    tone: "pink" as const,
+  },
+  {
+    code: "ROOM 03",
+    title: "TRACKING / PARCEL",
+    icon: "🚚",
+    detail: "บัญชี Supabase เลขพัสดุเดียวกันสำหรับ TRACKING และ PARCEL",
+    tables: [["page_tokens_vault", "BASE TABLE"], ["parcels", "BASE TABLE"], ["thailand_address_master", "BASE TABLE"], ["xXx_🧿RDERCONTROL_xXx", "BASE TABLE"], ["⛩️VOID_xXx_GATEWAYz", "VIEW"], ["📓DEAD_xXx_NOTE", "VIEW"], ["🛒product_master", "BASE TABLE"], ["🦅ROGUE_xXx_SHIPPINGz", "VIEW"]],
+    tone: "amber" as const,
+  },
+  {
+    code: "ROOM 04",
+    title: "PRIVATE VAULT",
+    icon: "🔐",
+    detail: "สคริปต์ ภาพ เสียง ธีม และกรอบแชท",
+    tables: [["app_backgrounds", "BASE TABLE"], ["app_chat_frames", "BASE TABLE"], ["app_customization_selections", "BASE TABLE"], ["app_sounds", "BASE TABLE"], ["app_themes", "BASE TABLE"], ["app_web_backgrounds", "BASE TABLE"], ["app_web_customization_selections", "BASE TABLE"], ["app_web_themes", "BASE TABLE"], ["appearance_options", "BASE TABLE"], ["appearance_settings", "BASE TABLE"], ["chat_product_highlights", "BASE TABLE"], ["order_deck_customer_scripts", "BASE TABLE"], ["sales_script_cards", "BASE TABLE"], ["sound_packs", "BASE TABLE"], ["thailand_address_master", "BASE TABLE"], ["🛒product_master", "BASE TABLE"]],
+    tone: "slate" as const,
+  },
+] as const;
+
 const parcelStages: Array<{
   icon: string;
   title: string;
@@ -91,13 +144,14 @@ function ToneBadge({
   tone = "cyan",
 }: {
   children: React.ReactNode;
-  tone?: "cyan" | "amber" | "slate" | "pink";
+  tone?: "cyan" | "amber" | "slate" | "pink" | "green";
 }) {
   const tones = {
     cyan: "border-cyan-300/25 bg-cyan-400/10 text-cyan-100",
     amber: "border-amber-300/25 bg-amber-400/10 text-amber-100",
     slate: "border-slate-300/20 bg-slate-400/10 text-slate-100",
     pink: "border-fuchsia-300/25 bg-fuchsia-400/10 text-fuchsia-100",
+    green: "border-emerald-300/25 bg-emerald-400/10 text-emerald-100",
   };
   return (
     <span
@@ -169,13 +223,28 @@ export default function SystemManual() {
                 GALACTIC_GATEWAY_TOKEN
               </ToneBadge>
               <ToneBadge tone="pink">
-                <ShieldCheck className="mr-1.5 h-3.5 w-3.5" /> 2 SYSTEM LANES
+                <ShieldCheck className="mr-1.5 h-3.5 w-3.5" /> 4 ROOM BOUNDARIES
               </ToneBadge>
             </div>
           </div>
         </header>
 
-        <section className="mt-8 grid gap-4 md:grid-cols-3">
+        <nav aria-label="Room manual navigation" className="sticky top-3 z-20 mt-4 overflow-x-auto rounded-2xl border border-cyan-300/20 bg-[#0a1220]/90 p-2 shadow-lg shadow-cyan-950/20 backdrop-blur-xl">
+          <div className="flex min-w-max gap-2">
+            {[
+              ["#room-01-order", "01 · ORDER", "cyan"],
+              ["#room-02-chat", "02 · CHAT", "pink"],
+              ["#room-03-parcel", "03 · PARCEL", "amber"],
+              ["#room-04-vault", "04 · PRIVATE VAULT / THEME", "slate"],
+            ].map(([href, label, tone]) => (
+              <a key={href} href={href} className={`rounded-xl border px-3 py-2 text-[10px] font-semibold tracking-[0.12em] transition hover:-translate-y-0.5 ${tone === "pink" ? "border-fuchsia-300/25 bg-fuchsia-400/10 text-fuchsia-100 hover:bg-fuchsia-400/20" : tone === "amber" ? "border-amber-300/25 bg-amber-400/10 text-amber-100 hover:bg-amber-400/20" : tone === "slate" ? "border-violet-300/25 bg-violet-400/10 text-violet-100 hover:bg-violet-400/20" : "border-cyan-300/25 bg-cyan-400/10 text-cyan-100 hover:bg-cyan-400/20"}`}>
+                {label}
+              </a>
+            ))}
+          </div>
+        </nav>
+
+        <section className="mt-8 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
           <div className="rounded-2xl border border-cyan-300/15 bg-cyan-300/[0.045] p-5">
             <Database className="h-5 w-5 text-cyan-300" />
             <p className="mt-4 text-xs uppercase tracking-[0.18em] text-cyan-200/55">
@@ -207,6 +276,183 @@ export default function SystemManual() {
             <p className="mt-1 text-xs leading-5 text-slate-300/60">
               รับข้อมูลเลขพัสดุ ประกอบข้อมูลที่จำเป็น และส่งกลับไปยังแชทของลูกค้า
             </p>
+          </div>
+          <div className="rounded-2xl border border-violet-300/15 bg-violet-300/[0.045] p-5">
+            <ShieldCheck className="h-5 w-5 text-violet-300" />
+            <p className="mt-4 text-xs uppercase tracking-[0.18em] text-violet-200/55">
+              Private Vault
+            </p>
+            <p className="mt-1 text-lg font-semibold text-white">ธีม / ภาพ / เสียง</p>
+            <p className="mt-1 text-xs leading-5 text-slate-300/60">
+              เก็บสคริปต์ ภาพ เสียง ธีม และกรอบแชทสำหรับ Order Deck และ Mobile Inbox
+            </p>
+          </div>
+        </section>
+
+        <section id="room-01-order" className="mt-8 scroll-mt-24 rounded-[2rem] border border-cyan-300/20 bg-[#0b1220]/90 p-5 shadow-xl shadow-cyan-950/10 sm:p-7">
+          <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-start">
+            <div className="max-w-3xl">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-cyan-300/70">ROOM 01 · ORDER CONTROL</p>
+              <h2 className="mt-2 text-2xl font-semibold text-white sm:text-3xl">คู่มือศูนย์ควบคุมออเดอร์</h2>
+              <p className="mt-3 text-sm leading-6 text-slate-300/75">ห้องนี้คืออะไร อ่านข้อมูลจากไหน และห้ามไปยุ่งกับอะไร — ROOM 01 รับชุดออเดอร์ของรอบส่งปัจจุบันที่ n8n คัดและประกอบแล้ว เพื่ออ่าน ตรวจสอบ และแสดงผลในหน้า Order Control; ออเดอร์เก่าให้ค้นจากตารางเมื่อจำเป็น</p>
+            </div>
+            <div className="flex shrink-0 flex-wrap gap-2">
+              <ToneBadge tone="cyan"><RadioTower className="mr-1.5 h-3.5 w-3.5" /> SOURCE · n8n</ToneBadge>
+              <ToneBadge tone="green"><ShieldCheck className="mr-1.5 h-3.5 w-3.5" /> READ ONLY DEFAULT</ToneBadge>
+            </div>
+          </div>
+
+          <div className="mt-6 grid gap-4 lg:grid-cols-3">
+            <div className="rounded-2xl border border-cyan-300/15 bg-cyan-400/[0.04] p-4">
+              <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-cyan-200">1 · ภารกิจของห้อง</p>
+              <ul className="mt-3 space-y-1.5 text-[11px] leading-5 text-cyan-50/75">
+                <li>✓ แสดงรายการออเดอร์สดที่ n8n คัดแล้ว</li>
+                <li>✓ แสดงลูกค้า เบอร์ ที่อยู่ สินค้า และ COD</li>
+                <li>✓ แสดงเวลาและ KPI ของรอบส่งปัจจุบัน</li>
+                <li>✓ ค้นหา ตรวจสอบ และคัดลอกข้อมูลไปใช้งาน</li>
+              </ul>
+            </div>
+            <div className="rounded-2xl border border-violet-300/15 bg-violet-400/[0.04] p-4">
+              <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-violet-200">2 · Data Flow</p>
+              <p className="mt-3 font-mono text-[11px] leading-6 text-violet-50/80">n8n<br />↓<br />Order Supabase Project<br />↓<br />canonical data layer<br />↓<br />OrderControl.tsx</p>
+            </div>
+            <div className="rounded-2xl border border-rose-300/15 bg-rose-400/[0.04] p-4">
+              <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-rose-200">3 · ห้ามทำ</p>
+              <ul className="mt-3 space-y-1.5 text-[11px] leading-5 text-rose-50/75">
+                <li>× ห้ามคัดออเดอร์ซ้ำแทน n8n</li>
+                <li>× ห้ามสร้างสถานะหรือส่ง Telegram เอง</li>
+                <li>× ห้ามนำเลขพัสดุจาก ROOM 03 มาปน</li>
+                <li>× ห้ามตัด stock จากหน้าเว็บ</li>
+              </ul>
+            </div>
+          </div>
+
+          <div className="mt-4 grid gap-4 lg:grid-cols-2">
+            <div className="rounded-2xl border border-emerald-300/15 bg-emerald-400/[0.035] p-4">
+              <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-emerald-200">ฟิลด์ที่หน้า Order Control ใช้</p>
+              <div className="mt-3 flex flex-wrap gap-2 text-[10px] text-emerald-50/80">
+                {['upsert_key', 'order_number', 'order_time_display', 'customer_name', 'phone', 'final_address_for_bill', 'final_display_for_packer', 'cod_amount', 'delivery_status', 'original'].map(field => <code key={field} className="rounded-lg border border-emerald-300/15 bg-black/20 px-2 py-1">{field}</code>)}
+              </div>
+              <p className="mt-3 text-[11px] leading-5 text-emerald-100/65"><code>order_time_display</code> คือเวลาแสดงผลหลัก, <code>upsert_key</code> คือคีย์กลาง และ <code>original</code> คือก้อนข้อมูลจริงสำหรับเปรียบเทียบ</p>
+            </div>
+            <div className="rounded-2xl border border-amber-300/15 bg-amber-400/[0.035] p-4">
+              <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-amber-200">กฎการต่อเติม</p>
+              <ul className="mt-3 grid gap-1.5 text-[11px] leading-5 text-amber-50/75 sm:grid-cols-2">
+                <li>• ไม่เปลี่ยนชื่อ table เดิม</li>
+                <li>• ไม่ย้าย logic ข้าม Room</li>
+                <li>• ไม่สร้าง abstraction ใหญ่</li>
+                <li>• ไม่ทำ migration ถ้าไม่จำเป็น</li>
+                <li>• ไม่เขียน query หลักใหม่</li>
+                <li>• อ่านเฉพาะ field ที่ใช้จริง</li>
+                <li>• เพิ่ม helper เล็ก ๆ เท่านั้น</li>
+                <li>• ตรวจ schema ก่อนแก้ทุกครั้ง</li>
+              </ul>
+            </div>
+          </div>
+
+          <div className="mt-4 rounded-2xl border border-white/10 bg-black/20 p-4 text-[11px] leading-5 text-slate-300/75">
+            <strong className="text-cyan-100">Environment contract:</strong> ROOM 01 ใช้ Order Supabase Project ผ่าน connection ฝั่ง server (`ORDER_SUPABASE_URL` และ `ORDER_SUPABASE_SERVICE_ROLE_KEY`) เท่านั้น ห้ามนำ credentials จาก ROOM 02, 03 หรือ 04 มาแทน และห้ามใส่ service-role key ใน browser
+          </div>
+        </section>
+
+        <section id="room-02-chat" className="mt-8 scroll-mt-24 rounded-[2rem] border border-fuchsia-300/20 bg-[#100c1c]/90 p-5 shadow-xl shadow-fuchsia-950/10 sm:p-7">
+          <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-start">
+            <div className="max-w-3xl">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-fuchsia-300/70">ROOM 02 · CHAT CONTROL</p>
+              <h2 className="mt-2 text-2xl font-semibold text-white sm:text-3xl">คู่มือศูนย์ควบคุมแชท</h2>
+              <p className="mt-3 text-sm leading-6 text-slate-300/75">แชทลูกค้าและเพจใช้ Chat Supabase Project เดียวกันตาม contract แต่ Web กับ Mobile เป็นคนละส่วนของ UI และ runtime โดยเฉพาะหน้ามือถือ ห้ามให้การแก้ Web มาทับหน้าตา Mobile</p>
+            </div>
+            <ToneBadge tone="pink"><MessageCircle className="mr-1.5 h-3.5 w-3.5" /> CUST / PAGE SOURCE</ToneBadge>
+          </div>
+          <div className="mt-6 grid gap-4 lg:grid-cols-2">
+            <div className="rounded-2xl border border-fuchsia-300/15 bg-fuchsia-400/[0.045] p-5">
+              <p className="font-mono text-sm font-semibold text-fuchsia-100">WEB CHAT · หน้าจอใหญ่</p>
+              <p className="mt-2 text-xs leading-5 text-slate-300/70">ใช้สำหรับ full thread, การเลือกห้อง และการอ่านข้อมูลหลายแผงพร้อมกัน</p>
+              <div className="mt-4 flex flex-wrap gap-2">
+                {["ChatHub.tsx", "LineChat.tsx", "ChatHubThemeControl.tsx", "ChatReplyScriptPicker.tsx", "OrderDeckFrame.tsx"].map(file => <code key={file} className="rounded-lg border border-fuchsia-300/15 bg-black/25 px-2 py-1 text-[10px] text-fuchsia-100/80">{file}</code>)}
+              </div>
+            </div>
+            <div className="rounded-2xl border border-cyan-300/20 bg-cyan-400/[0.045] p-5 shadow-[0_0_24px_rgba(34,211,238,.08)]">
+              <p className="font-mono text-sm font-semibold text-cyan-100">MOBILE CHAT · ส่วนที่หวงหน้าตา</p>
+              <p className="mt-2 text-xs leading-5 text-slate-300/70">เปิดแล้วต้องเห็นแชททันที ปุ่มกดง่าย อ่านง่าย และไม่ถูก keyboard, notch หรือ safe area บัง</p>
+              <div className="mt-4 flex flex-wrap gap-2">
+                {["MobileInbox.tsx", "MobileInboxProductDock.tsx", "MobileStockPanel.tsx", "useMobile.tsx", "mobileSafeAreaLayout.test.ts"].map(file => <code key={file} className="rounded-lg border border-cyan-300/15 bg-black/25 px-2 py-1 text-[10px] text-cyan-100/80">{file}</code>)}
+              </div>
+            </div>
+          </div>
+          <div className="mt-4 grid gap-4 lg:grid-cols-3">
+            <div className="rounded-2xl border border-emerald-300/15 bg-emerald-400/[0.04] p-4"><p className="text-[10px] font-bold uppercase tracking-[0.16em] text-emerald-200">ใช้ร่วมกันได้</p><p className="mt-2 text-xs leading-5 text-slate-300/70">source authority, Cust/Pg, chat_link_key, message_id, message_row_id และ canonical data layer</p></div>
+            <div className="rounded-2xl border border-amber-300/15 bg-amber-400/[0.04] p-4"><p className="text-[10px] font-bold uppercase tracking-[0.16em] text-amber-200">ห้ามผสม</p><p className="mt-2 text-xs leading-5 text-slate-300/70">ห้ามเอา layout Web มายัด Mobile หรือใช้ CSS global แก้ Mobile ถ้าจำกัด selector เฉพาะหน้าได้</p></div>
+            <div className="rounded-2xl border border-rose-300/15 bg-rose-400/[0.04] p-4"><p className="text-[10px] font-bold uppercase tracking-[0.16em] text-rose-200">ตรวจทุกครั้ง</p><p className="mt-2 text-xs leading-5 text-slate-300/70">ถ้าแก้ shared canonical หรือ server access ต้องทดสอบทั้ง Web และ Mobile</p></div>
+          </div>
+          <div className="mt-4 rounded-2xl border border-white/10 bg-black/20 p-4 text-xs leading-5 text-slate-300/70"><strong className="text-fuchsia-100">ตารางหลัก:</strong> `Cust_Chat⭐BINARY_xXx_STAR` = ลูกค้า · `Pg_Chat⭐BINARY_xXx_STAR` = เพจ · ข้อความใหม่ใช้ append-only และห้ามใช้ `chat_link_key` เป็นคีย์ข้อความ</div>
+        </section>
+
+        <section id="room-03-parcel" className="mt-8 scroll-mt-24 rounded-[2rem] border border-amber-300/20 bg-[#100f1a]/90 p-5 shadow-xl shadow-amber-950/10 sm:p-7">
+          <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-start">
+            <div className="max-w-3xl"><p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-amber-300/70">ROOM 03 · PARCEL RETURN</p><h2 className="mt-2 text-2xl font-semibold text-white sm:text-3xl">คู่มือศูนย์ติดตามพัสดุ</h2><p className="mt-3 text-sm leading-6 text-slate-300/75">พัสดุ เลข tracking และการจับคู่เบอร์อยู่ใน Parcel/Tracking Supabase Project แยกจากฐาน Order และ Chat</p></div>
+            <ToneBadge tone="amber"><Truck className="mr-1.5 h-3.5 w-3.5" /> N8N IMPORT OWNER</ToneBadge>
+          </div>
+          <div className="mt-6 grid gap-4 md:grid-cols-3">
+            {[['ParcelImport.tsx', 'นำเข้าหรือเตรียมข้อมูลจากไฟล์ขนส่ง'], ['ParcelLookup.tsx', 'ค้นหาเลขพัสดุและเบอร์'], ['ParcelMapping.tsx', 'จับคู่ข้อมูลตาม contract']].map(([file, detail]) => <div key={file} className="rounded-2xl border border-amber-300/15 bg-amber-400/[0.04] p-4"><p className="font-mono text-sm font-semibold text-amber-100">{file}</p><p className="mt-2 text-xs leading-5 text-slate-300/70">{detail}</p></div>)}
+          </div>
+          <div className="mt-4 grid gap-4 lg:grid-cols-2">
+            <div className="rounded-2xl border border-cyan-300/15 bg-cyan-400/[0.04] p-4"><p className="font-semibold text-cyan-100">ตารางหลัก</p><div className="mt-3 flex flex-wrap gap-2">{['parcels', '🦅ROGUE_xXx_SHIPPINGz', '📓DEAD_xXx_NOTE'].map(name => <code key={name} className="rounded-lg border border-cyan-300/15 bg-black/25 px-2 py-1 text-[10px] text-cyan-100/80">{name}</code>)}</div><p className="mt-3 text-xs leading-5 text-slate-300/65">ตรวจ schema จริงก่อนส่งจาก n8n โดยเฉพาะ `tracking_number`, `phone_number`, `order_phone` และฟิลด์จากไฟล์ขนส่ง</p></div>
+            <div className="rounded-2xl border border-rose-300/15 bg-rose-400/[0.04] p-4"><p className="font-semibold text-rose-100">ห้ามทำ</p><ul className="mt-3 space-y-1.5 text-xs leading-5 text-slate-300/70"><li>× ห้ามเดาชื่อ column จาก Room อื่น</li><li>× ห้ามให้ Parcel เป็นเจ้าของสถานะ Order</li><li>× ห้ามใช้ credentials ของ Room 01, 02 หรือ 04</li><li>× ห้ามส่งฟิลด์ที่ไม่มีจริงจนเกิด PGRST204</li></ul></div>
+          </div>
+        </section>
+
+        <section id="room-04-vault" className="mt-8 scroll-mt-24 rounded-[2rem] border border-violet-300/25 bg-[#100c1c]/90 p-5 shadow-xl shadow-violet-950/15 sm:p-7">
+          <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-start">
+            <div className="max-w-3xl"><p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-violet-300/70">ROOM 04 · PRIVATE VAULT / THEME CONTROL</p><h2 className="mt-2 text-2xl font-semibold text-white sm:text-3xl">คู่มือคลังส่วนตัวและศูนย์ควบคุมธีม</h2><p className="mt-3 text-sm leading-6 text-slate-300/75">เก็บภาพ สคริปต์ บทความ assets และควบคุม Theme/Appearance ของระบบ โดย Theme Source จาก Room 04 ไม่ได้เปลี่ยน Active Room ของหน้าที่กำลังเปิด</p></div>
+            <ToneBadge tone="slate"><ShieldCheck className="mr-1.5 h-3.5 w-3.5" /> THEME FREEZE</ToneBadge>
+          </div>
+          <div className="mt-6 rounded-2xl border border-rose-300/25 bg-rose-400/[0.07] p-4 text-xs leading-5 text-rose-100/85"><strong>สถานะปัจจุบัน: THEME FREEZE</strong> — ห้ามแก้ ลบ ย้าย หรือ refactor ไฟล์ Theme/Appearance และห้ามเปลี่ยนธีมที่ใช้งานอยู่จนกว่าจะได้รับอนุญาตจากเจ้าของระบบ</div>
+          <div className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+            {['SecretGallery.tsx', 'theme-lab.ts', 'appearance-control.ts', 'GlobalThemeRuntime.tsx', 'AppearanceControlRoom.tsx', 'index.css', 'theme-lab.test.ts', 'DashboardLayout.tsx'].map(file => <code key={file} className="rounded-xl border border-violet-300/15 bg-black/25 px-3 py-2 text-[10px] text-violet-100/80">{file} · ห้ามแตะช่วง Freeze</code>)}
+          </div>
+          <div className="mt-4 grid gap-4 lg:grid-cols-2"><div className="rounded-2xl border border-cyan-300/15 bg-cyan-400/[0.04] p-4"><p className="font-semibold text-cyan-100">ข้อมูลถาวร</p><p className="mt-2 text-xs leading-5 text-slate-300/70">Table: `sales_script_cards` · Bucket: `sales-script-images` · ใช้ Vault Project และ `VITE_VAULT_SUPABASE_URL` / `VITE_VAULT_SUPABASE_ANON_KEY`</p></div><div className="rounded-2xl border border-amber-300/15 bg-amber-400/[0.04] p-4"><p className="font-semibold text-amber-100">หลักการแยกชื่อ</p><p className="mt-2 text-xs leading-5 text-slate-300/70">`ACTIVE ROOM` คือหน้าที่กำลังเปิด · `THEME SOURCE` คือแหล่งธีม · `THEME` คือชื่อธีมที่ใช้งาน</p></div></div>
+        </section>
+
+        <section className="mt-8 rounded-[2rem] border border-cyan-300/15 bg-[#0a1220]/85 p-5 shadow-xl shadow-cyan-950/10 sm:p-7">
+          <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+            <div>
+              <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-cyan-300/70">ROOM DIRECTORY · 4 SUPABASE BOUNDARIES</p>
+              <h2 className="mt-2 text-2xl font-semibold text-white">รายชื่อห้องและโต๊ะประจำสาย</h2>
+              <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-300/70"><strong className="text-cyan-100">สำคัญ: ทั้ง 4 Room อยู่คนละ Supabase Project/บัญชีกัน</strong> แต่ละ Room ใช้หน้าที่และ credentials ของตัวเอง ชื่อโต๊ะที่ซ้ำกันจึงต้องอ่านภายใต้ Room ของมัน ห้ามย้าย logic ข้ามสายโดยเดาเอง</p>
+            </div>
+            <ToneBadge tone="cyan"><Database className="mr-1.5 h-3.5 w-3.5" /> ROOM 01–04</ToneBadge>
+          </div>
+          <div className="mt-6 grid gap-4 lg:grid-cols-2">
+            {roomDirectory.map(room => (
+              <article key={room.code} id={room.code === "ROOM 01" ? "room-01" : undefined} className="rounded-2xl border border-white/10 bg-black/20 p-4">
+                <div className="flex items-start gap-3">
+                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-cyan-300/20 bg-cyan-300/10 text-xl">{room.icon}</span>
+                  <div className="min-w-0">
+                    <p className="font-mono text-sm font-semibold text-white">{room.code} · {room.title}</p>
+                    <p className="mt-1 text-[9px] font-semibold uppercase tracking-[0.14em] text-cyan-300/70">SEPARATE SUPABASE · ไม่ใช่บัญชีเดียวกับ Room อื่น</p>
+                    <p className="mt-1 text-xs leading-5 text-slate-300/65">{room.detail}</p>
+                  </div>
+                </div>
+                <div className="mt-4 flex flex-wrap gap-2">
+                  {room.tables.map(([name, type]) => <span key={name} className="inline-flex max-w-full items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.035] px-2 py-1 font-mono text-[10px] text-slate-200/80"><Table2 className="h-3 w-3 shrink-0 text-cyan-300/65" /><span className="break-all">{name}</span><span className="shrink-0 text-[8px] text-slate-400/55">{type}</span></span>)}
+                </div>
+                {room.code === "ROOM 01" && room.guide ? <div className="mt-4 grid gap-3 border-t border-cyan-300/10 pt-4 sm:grid-cols-2">
+                  <div className="rounded-xl border border-emerald-300/15 bg-emerald-400/[0.04] p-3">
+                    <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-emerald-200">ROOM 01 · ทำอะไร</p>
+                    <ul className="mt-2 space-y-1 text-[11px] leading-5 text-emerald-100/75">{room.guide.does.map(item => <li key={item}>✓ {item}</li>)}</ul>
+                  </div>
+                  <div className="rounded-xl border border-rose-300/15 bg-rose-400/[0.04] p-3">
+                    <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-rose-200">ROOM 01 · ห้ามทำ</p>
+                    <ul className="mt-2 space-y-1 text-[11px] leading-5 text-rose-100/75">{room.guide.mustNot.map(item => <li key={item}>× {item}</li>)}</ul>
+                  </div>
+                </div> : null}
+              </article>
+            ))}
+          </div>
+          <div className="mt-5 flex items-start gap-2 rounded-2xl border border-emerald-300/15 bg-emerald-400/[0.04] p-4 text-xs leading-5 text-emerald-100/75">
+            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-300" />
+            <span><strong className="text-emerald-200">การเชื่อมต่อ:</strong> ข้อมูลเชื่อมต่อและ service-role key ใช้งานจริงบน Server เท่านั้น ค่าบราว์เซอร์เดิมไม่ถูกโหลด ไม่ถูกใช้ และไม่ถูกส่ง</span>
           </div>
         </section>
 
@@ -808,7 +1054,7 @@ export default function SystemManual() {
 
           <div className="mt-5 grid gap-3 sm:grid-cols-2">
             <div className="rounded-2xl border border-white/10 bg-black/20 p-4">
-              <p className="font-mono text-xs font-semibold text-fuchsia-100">ST_express_send_route</p>
+              <p className="font-mono text-xs font-semibold text-fuchsia-100">express_send_route</p>
               <p className="mt-1 text-xs leading-5 text-slate-300/65">
                 ฟิวด์เส้นทางที่ n8n คัดจาก packer_obj เช่น ⚪/⚫ ห้ามหน้าเว็บเปลี่ยนความหมายเอง
               </p>

@@ -4,7 +4,6 @@ import { refreshServerProjectStatus } from "@/lib/server-project-client";
 import { CYBER_THEME_PRESETS, DEFAULT_CYBER_THEME, type CyberTheme } from "@/lib/theme-lab";
 import { injectSkin, normalizeSkinRow, tacticalAudio, type SkinConfig, type SkinRow } from "@/lib/darkside-skin-engine";
 import { APPEARANCE_APP_KEY, APPEARANCE_SCOPE_KEY, normalizeAppearanceSettings, readAppearanceSettings, saveAppearanceSettings, type AppearanceLayer, type AppearanceSettings, type BackgroundScene } from "@/lib/appearance-control";
-import { saveCyberFrame } from "@/lib/cyber-frame";
 
 const GLOBAL_THEME_KEY = "st-bb-global-theme-key-v1";
 const GLOBAL_THEME_EVENT = "st-bb-global-theme-change";
@@ -69,17 +68,19 @@ export function GlobalThemeRuntime({ children, pathname = "/" }: { children: Rea
       if (!backgroundResult.error) setBackgrounds((backgroundResult.data ?? []).map((row, index) => fromBackgroundRow(row as Record<string, unknown>, index)));
       const selection = await api.from("app_customization_selections").select("asset_key").eq("app_key", APPEARANCE_APP_KEY).eq("scope_key", APPEARANCE_SCOPE_KEY).eq("asset_type", "theme").eq("is_active", true).maybeSingle();
       const selectedFromRoom = String(selection.data?.asset_key || "");
-      if (selection.error) {
-        setActiveKey(current => next.some(item => item.themeKey === current) ? current : purpleNeon.themeKey);
-      } else {
-        const sharedThemeKey = next.some(item => item.themeKey === selectedFromRoom) ? selectedFromRoom : purpleNeon.themeKey;
-        setActiveKey(sharedThemeKey);
-        try { localStorage.setItem(GLOBAL_THEME_KEY, sharedThemeKey); } catch { /* database remains authoritative */ }
-      }
+      // Keep the browser's explicit choice across refreshes. The ROOM 04 row is
+      // only a fallback; an empty/stale row must not reset the local theme.
+      let localThemeKey = "";
+      try { localThemeKey = localStorage.getItem(GLOBAL_THEME_KEY) || ""; } catch { /* use room fallback */ }
+      const localTheme = next.some(item => item.themeKey === localThemeKey) ? localThemeKey : "";
+      const roomTheme = next.some(item => item.themeKey === selectedFromRoom) ? selectedFromRoom : "";
+      const restoredThemeKey = localTheme || roomTheme || purpleNeon.themeKey;
+      setActiveKey(restoredThemeKey);
+      try { localStorage.setItem(GLOBAL_THEME_KEY, restoredThemeKey); } catch { /* runtime still has the restored value */ }
       const backgroundSelection = await api.from("app_customization_selections").select("asset_key").eq("app_key", APPEARANCE_APP_KEY).eq("scope_key", APPEARANCE_SCOPE_KEY).eq("asset_type", "background").eq("is_active", true).maybeSingle();
       const selectedBackground = String(backgroundSelection.data?.asset_key || "");
       const otherSelection = await api.from("app_customization_selections").select("asset_key").eq("app_key", APPEARANCE_APP_KEY).eq("scope_key", APPEARANCE_SCOPE_KEY).eq("asset_type", "other").eq("is_active", true).maybeSingle();
-      if (otherSelection.data?.asset_key) { try { const saved = JSON.parse(String(otherSelection.data.asset_key)) as Partial<AppearanceSettings>; const merged = normalizeAppearanceSettings({ ...saved, ...(selectedBackground ? { background: selectedBackground } : {}) }); setAppearance(merged); saveAppearanceSettings(merged); if (merged.chatFrame) saveCyberFrame(merged.chatFrame); } catch { /* keep local */ } }
+      if (otherSelection.data?.asset_key) { try { const saved = JSON.parse(String(otherSelection.data.asset_key)) as Partial<AppearanceSettings>; const merged = normalizeAppearanceSettings({ ...saved, ...(selectedBackground ? { background: selectedBackground } : {}) }); setAppearance(merged); saveAppearanceSettings(merged); } catch { /* keep local */ } }
       else if (selectedBackground) setAppearance(current => normalizeAppearanceSettings({ ...current, background: selectedBackground }));
     } catch { setConnected(false); } finally { setLoading(false); }
   };
@@ -114,9 +115,8 @@ export function GlobalThemeRuntime({ children, pathname = "/" }: { children: Rea
     "--appearance-glow-24": `${24 * glowScale}px`,
     "--appearance-glow-radius": `${22 * glowScale}px`,
     "--appearance-backdrop-blur": `${18 * blurScale}px`,
-    "--appearance-border-width": `${Number(appearance.borderWidth ?? "1")}px`,
     ...(!effectsExcluded ? { "--global-glow": `${Math.max(0, Number(theme.glow) || 0) * glowScale}px` } : {}),
   } as CSSProperties;
-  return <GlobalThemeContext.Provider value={{ theme, themes, loading, connected, selectTheme, refreshThemes, muted, setMuted, appearance, backgrounds, selectAppearance, selectAppearanceBundle, saveAppearanceBundle }}><div className="global-theme-runtime" style={runtimeStyle} data-global-theme={theme.themeKey} data-global-border={theme.border} data-global-button={theme.button} data-global-motion={theme.motion ? "on" : "off"} data-appearance-effects-excluded={effectsExcluded ? "true" : "false"} data-appearance-glow={appearance.glow ?? "0"} data-appearance-blur={appearance.blur ?? "0"} data-appearance-border-width={appearance.borderWidth ?? "1.0"} data-appearance-chat-frame={appearance.chatFrame ?? "f03"} data-appearance-base={appearance.base} data-appearance-accent={appearance.accent} data-appearance-background={appearance.background} data-appearance-card={appearance.card} data-appearance-frame={appearance.frame} data-appearance-state={appearance.state} data-appearance-button={appearance.button} data-appearance-chrome={appearance.chrome} data-appearance-radius={appearance.radius} data-appearance-edge={appearance.edge} data-background-animation={backgrounds.find(item => item.backgroundKey === appearance.background)?.animationProfile || "none"}>{children}</div></GlobalThemeContext.Provider>;
+  return <GlobalThemeContext.Provider value={{ theme, themes, loading, connected, selectTheme, refreshThemes, muted, setMuted, appearance, backgrounds, selectAppearance, selectAppearanceBundle, saveAppearanceBundle }}><div className="global-theme-runtime" style={runtimeStyle} data-global-theme={theme.themeKey} data-global-border={theme.border} data-global-button={theme.button} data-global-motion={theme.motion ? "on" : "off"} data-appearance-effects-excluded={effectsExcluded ? "true" : "false"} data-appearance-glow={appearance.glow ?? "0"} data-appearance-blur={appearance.blur ?? "0"} data-appearance-base={appearance.base} data-appearance-accent={appearance.accent} data-appearance-background={appearance.background} data-appearance-card={appearance.card} data-appearance-frame={appearance.frame} data-appearance-state={appearance.state} data-appearance-button={appearance.button} data-appearance-chrome={appearance.chrome} data-appearance-radius={appearance.radius} data-appearance-edge={appearance.edge} data-background-animation={backgrounds.find(item => item.backgroundKey === appearance.background)?.animationProfile || "none"}>{children}</div></GlobalThemeContext.Provider>;
 }
 export function useGlobalThemeRuntime() { const value = useContext(GlobalThemeContext); if (!value) throw new Error("useGlobalThemeRuntime must be used inside GlobalThemeRuntime"); return value; }

@@ -20,7 +20,7 @@ with
 select
   h.upsert_key,
   h.chat_link_key,
-  h.ST_express_send_route,
+  h.express_send_route,
   h.currentthreadtotalbills as "currentThreadTotalBills",
   h.duplicate_count_th,
   h.balloonnotice as "balloonNotice",
@@ -93,7 +93,6 @@ select
   h.is_vip,
   h.vip_tag,
   h.order_time_ms_reference,
-  h.order_time_bkk_iso,
   h.order_time_thai_date,
   h.order_time_thai_clock,
   h.order_time_thai_label,
@@ -211,7 +210,7 @@ union all
 select
   s.upsert_key,
   s.chat_link_key,
-  s.ST_express_send_route,
+  s.express_send_route,
   s."currentThreadTotalBills",
   s.duplicate_count_th,
   s.balloonnotice as "balloonNotice",
@@ -284,7 +283,6 @@ select
   s.is_vip,
   s.vip_tag,
   s.order_time_ms_reference,
-  s.order_time_bkk_iso,
   s.order_time_thai_date,
   s.order_time_thai_clock,
   s.order_time_thai_label,
@@ -405,7 +403,7 @@ with
 select
   upsert_key,
   chat_link_key,
-  ST_express_send_route,
+  express_send_route,
   "currentThreadTotalBills",
   duplicate_count_th,
   "balloonNotice",
@@ -480,7 +478,6 @@ select
   is_vip,
   vip_tag,
   order_time_ms_reference,
-  order_time_bkk_iso,
   order_time_thai_date,
   order_time_thai_clock,
   order_time_thai_label,
@@ -590,7 +587,7 @@ where
 select
   upsert_key,
   chat_link_key,
-  ST_express_send_route,
+  express_send_route,
   "currentThreadTotalBills",
   duplicate_count_th,
   "balloonNotice",
@@ -664,7 +661,6 @@ select
   is_vip,
   vip_tag,
   order_time_ms_reference,
-  order_time_bkk_iso,
   order_time_thai_date,
   order_time_thai_clock,
   order_time_thai_label,
@@ -720,7 +716,7 @@ with
 select
   upsert_key,
   chat_link_key,
-  ST_express_send_route,
+  express_send_route,
   "currentThreadTotalBills",
   duplicate_count_th,
   "balloonNotice",
@@ -794,7 +790,6 @@ select
   is_vip,
   vip_tag,
   order_time_ms_reference,
-  order_time_bkk_iso,
   order_time_thai_date,
   order_time_thai_clock,
   order_time_thai_label,
@@ -902,7 +897,7 @@ where
   )
   and not (
     btrim(COALESCE(source_table, ''::text)) = '🌀SINGULARITY_xXx_EXCHANGE'::text
-    and btrim(COALESCE(ST_express_send_route, ''::text)) = '🟠'::text
+    and btrim(COALESCE(express_send_route, ''::text)) = '🟠'::text
   );
 
   create view public."🔸PARADOX_xXx_EXCHANGE"
@@ -911,7 +906,7 @@ with
 select
   upsert_key,
   chat_link_key,
-  ST_express_send_route,
+  express_send_route,
   "currentThreadTotalBills",
   duplicate_count_th,
   balloonnotice,
@@ -983,7 +978,6 @@ select
   is_vip,
   vip_tag,
   order_time_ms_reference,
-  order_time_bkk_iso,
   order_time_thai_date,
   order_time_thai_clock,
   order_time_thai_label,
@@ -1280,7 +1274,7 @@ select
 from
   "🌀SINGULARITY_xXx_EXCHANGE" s
 where
-  btrim(COALESCE(ST_express_send_route, ''::text)) = '🟠'::text
+  btrim(COALESCE(express_send_route, ''::text)) = '🟠'::text
   and (
     (
       lower(btrim(COALESCE(telegram_sent, ''::text))) = any (

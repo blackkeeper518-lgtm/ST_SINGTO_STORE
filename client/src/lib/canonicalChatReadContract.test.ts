@@ -40,6 +40,35 @@ describe("ChatHub read contract v5", () => {
     expect(requests.every(({ init }) => (init?.headers as Record<string, string>).Authorization === "Bearer test-chat-service-role-key")).toBe(true);
   });
 
+  it("uses ROOM 03 tracking_number and drakside message directly for MobileInbox", async () => {
+    vi.stubEnv("CHAT_SUPABASE_URL", "https://zxmczmgmtbnammtljdls.supabase.co");
+    vi.stubEnv("CHAT_SUPABASE_SERVICE_ROLE_KEY", "test-chat-service-role-key");
+    vi.stubEnv("TRACKING_SUPABASE_URL", "https://tracking-room.supabase.co");
+    vi.stubEnv("TRACKING_SUPABASE_SERVICE_ROLE_KEY", "test-tracking-service-role-key");
+    const requests: string[] = [];
+    vi.stubGlobal("fetch", async (input: RequestInfo | URL) => {
+      const url = String(input);
+      requests.push(url);
+      if (url.includes(encodeURIComponent("xXx_🧿RDERCONTROL_xXx"))) {
+        return new Response(JSON.stringify([{
+          chat_link_key: "link-four",
+          order_time_display: "26/11/69 10:00:00",
+          order_number_display: "ORD-FOUR-001",
+          tracking_number: "TH-FOUR-001",
+          drakside_tracking_message: "ข้อความดาร์กไซด์ TH-FOUR-001",
+          pickup_date: "2026-11-26 11:00:00",
+        }]), { status: 200, headers: { "content-type": "application/json" } });
+      }
+      if (url.includes(encodeURIComponent(CHAT_PAGE_TOKEN_TABLE))) return new Response("[{}]", { status: 200, headers: { "content-type": "application/json" } });
+      if (url.includes(encodeURIComponent(CHAT_CUSTOMER_TABLE))) return new Response(JSON.stringify([{ page_id: "page-four", thread_id: "thread-four", chat_link_key: "link-four", message_id: "c-four", message_text: "สวัสดี", occurred_at: "2026-11-26T03:00:00.000Z" }]), { status: 200, headers: { "content-type": "application/json" } });
+      return new Response("[]", { status: 200, headers: { "content-type": "application/json" } });
+    });
+
+    const rows = await fetchChatThreadRows(undefined, "mobile");
+    expect(rows[0]).toMatchObject({ tracking_number: "TH-FOUR-001", drakside_tracking_message: "ข้อความดาร์กไซด์ TH-FOUR-001", tracking_ready: true, tracking_source: "xXx_🧿RDERCONTROL_xXx.tracking_number" });
+    expect(requests.find(url => url.includes(encodeURIComponent("xXx_🧿RDERCONTROL_xXx")))).toContain("drakside_tracking_message");
+  });
+
   it("cannot redirect Chat reads with a legacy credential argument", async () => {
     vi.stubEnv("CHAT_SUPABASE_URL", "https://server-chat.supabase.co");
     vi.stubEnv("CHAT_SUPABASE_SERVICE_ROLE_KEY", "server-chat-key");
@@ -232,6 +261,37 @@ describe("ChatHub read contract v5", () => {
     expect(thread.tracking_number).toBe("TH123456789");
     expect(thread.trackingAgeMs).toBeGreaterThan(24 * 60 * 60 * 1000);
     expect(thread.parcel_status_emoji).toBe("🔴");
+  });
+
+  it("does not expose an old parcel when the room has a newer order", () => {
+    const [thread] = mapChatRowsToThreads([{
+      page_id: "page-1", thread_id: "thread-1", speaker: "page", message_text: "เลขเก่า",
+      occurred_at: "2026-11-13T08:00:00.000Z", order_time_display: "13/11/69 15:00:00",
+      tracking_number: "TH-OLD-001", facebook_tracking_message: "เลขพัสดุเก่า TH-OLD-001",
+    }, {
+      page_id: "page-1", thread_id: "thread-1", speaker: "customer", message_text: "สั่งออเดอร์ใหม่",
+      occurred_at: "2026-11-14T08:00:00.000Z", order_time_display: "14/11/69 15:00:00",
+      order_number_display: "ORD-NEW-001",
+    }]);
+
+    expect(thread.order_number_display).toBe("ORD-NEW-001");
+    expect(thread.tracking_number).toBeUndefined();
+    expect(thread.facebook_tracking_message).toBeUndefined();
+  });
+
+  it("keeps the newest parcel bundle together even when rows arrive out of order", () => {
+    const [thread] = mapChatRowsToThreads([{
+      page_id: "page-1", thread_id: "thread-1", speaker: "page", message_text: "เลขใหม่",
+      occurred_at: "2026-11-14T08:00:00.000Z", order_time_display: "14/11/69 15:00:00",
+      tracking_number: "TH-NEW-002", facebook_tracking_message: "ข้อความแต่งหล่อ TH-NEW-002",
+    }, {
+      page_id: "page-1", thread_id: "thread-1", speaker: "customer", message_text: "ข้อความเก่า",
+      occurred_at: "2026-11-13T08:00:00.000Z", order_time_display: "13/11/69 15:00:00",
+      tracking_number: "TH-OLD-001", facebook_tracking_message: "ข้อความเก่า TH-OLD-001",
+    }]);
+
+    expect(thread.tracking_number).toBe("TH-NEW-002");
+    expect(thread.facebook_tracking_message).toContain("TH-NEW-002");
   });
 
   it("sorts rooms by the latest speaker-specific Thai message time and counts customer messages", () => {
@@ -541,5 +601,15 @@ describe("ChatHub read contract v5", () => {
     ], new Date("2026-11-26T03:00:00.000Z"));
 
     expect(thread.orderSignalCountToday).toBe(0);
+  });
+  it("counts a ROOM 03 FOUR SIGNAL original once per chat room without parsing chat messages", () => {
+    const threads = mapChatRowsToThreads([
+      { _source_table: CHAT_CUSTOMER_TABLE, page_id: "page-four", thread_id: "thread-four", message_id: "c1", message_text: "สวัสดี", occurred_at: "2026-11-26T03:00:00.000Z", four_signal_ready: true, four_signal_original: null, four_signal_order_time_display: "26/11/69 10:00:00" },
+      { _source_table: CHAT_PAGE_TABLE, page_id: "page-four", thread_id: "thread-four", message_id: "p1", page_message_text: "ตอบกลับ", occurred_at: "2026-11-26T03:01:00.000Z", four_signal_ready: true, four_signal_original: null, four_signal_order_time_display: "26/11/69 10:00:00" },
+      { _source_table: CHAT_CUSTOMER_TABLE, page_id: "page-old-four", thread_id: "thread-old-four", message_id: "old1", message_text: "ข้อความเก่า", occurred_at: "2026-11-26T03:02:00.000Z", four_signal_ready: true, four_signal_original: null, four_signal_order_time_display: "25/11/69 13:59:00" },
+    ], new Date("2026-11-26T03:00:00.000Z"));
+    expect(threads).toHaveLength(2);
+    expect(threads.find(thread => thread.key === "page-four:thread-four")).toMatchObject({ four_signal_ready: true, orderSignalCountToday: 1, orderSignalFormatsToday: { closed: true } });
+    expect(threads.find(thread => thread.key === "page-old-four:thread-old-four")).toMatchObject({ four_signal_ready: true, orderSignalCountToday: 0, orderSignalFormatsToday: { closed: false } });
   });
 });

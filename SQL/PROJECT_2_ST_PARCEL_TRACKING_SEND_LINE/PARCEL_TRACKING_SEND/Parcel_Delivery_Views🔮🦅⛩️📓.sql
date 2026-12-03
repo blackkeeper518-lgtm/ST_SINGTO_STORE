@@ -5,12 +5,14 @@
 -- เทียบกับ ORDERCONTROL.phone / ORDERCONTROL.extracted_phone
 -- ลำดับ dependency: SHADOW -> ROGUE -> VOID -> DEAD
 
--- 1. SHADOW · จับคู่พัสดุกับออเดอร์ด้วยเบอร์โทรเท่านั้น
+-- 1. SHADOW · จับคู่พัสดุจากไฟล์ขนส่งด้วยเบอร์โทร + วันที่
+-- สำคัญ: parcels จาก Warp/ไฟล์ขนส่งไม่มี upsert_key, order_number หรือ portal_key
+-- ดังนั้น upsert_key ต้องมาจาก ORDERCONTROL หลังจับคู่สำเร็จเท่านั้น
 create or replace view public."🔮SHADOW_xXx_RECALL" as
-select
+select distinct on (bb.upsert_key)
   p.id,
-  ord.portal_key,
-  ord.page_name,
+  bb.portal_key,
+  bb.page_name,
   p.pickup_date,
   p.tracking_number,
   p.consignee,
@@ -19,46 +21,43 @@ select
   p.cod_amount,
   null::text as delivery_status,
   null::text as sent_at,
-  ord.parcel_status_emoji,
-  ord.upsert_key
-from public.parcels p
+  bb.parcel_status_emoji,
+  bb.upsert_key
+from public."🧿BB_xXx_ORDERCONTROL" bb
 join lateral (
-  select
-    o.portal_key,
-    o.page_name,
-    o.parcel_status_emoji,
-    o.upsert_key,
-    o.order_time,
-    o.updated_at
-  from public."🧿BB_xXx_ORDERCONTROL" o
-  where (
-    regexp_replace(coalesce(o.phone, ''), '[^0-9]', '', 'g') <> ''
-    and regexp_replace(coalesce(p.phone_number, ''), '[^0-9]', '', 'g') <> ''
-    and regexp_replace(coalesce(o.phone, ''), '[^0-9]', '', 'g') = regexp_replace(coalesce(p.phone_number, ''), '[^0-9]', '', 'g')
-  )
-  or (
-    regexp_replace(coalesce(o.extracted_phone, ''), '[^0-9]', '', 'g') <> ''
-    and regexp_replace(coalesce(p.phone_number, ''), '[^0-9]', '', 'g') <> ''
-    and regexp_replace(coalesce(o.extracted_phone, ''), '[^0-9]', '', 'g') = regexp_replace(coalesce(p.phone_number, ''), '[^0-9]', '', 'g')
-  )
-  or (
-    regexp_replace(coalesce(o.phone, ''), '[^0-9]', '', 'g') <> ''
-    and regexp_replace(coalesce(p.order_phone, ''), '[^0-9]', '', 'g') <> ''
-    and regexp_replace(coalesce(o.phone, ''), '[^0-9]', '', 'g') = regexp_replace(coalesce(p.order_phone, ''), '[^0-9]', '', 'g')
-  )
-  or (
-    regexp_replace(coalesce(o.extracted_phone, ''), '[^0-9]', '', 'g') <> ''
-    and regexp_replace(coalesce(p.order_phone, ''), '[^0-9]', '', 'g') <> ''
-    and regexp_replace(coalesce(o.extracted_phone, ''), '[^0-9]', '', 'g') = regexp_replace(coalesce(p.order_phone, ''), '[^0-9]', '', 'g')
-  )
-  order by o.order_time desc nulls last, o.updated_at desc nulls last, o.upsert_key
+  select parcel.*
+  from public.parcels parcel
+  where nullif(btrim(parcel.tracking_number), '') is not null
+    and (
+      (
+        regexp_replace(coalesce(bb.phone, ''), '[^0-9]', '', 'g') <> ''
+        and regexp_replace(coalesce(parcel.phone_number, ''), '[^0-9]', '', 'g') <> ''
+        and regexp_replace(coalesce(bb.phone, ''), '[^0-9]', '', 'g') = regexp_replace(coalesce(parcel.phone_number, ''), '[^0-9]', '', 'g')
+      )
+      or (
+        regexp_replace(coalesce(bb.extracted_phone, ''), '[^0-9]', '', 'g') <> ''
+        and regexp_replace(coalesce(parcel.phone_number, ''), '[^0-9]', '', 'g') <> ''
+        and regexp_replace(coalesce(bb.extracted_phone, ''), '[^0-9]', '', 'g') = regexp_replace(coalesce(parcel.phone_number, ''), '[^0-9]', '', 'g')
+      )
+      or (
+        regexp_replace(coalesce(bb.phone, ''), '[^0-9]', '', 'g') <> ''
+        and regexp_replace(coalesce(parcel.order_phone, ''), '[^0-9]', '', 'g') <> ''
+        and regexp_replace(coalesce(bb.phone, ''), '[^0-9]', '', 'g') = regexp_replace(coalesce(parcel.order_phone, ''), '[^0-9]', '', 'g')
+      )
+      or (
+        regexp_replace(coalesce(bb.extracted_phone, ''), '[^0-9]', '', 'g') <> ''
+        and regexp_replace(coalesce(parcel.order_phone, ''), '[^0-9]', '', 'g') <> ''
+        and regexp_replace(coalesce(bb.extracted_phone, ''), '[^0-9]', '', 'g') = regexp_replace(coalesce(parcel.order_phone, ''), '[^0-9]', '', 'g')
+      )
+    )
+    and (
+      parcel.pickup_date::date = bb.created_at::date
+      or parcel.pickup_date::date = (bb.created_at + interval '1 day')::date
+    )
+  order by parcel.pickup_date desc nulls last, parcel.id desc
   limit 1
-) ord on true
-where nullif(btrim(p.tracking_number), '') is not null
-  and (
-    nullif(btrim(p.phone_number), '') is not null
-    or nullif(btrim(p.order_phone), '') is not null
-  );
+) p on true
+order by bb.upsert_key, bb.created_at desc, p.pickup_date desc nulls last, p.id desc;
   
 
 -- 2. ROGUE · คิวพัสดุรอส่งเลข
@@ -85,9 +84,7 @@ select
   pcl.id as parcel_row_id,
   pcl.pickup_date,
   pcl.delivery_status,
-  pcl.delivery_status as parcel_delivery_status,
   pcl.sent_at,
-  pcl.sent_at as parcel_sent_at,
   ord.page_name,
   ord.portal_key,
   ord.facebook_name,
@@ -129,12 +126,17 @@ select
 from public."🔮SHADOW_xXx_RECALL" pcl
 join public."🧿BB_xXx_ORDERCONTROL" ord on ord.upsert_key = pcl.upsert_key
 where nullif(btrim(pcl.tracking_number), '') is not null
-  and upper(btrim(coalesce(ord.facebook_tracking_status, ''))) not in ('SENT', 'DELIVERED', '🔥SENT', '⚡SENT', 'SENT_TO_TELEGRAM', 'SUCCESS', 'COMPLETED')
-  and upper(btrim(coalesce(ord.parcel_status_emoji, ''))) not in ('SENT', 'DELIVERED', '🔥SENT', '⚡SENT', 'SENT_TO_TELEGRAM', 'SUCCESS', 'COMPLETED')
-  and upper(btrim(coalesce(ord.delivery_status, ''))) not in ('SENT', 'DELIVERED', '🔥SENT', '⚡SENT', 'SENT_TO_TELEGRAM', 'SUCCESS', 'COMPLETED')
-  and not (
-    coalesce(ord.page_latest_message, '') ilike '%แจ้งเลขพัสดุจัดส่ง%'
-    or coalesce(ord.page_latest_message, '') ilike '%เลขพัสดุจะเริ่มเช็คสถานะ%'
+  and (
+    nullif(btrim(coalesce(ord.facebook_tracking_message, '')), '') is null
+    or (
+      upper(btrim(coalesce(ord.facebook_tracking_status, ''))) not in ('SENT', 'DELIVERED', '🔥SENT', '⚡SENT', 'SENT_TO_TELEGRAM', 'SUCCESS', 'COMPLETED')
+      and upper(btrim(coalesce(ord.parcel_status_emoji, ''))) not in ('SENT', 'DELIVERED', '🔥SENT', '⚡SENT', 'SENT_TO_TELEGRAM', 'SUCCESS', 'COMPLETED')
+      and upper(btrim(coalesce(ord.delivery_status, ''))) not in ('SENT', 'DELIVERED', '🔥SENT', '⚡SENT', 'SENT_TO_TELEGRAM', 'SUCCESS', 'COMPLETED')
+      and not (
+        coalesce(ord.page_latest_message, '') ilike '%แจ้งเลขพัสดุจัดส่ง%'
+        or coalesce(ord.page_latest_message, '') ilike '%เลขพัสดุจะเริ่มเช็คสถานะ%'
+      )
+    )
   );
 
 -- 3. VOID · ประตูส่งเลขไป Facebook
@@ -220,9 +222,7 @@ select
   parcel.cod_amount as parcel_cod_amount,
   parcel.address as parcel_address,
   null::text as delivery_status,
-  null::text as parcel_delivery_status,
-  null::timestamptz as sent_at,
-  null::timestamptz as parcel_sent_at,
+  null::text as sent_at,
   ord.upsert_key,
   ord.page_id,
   ord."threadId",
@@ -251,7 +251,7 @@ select
   ord.sku,
   ord.manus_for_packer,
   ord.telegram_copy_text,
-  ord.carton_count,a
+  ord.carton_count,
   ord.created_at,
   ord.updated_at,
   ord.assigned_agent,
@@ -278,7 +278,10 @@ left join public."🧿BB_xXx_ORDERCONTROL" ord
   or regexp_replace(coalesce(ord.extracted_phone, ''), '[^0-9]', '', 'g') = regexp_replace(coalesce(parcel.order_phone, ''), '[^0-9]', '', 'g')
 where nullif(btrim(parcel.tracking_number), '') is not null
   and (
+    nullif(btrim(coalesce(ord.facebook_tracking_message, '')), '') is not null
+  )
+  and (
     upper(btrim(coalesce(ord.facebook_tracking_status, ''))) in ('🔥SENT', '⚡SENT', 'SENT', 'SUCCESS', 'COMPLETED', 'DELIVERED')
-    or upper(btrim(coalesce(ord.parcel_status_emoji, ''))) in ('🔥SENT', '⚡SENT', 'SENT', 'SUCCESS', 'COMPLETED', 'DELIVERED')
-    or upper(btrim(coalesce(ord.delivery_status, ''))) in ('🔥SENT', '⚡SENT', 'SENT', 'SUCCESS', 'COMPLETED', 'DELIVERED')
+    or upper(btrim(coalesce(ord.parcel_status_emoji, ''))) in ('SENT', 'DELIVERED', '🔥SENT', '⚡SENT', 'SENT_TO_TELEGRAM', 'SUCCESS', 'COMPLETED')
+    or upper(btrim(coalesce(ord.delivery_status, ''))) in ('SENT', 'DELIVERED', '🔥SENT', '⚡SENT', 'SENT_TO_TELEGRAM', 'SUCCESS', 'COMPLETED')
   );

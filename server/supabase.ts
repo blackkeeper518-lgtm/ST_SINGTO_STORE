@@ -20,16 +20,16 @@ function config(project: SupabaseProject = "main") {
     ? process.env.CHAT_SUPABASE_URL?.trim()
     : lane === "vault"
       ? process.env.VAULT_SUPABASE_URL?.trim()
-      : lane === "tracking"
-        ? process.env.TRACKING_SUPABASE_URL?.trim()
-        : process.env.ORDER_SUPABASE_URL?.trim() || process.env.SUPABASE_URL?.trim();
+    : lane === "tracking"
+      ? process.env.TRACKING_SUPABASE_URL?.trim()
+        : process.env.ORDER_SUPABASE_URL?.trim();
   const key = lane === "chat"
     ? process.env.CHAT_SUPABASE_SERVICE_ROLE_KEY?.trim()
     : lane === "vault"
       ? process.env.VAULT_SUPABASE_SERVICE_ROLE_KEY?.trim()
-      : lane === "tracking"
-        ? process.env.TRACKING_SUPABASE_SERVICE_ROLE_KEY?.trim()
-        : process.env.ORDER_SUPABASE_SERVICE_ROLE_KEY?.trim() || process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+    : lane === "tracking"
+      ? process.env.TRACKING_SUPABASE_SERVICE_ROLE_KEY?.trim()
+        : process.env.ORDER_SUPABASE_SERVICE_ROLE_KEY?.trim();
   if (!rawUrl || !key) throw new Error(`Supabase ${project} server credentials are not configured`);
   let parsed: URL;
   try { parsed = new URL(rawUrl); } catch { throw new Error("SUPABASE_URL is not a valid URL"); }
@@ -39,7 +39,7 @@ function config(project: SupabaseProject = "main") {
 export function getServerProjectStatus() {
   const has = (url?: string, key?: string) => Boolean(url?.trim() && key?.trim());
   return {
-    order: has(process.env.ORDER_SUPABASE_URL || process.env.SUPABASE_URL, process.env.ORDER_SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY),
+    order: has(process.env.ORDER_SUPABASE_URL, process.env.ORDER_SUPABASE_SERVICE_ROLE_KEY),
     trackingParcel: has(process.env.TRACKING_SUPABASE_URL, process.env.TRACKING_SUPABASE_SERVICE_ROLE_KEY),
     vault: has(process.env.VAULT_SUPABASE_URL, process.env.VAULT_SUPABASE_SERVICE_ROLE_KEY),
     chat: has(process.env.CHAT_SUPABASE_URL, process.env.CHAT_SUPABASE_SERVICE_ROLE_KEY),
@@ -307,6 +307,135 @@ export async function lookupPublicParcelByPhone(phone: string) {
   }));
   return data.length ? { success: true, data } : { success: false, reason: "ไม่พบข้อมูลพัสดุ" };
 }
+export async function searchMobileParcels(term: string) {
+  const raw = String(term ?? "").trim();
+  const phone = normalizeLookupPhone(raw);
+  if (/^0\d{9}$/.test(phone)) {
+    const result = await lookupParcelByPhone(phone) as Record<string, unknown>;
+    return Array.isArray(result.data) ? result.data : [];
+  }
+  const tracking = raw.toUpperCase();
+  if (!/^TH[A-Z0-9-]{6,40}$/.test(tracking)) return [];
+  const query = new URLSearchParams({ select: "tracking_number,pickup_date,phone_number,recipient_name,address,cod_amount,delivery_status,sent_at", tracking_number: `eq.${tracking}`, limit: "20" });
+  return supabaseGet<Array<Record<string, unknown>>>(`${encodeURIComponent("parcels")}?${query.toString()}`, "parcel");
+}
+type ParcelLookupRecord = { pickup_date?: unknown; tracking_number?: unknown; consignee?: unknown; cod_amount?: unknown; delivery_status?: unknown; facebook_tracking_status?: unknown; parcel_status_emoji?: unknown; sent_at?: unknown; facebook_tracking_sent_at?: unknown };
+function parcelDateMs(value: unknown): number | null {
+  const raw = String(value ?? "").trim();
+  if (!raw) return null;
+  const isoLike = raw.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[ T](\d{1,2}):(\d{2})(?::(\d{2}))?)/);
+  if (isoLike) return Date.parse(`${isoLike[1]}-${isoLike[2].padStart(2, "0")}-${isoLike[3].padStart(2, "0")}T${isoLike[4].padStart(2, "0")}:${isoLike[5]}:${isoLike[6] ?? "00"}+07:00`);
+  const thai = raw.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{2,4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?)/);
+  if (thai) {
+    let year = Number(thai[3]);
+    if (year < 100) year += 1957;
+    else if (year > 2400) year -= 543;
+    return Date.parse(`${year}-${thai[2].padStart(2, "0")}-${thai[1].padStart(2, "0")}T${thai[4].padStart(2, "0")}:${thai[5]}:${thai[6] ?? "00"}+07:00`);
+  }
+  const parsed = Date.parse(raw);
+  return Number.isFinite(parsed) ? parsed : null;
+}
+function normalizeLookupPhone(value: unknown) { return String(value ?? "").replace(/\D/g, ""); }
+export function selectValidParcelForOrder(records: ParcelLookupRecord[], orderTimeDisplay: unknown) {
+  const orderMs = parcelDateMs(orderTimeDisplay);
+  if (orderMs === null) return null;
+  return records
+    .map(record => ({
+      record,
+      pickupMs: parcelDateMs(record.pickup_date),
+      tracking: String(record.tracking_number ?? "").trim(),
+      sent: Boolean(String(record.sent_at ?? record.facebook_tracking_sent_at ?? "").trim()) || [record.delivery_status, record.facebook_tracking_status, record.parcel_status_emoji].some(value => ["SENT", "DELIVERED", "SUCCESS", "COMPLETED", "SENT_TO_TELEGRAM"].includes(String(value ?? "").trim().toUpperCase().replace(/^[^A-Z0-9]+/, ""))),
+    }))
+    .filter(candidate => Boolean(candidate.tracking) && !candidate.sent && candidate.pickupMs !== null && candidate.pickupMs >= orderMs)
+    .sort((a, b) => (b.pickupMs ?? 0) - (a.pickupMs ?? 0))[0]?.record ?? null;
+}
+async function enrichChatRowsWithParcelLookup(rows: Array<Record<string, unknown>>) {
+  const phones = Array.from(new Set(rows.map(row => normalizeLookupPhone(row.phone ?? row.extracted_phone)).filter(phone => /^0\d{9}$/.test(phone))));
+  if (!phones.length) return rows;
+  const results = new Map<string, ParcelLookupRecord[]>();
+  let cursor = 0;
+  const worker = async () => {
+    while (cursor < phones.length) {
+      const phone = phones[cursor++];
+      try {
+        const raw = await lookupParcelByPhone(phone) as Record<string, unknown>;
+        const data = Array.isArray(raw?.data) ? raw.data.filter((item): item is ParcelLookupRecord => Boolean(item) && typeof item === "object") : [];
+        results.set(phone, data);
+      } catch {
+        // Keep chat available when the parcel lane is temporarily unavailable.
+      }
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(8, phones.length) }, () => worker()));
+  const validatedAt = new Date().toISOString();
+  return rows.map(row => {
+    const phone = normalizeLookupPhone(row.phone ?? row.extracted_phone);
+    const candidate = selectValidParcelForOrder(results.get(phone) ?? [], row.order_time_display);
+    if (!candidate) return row;
+    return {
+      ...row,
+      tracking_number: String(candidate.tracking_number ?? "").trim(),
+      pickup_date: String(candidate.pickup_date ?? "").trim() || null,
+      parcel_consignee: candidate.consignee ?? null,
+      parcel_cod_amount: candidate.cod_amount ?? null,
+      tracking_ready: true,
+      tracking_source: "parcels.phone_rpc",
+      tracking_validated_at: validatedAt,
+    };
+  });
+}
+const FOUR_SIGNAL_TABLE = "xXx_🧿RDERCONTROL_xXx";
+export async function fetchMobileOrderSignals() {
+  const query = new URLSearchParams({
+    select: "chat_link_key,order_time_display,order_number,order_number_display,phone,tracking_number,drakside_tracking_message,pickup_date,delivery_status,sent_at,customer_name,facebook_name,page_name",
+    order: "order_time_display.desc",
+    limit: "10000",
+  });
+  return supabaseGet<Array<Record<string, unknown>>>(`${encodeURIComponent(FOUR_SIGNAL_TABLE)}?${query.toString()}`, "tracking");
+}
+async function enrichChatRowsWithFourSignal(rows: Array<Record<string, unknown>>) {
+  try {
+    const query = new URLSearchParams({ select: "chat_link_key,original,order_time_display,order_number,order_number_display,phone,threadId,page_id,tracking_number,drakside_tracking_message,facebook_tracking_message,pickup_date,delivery_status,sent_at,shipping_carrier", order: "order_time_display.desc", limit: "10000" });
+    const signals = await supabaseGet<Array<Record<string, unknown>>>(`${encodeURIComponent(FOUR_SIGNAL_TABLE)}?${query.toString()}`, "tracking");
+    const byChatLink = new Map<string, Record<string, unknown>>();
+    const byPhone = new Map<string, Record<string, unknown>>();
+    for (const signal of signals) {
+      const chatLinkKey = String(signal.chat_link_key ?? "").trim();
+      const phone = normalizeLookupPhone(signal.phone);
+      if (!chatLinkKey && !phone) continue;
+      if (chatLinkKey && !byChatLink.has(chatLinkKey)) byChatLink.set(chatLinkKey, signal);
+      if (phone && !byPhone.has(phone)) byPhone.set(phone, signal);
+    }
+    return rows.map(row => {
+      const signal = byChatLink.get(String(row.chat_link_key ?? "").trim()) ?? byPhone.get(normalizeLookupPhone(row.phone ?? row.extracted_phone));
+      if (!signal) return row;
+      const trackingNumber = String(signal.tracking_number ?? "").trim();
+      return {
+        ...row,
+        four_signal_ready: true,
+        four_signal_original: String(signal.original ?? "").trim().slice(0, 12000) || null,
+        four_signal_source: FOUR_SIGNAL_TABLE,
+        four_signal_order_time_display: signal.order_time_display ?? null,
+        order_number_display: row.order_number_display || signal.order_number_display || signal.order_number || null,
+        ...(trackingNumber ? {
+          tracking_number: trackingNumber,
+          drakside_tracking_message: String(signal.drakside_tracking_message ?? "").trim() || null,
+          facebook_tracking_message: String(signal.facebook_tracking_message ?? "").trim() || null,
+          pickup_date: signal.pickup_date ?? null,
+          delivery_status: signal.delivery_status ?? null,
+          sent_at: signal.sent_at ?? null,
+          shipping_carrier: signal.shipping_carrier ?? null,
+          tracking_ready: true,
+          tracking_source: `${FOUR_SIGNAL_TABLE}.tracking_number`,
+          tracking_validated_at: new Date().toISOString(),
+        } : {}),
+      };
+    });
+  } catch {
+    // Keep the inbox usable if ROOM 03 is temporarily unavailable.
+    return rows;
+  }
+}
 export function getChatSupabaseConfig(credentials?: ChatSupabaseCredentials) {
   return config("chat");
 }
@@ -401,7 +530,10 @@ export async function assertChatPageEnabled(pageId: string, credentials?: ChatSu
 }
 export async function fetchChatThreadRows(credentials?: ChatSupabaseCredentials, surface: "web" | "mobile" = "web") {
   const [rows, activeIds] = await Promise.all([fetchChatRows({}, credentials), getActiveChatPageIds(credentials, surface)]);
-  return activeIds ? rows.filter(row => activeIds.has(String(row.page_id ?? "").trim())) : rows;
+  const activeRows = activeIds ? rows.filter(row => activeIds.has(String(row.page_id ?? "").trim())) : rows;
+  if (surface !== "mobile") return activeRows;
+  const [parcelRows, signalRows] = await Promise.all([enrichChatRowsWithParcelLookup(activeRows), enrichChatRowsWithFourSignal(activeRows)]);
+  return parcelRows.map((row, index) => ({ ...row, ...(signalRows[index]?.four_signal_ready ? signalRows[index] : {}) }));
 }
 export async function fetchChatNotificationRows(afterRowId: string | null, credentials?: ChatSupabaseCredentials) {
   const relation = encodeURIComponent(CHAT_CUSTOMER_TABLE);
@@ -590,7 +722,10 @@ export async function fetchParcelMappingQueue(input: { status: "all" | "sent"; l
   const sentQuery = `select=*&limit=${input.limit}`;
   const active = input.status === "sent" ? [] : await supabaseGet<Array<Record<string, unknown>>>(`${activeView}?${activeQuery}`, "parcel");
   const sent = input.status === "sent" ? await supabaseGet<Array<Record<string, unknown>>>(`${sentView}?${sentQuery}`, "parcel") : [];
-  return [...active, ...sent].slice(0, input.limit);
+  // One order owns one tracking number per day. Do not dedupe by chat,
+  // tracking, or order number here: the room must show every row returned by
+  // the canonical views, including separate daily orders from the same chat.
+  return [...sent, ...active].slice(0, input.limit);
 }
 export async function purgeOldParcels() {
   const deleted = await supabasePost<number>("rpc/ST_purge_old_parcels_3day", {}, "parcel");
@@ -598,6 +733,7 @@ export async function purgeOldParcels() {
 }
 function text(v: unknown) { return v == null ? null : String(v); }
 function num(v: unknown) { const n = Number(v); return v == null || v === "" || !Number.isFinite(n) ? null : n; }
+function quantityFromText(v: unknown) { const match = String(v ?? "").replace(/,/g, "").match(/(?:^|[^\d])([\d]+(?:\.\d+)?)/); return match ? Number(match[1]) : null; }
 function bool(v: unknown) { return v === true || v === "true" || v === 1; }
 function timeline(v: unknown) { if (Array.isArray(v)) return v.map(String).filter(Boolean); if (typeof v === "string" && v.trim()) { try { const parsed = JSON.parse(v); if (Array.isArray(parsed)) return parsed.map(String).filter(Boolean); } catch {} return v.split("\n").map(s => s.trim()).filter(Boolean); } return []; }
 function normalizeItem(r: Record<string, unknown>): LiveOrderItem { return { id: num(r.id) ?? undefined, order_id: num(r.order_id), product_id: num(r.product_id), sku: text(r.sku), th_name: text(r.th_name), product_name: text(r.product_name), label_display: text(r.label_display), emoji: text(r.emoji), extracted_emoji: text(r.extracted_emoji), display_for_packer: text(r.display_for_packer), telegram_final_mapped: text(r.display_for_packer), quantity: num(r.quantity), qty: num(r.quantity), extracted_qty: num(r.extracted_qty), unit_price: num(r.unit_price), expected_cod: num(r.expected_cod), mapping_status: text(r.mapping_status), stock_qty: num(r.stock_qty), stock_status: text(r.stock_status), raw_product_text: text(r.raw_product_text), raw_product_text_norm: text(r.raw_product_text_norm), parser_confidence: num(r.parser_confidence), match_method: text(r.match_method), candidate_skus: r.candidate_skus, evidence_sources: r.evidence_sources, reject_reason: text(r.reject_reason) }; }
@@ -625,7 +761,7 @@ function hermesItems(row: Record<string, unknown>): LiveOrderItem[] {
     th_name: row.trusted_product ?? row.final_product ?? row.sku,
     product_name: product,
     display_for_packer: product,
-    quantity: row.final_order_qty ?? row.extracted_text_qty ?? row.qty_display_th,
+    quantity: quantityFromText(row.qty_display_th) ?? quantityFromText(row.extracted_text_qty),
     mapping_status: row.mapping_status ?? row.product_mapping_status,
     expected_cod: row.expected_cod,
   })];
