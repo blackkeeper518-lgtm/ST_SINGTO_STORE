@@ -1530,8 +1530,8 @@ body { @apply bg-background text-foreground; font-family:'Space Grotesk',sans-se
   display:block;
   width:35px;
   height:35px;
-  border-radius:9px 3px 9px 3px;
-  object-fit:cover;
+  border-radius:50%;
+  object-fit:contain;
   transform:skew(8deg);
 }
 @keyframes bb-logo-border-spin { to { transform:rotate(360deg); } }
@@ -4001,8 +4001,8 @@ body { @apply bg-background text-foreground; font-family:'Space Grotesk',sans-se
   z-index: 1;
   width: 25px;
   height: 25px;
-  object-fit: cover;
-  border-radius: 8px;
+  object-fit: contain;
+  border-radius: 50%;
   filter: saturate(1.2) contrast(1.08) drop-shadow(0 3px 4px rgba(0,0,0,.65));
 }
 
