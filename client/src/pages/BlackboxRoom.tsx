@@ -231,7 +231,7 @@ function hasPollutedProductFields(row: any) {
 
 function hasValidOrderBlock(row: any) {
   const source = String(row.original || row.page_latest_message || "").trim();
-  return source.startsWith("🚨") && /(?:#BB_ORDER✅|✅#BB_ORDER)\s*$/.test(source) && /รายการสินค้า|สินค้า/i.test(source);
+  return source.startsWith("🚨") && /(?:#(?:BB|ST)_ORDER✅|✅#(?:BB|ST)_ORDER)\s*$/.test(source) && /รายการสินค้า|สินค้า/i.test(source);
 }
 
 function chatProductEvidence(row: any) {

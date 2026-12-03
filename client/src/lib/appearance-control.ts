@@ -1,6 +1,6 @@
 export const APPEARANCE_EVENT = "bb-appearance-control-change";
 export const APPEARANCE_STORAGE_KEY = "bb-appearance-control-v1";
-export const APPEARANCE_APP_KEY = "BB_STORE_ORDERS";
+export const APPEARANCE_APP_KEY = "ST_STORE_ORDERS";
 export const APPEARANCE_SCOPE_KEY = "global";
 
 export type AppearanceLayer = "base" | "accent" | "background" | "card" | "frame" | "state" | "button" | "chrome" | "radius" | "edge";

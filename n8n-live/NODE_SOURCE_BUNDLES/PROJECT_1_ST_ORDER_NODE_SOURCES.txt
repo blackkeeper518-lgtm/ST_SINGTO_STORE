@@ -1,4 +1,4 @@
-BB STORE — PROJECT_1_ST_ORDER — NODE SOURCE BUNDLE
+ST STORE — PROJECT_1_ST_ORDER — NODE SOURCE BUNDLE
 หมายเหตุ: ไฟล์นี้รวม source ของ Code/Function nodes เพื่ออ่าน ค้นหา และก๊อปทีละ node เท่านั้น
 ไม่ใช่ n8n workflow import เพราะไม่มี connections; ใช้ *_PASTE.json สำหรับ Import from Clipboard
 ====================================================================================================
@@ -107,13 +107,13 @@ const BUBBLE_WINDOW = 20;
 //⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘
 
 const MASTERCONFIG = [
-  { "page_index": "BB_01", "page_id": "103411062505149", "page_name": "🎀BBεїзเบอร์หนึ่งสโตร์", "system_status": "ON", "assigned_agent": "#🌟ไนท์รา", "assigned_hashtag": "🔮#BB_ORDER_01" },
-  { "page_index": "BB_02", "page_id": "113923148350742", "page_name": "🎶BB ↠ STORE", "system_status": "ON", "assigned_agent": "#✨Venika", "assigned_hashtag": "🔮#BB_ORDER_02" },
-  { "page_index": "BB_03", "page_id": "111414924711459", "page_name": "🍇BBสโตร์.", "system_status": "ON", "assigned_agent": "#🌼Mali", "assigned_hashtag": "🔮#BB_ORDER_03" },
-  { "page_index": "BB_04", "page_id": "1047257891810878", "page_name": "💗Bb store๐", "system_status": "ON", "assigned_agent": "#🍉TANGMO", "assigned_hashtag": "🔮#BB_ORDER_04" },
-  { "page_index": "BB_05", "page_id": "1064404466767377", "page_name": "เจ๊บี 🅱🅱", "system_status": "ON", "assigned_agent": "#🍁เจ๊บี", "assigned_hashtag": "🔮#BB_ORDER_05" },
-  { "page_index": "BB_06", "page_id": "1235719106287717", "page_name": "🛒ร้าน:เจ๊บี", "system_status": "ON", "assigned_agent": "#🍀ใบบัว", "assigned_hashtag": "🔮#BB_ORDER_06" },
-  { "page_index": "BB_07", "page_id": "1032290633303246", "page_name": "💬ร้าน:เจ๊ B", "system_status": "ON", "assigned_agent": "#🪐วีนัส", "assigned_hashtag": "🔮#BB_ORDER_07" }
+  { "page_index": "BB_01", "page_id": "103411062505149", "page_name": "🎀BBεїзเบอร์หนึ่งสโตร์", "system_status": "ON", "assigned_agent": "#🌟ไนท์รา", "assigned_hashtag": "🔮#ST_ORDER_01" },
+  { "page_index": "BB_02", "page_id": "113923148350742", "page_name": "🎶BB ↠ STORE", "system_status": "ON", "assigned_agent": "#✨Venika", "assigned_hashtag": "🔮#ST_ORDER_02" },
+  { "page_index": "BB_03", "page_id": "111414924711459", "page_name": "🍇BBสโตร์.", "system_status": "ON", "assigned_agent": "#🌼Mali", "assigned_hashtag": "🔮#ST_ORDER_03" },
+  { "page_index": "BB_04", "page_id": "1047257891810878", "page_name": "💗Bb store๐", "system_status": "ON", "assigned_agent": "#🍉TANGMO", "assigned_hashtag": "🔮#ST_ORDER_04" },
+  { "page_index": "BB_05", "page_id": "1064404466767377", "page_name": "เจ๊บี 🅱🅱", "system_status": "ON", "assigned_agent": "#🍁เจ๊บี", "assigned_hashtag": "🔮#ST_ORDER_05" },
+  { "page_index": "BB_06", "page_id": "1235719106287717", "page_name": "🛒ร้าน:เจ๊บี", "system_status": "ON", "assigned_agent": "#🍀ใบบัว", "assigned_hashtag": "🔮#ST_ORDER_06" },
+  { "page_index": "BB_07", "page_id": "1032290633303246", "page_name": "💬ร้าน:เจ๊ B", "system_status": "ON", "assigned_agent": "#🪐วีนัส", "assigned_hashtag": "🔮#ST_ORDER_07" }
 ];
 
 //⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘
@@ -473,11 +473,11 @@ function getChatStatus(lastInteractionTime) {
       const hascodAmount  = Number(rawCod.replace(/[, ]/g, "")) || 0;
 
       // 3. แยกธงผู้เขียนออกจาก marker ของก้อนออเดอร์อย่างชัดเจน
-      // #BB_ORDER✅ และ ✅#BB_ORDER เป็น marker เท่านั้น ไม่ใช่ธงแอดมินคน
-      const orderMarkerPattern = /#BB_ORDER✅|✅#BB_ORDER/gu;
+      // #ST_ORDER✅ และ ✅#ST_ORDER เป็น marker เท่านั้น ไม่ใช่ธงแอดมินคน
+      const orderMarkerPattern = /#ST_ORDER✅|✅#ST_ORDER/gu;
       const orderMarkerText = SNIPER_X_TEXT.replace(orderMarkerPattern, "");
       const botFlag = /🚨/u.test(orderMarkerText) ? "🚨" : "";
-      const BBFlag = /#BB_ORDER✅|✅#BB_ORDER/u.test(SNIPER_X_TEXT) ? "#BB_ORDER✅" : "";
+      const BBFlag = /#ST_ORDER✅|✅#ST_ORDER/u.test(SNIPER_X_TEXT) ? "#ST_ORDER✅" : "";
       const successFlag = /✅/u.test(orderMarkerText) ? "✅" : "";
       const readyFlag = /🤖/u.test(orderMarkerText) ? "🤖" : "";
       const GuFlag = /🍁/u.test(orderMarkerText) ? "🍁" : "";
@@ -509,7 +509,7 @@ function getChatStatus(lastInteractionTime) {
       // 1. สกัดเศษสัญลักษณ์ที่เจอจริง
       let extractedSignatureEmoji = "";
       if (botFlag !== "") extractedSignatureEmoji += "🚨 ";
-      if (BBFlag !== "")  extractedSignatureEmoji += "✅#BB_ORDER ";
+      if (BBFlag !== "")  extractedSignatureEmoji += "✅#ST_ORDER ";
       if (successFlag !== "") extractedSignatureEmoji += "✅ ";
       if (readyFlag !== "") extractedSignatureEmoji += "🤖 ";
       if (GuFlag !== "")    extractedSignatureEmoji += "🍁 ";
@@ -533,7 +533,7 @@ function getChatStatus(lastInteractionTime) {
         authorNameTH = "🤖 บอททั่วไป/ต้องตรวจ packer_obj";
       } else if (BBFlag !== "") {
         sniperAuthorClass = "ORDER_BLOCK_MARKER";
-        authorNameTH = "#BB_ORDER ก้อนออเดอร์";
+        authorNameTH = "#ST_ORDER ก้อนออเดอร์";
       }
 
       // ============================================================
@@ -543,7 +543,7 @@ function getChatStatus(lastInteractionTime) {
         ? rawMsgs.filter(m => {
             const isTargetFacebook = String(m.facebook_name || '').trim() === String(fbCustomerName || '').trim();
             const mText = String(m.message || m.original || '').normalize('NFC');
-            const hasFlag = /(🚨|✅|🤖|🍁|#BB_ORDER)/iu.test(mText);
+            const hasFlag = /(🚨|✅|🤖|🍁|#ST_ORDER)/iu.test(mText);
             return isTargetFacebook && hasFlag;
           })
         : [];
@@ -1083,7 +1083,7 @@ SNIPER_X_TEXT = rawText
   .replace(/\\r/g, "\r")
   // rawText ใช้เป็นหลักฐานดิบ; SNIPER_X_TEXT ใช้ parse จึงต้องสะอาดตั้งแต่จุดนี้
   .replace(/\*{2,}\s*โซนแดง/giu, "");
-const cleanOrderMatch = SNIPER_X_TEXT.match(/🚨[\s\S]*?(?:#BB_ORDER✅|✅#BB_ORDER)/u);
+const cleanOrderMatch = SNIPER_X_TEXT.match(/🚨[\s\S]*?(?:#ST_ORDER✅|✅#ST_ORDER)/u);
 const cleanOrderBlock = cleanOrderMatch ? cleanOrderMatch[0].trim() : SNIPER_X_TEXT;
 // parse เฉพาะก้อนออเดอร์; ข้อความหลัง marker ยังเก็บใน rawText เป็นหลักฐาน แต่ไม่ปนฟิวด์
 text = cleanOrderBlock;
@@ -1116,7 +1116,7 @@ if (/(?:เคอรี่|kerry|kex)/iu.test(cleanTextForCarrier)) {
 
 
 const hasCleanOrderEnvelope =
-  /^\s*🚨[\s\S]*?(?:#BB_ORDER✅|✅#BB_ORDER)\s*$/u.test(text);
+  /^\s*🚨[\s\S]*?(?:#ST_ORDER✅|✅#ST_ORDER)\s*$/u.test(text);
 const hasOrderProductSection =
   /📦\s*(?:รายการสินค้า|รายการ)\s*[:：]/iu.test(text) ||
   /(?:สินค้า|รายการสินค้า)\s*[:：]/iu.test(text);
@@ -1282,7 +1282,7 @@ function darksideMissing(value) {
 function darksideRealProduct(value) {
   const product = darksideText(value);
   if (darksideMissing(product)) return false;
-  if (/(?:ยอดรวม\s*COD|ยอด\s*COD|COD\s*[:：]?|พิมพ์ยืนยัน|ล็อกของ|ไม่มีค่าจัดส่ง|โซนแดง|#BB_ORDER)/iu.test(product)) return false;
+  if (/(?:ยอดรวม\s*COD|ยอด\s*COD|COD\s*[:：]?|พิมพ์ยืนยัน|ล็อกของ|ไม่มีค่าจัดส่ง|โซนแดง|#ST_ORDER)/iu.test(product)) return false;
 
   const hasExplicitQuantity =
     /(?:x|×)\s*\d+/iu.test(product) ||
@@ -1301,7 +1301,7 @@ function darksideRealProduct(value) {
 function darksideRealAddress(value) {
   const address = darksideText(value);
   if (darksideMissing(address)) return false;
-  if (/(?:ยอดรวม|พิมพ์ยืนยัน|ล็อกของ|ไม่มีค่าจัดส่ง|โซนแดง|#BB_ORDER)/iu.test(address)) return false;
+  if (/(?:ยอดรวม|พิมพ์ยืนยัน|ล็อกของ|ไม่มีค่าจัดส่ง|โซนแดง|#ST_ORDER)/iu.test(address)) return false;
   return /(?:หมู่|หมู่บ้าน|ต\.|ตำบล|อ\.|อำเภอ|จ\.|จังหวัด|แขวง|เขต|ถนน|ซอย)/iu.test(address) || /(?<!\d)\d{5}(?!\d)/u.test(address);
 }
 const packerDisplaySummary = orderItems
@@ -1414,7 +1414,7 @@ output.push({
           balloonnotice: balloonNotice,
           sniperauthorclass: sniperAuthorClass,
     // ... คอลัมน์ดั้งเดิม 89 ตัวในลูปของพี่ดึงมาใส่ให้ครบถ้วนไม่มีบิ่นหาย ...
-    upsert_key: `${masterConfigNode.page_index || "BB_00"}_${dynamicOrderNumber}_${validatedPhone}_${hasshipping_zipcode}`,
+    upsert_key: `${masterConfigNode.page_index || "ST_00"}_${dynamicOrderNumber}_${validatedPhone}_${hasshipping_zipcode}`,
     facebook_name: (fbCustomerName || '').trim(),
     threadId: threadId || "",
     time_th: `⏰${realOrderTimeStr}`,
