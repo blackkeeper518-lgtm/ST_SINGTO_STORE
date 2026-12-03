@@ -316,7 +316,7 @@ export async function searchMobileParcels(term: string) {
   }
   const tracking = raw.toUpperCase();
   if (!/^TH[A-Z0-9-]{6,40}$/.test(tracking)) return [];
-  const query = new URLSearchParams({ select: "tracking_number,pickup_date,phone_number,recipient_name,address,cod_amount,delivery_status,sent_at,facebook_tracking_status,facebook_tracking_sent_at,parcel_status_emoji", tracking_number: `eq.${tracking}`, limit: "20" });
+  const query = new URLSearchParams({ select: "tracking_number,pickup_date,phone_number,recipient_name,address,cod_amount,delivery_status,sent_at", tracking_number: `eq.${tracking}`, limit: "20" });
   return supabaseGet<Array<Record<string, unknown>>>(`${encodeURIComponent("parcels")}?${query.toString()}`, "parcel");
 }
 type ParcelLookupRecord = { pickup_date?: unknown; tracking_number?: unknown; consignee?: unknown; cod_amount?: unknown; delivery_status?: unknown; facebook_tracking_status?: unknown; parcel_status_emoji?: unknown; sent_at?: unknown; facebook_tracking_sent_at?: unknown };
@@ -378,9 +378,6 @@ async function enrichChatRowsWithParcelLookup(rows: Array<Record<string, unknown
       pickup_date: String(candidate.pickup_date ?? "").trim() || null,
       parcel_consignee: candidate.consignee ?? null,
       parcel_cod_amount: candidate.cod_amount ?? null,
-      facebook_tracking_status: candidate.facebook_tracking_status ?? null,
-      facebook_tracking_sent_at: candidate.facebook_tracking_sent_at ?? null,
-      parcel_status_emoji: candidate.parcel_status_emoji ?? null,
       tracking_ready: true,
       tracking_source: "parcels.phone_rpc",
       tracking_validated_at: validatedAt,
@@ -390,7 +387,7 @@ async function enrichChatRowsWithParcelLookup(rows: Array<Record<string, unknown
 const FOUR_SIGNAL_TABLE = "xXx_🧿RDERCONTROL_xXx";
 export async function fetchMobileOrderSignals() {
   const query = new URLSearchParams({
-    select: "chat_link_key,order_time_display,order_number,order_number_display,phone,tracking_number,drakside_tracking_message,pickup_date,delivery_status,sent_at,facebook_tracking_status,facebook_tracking_sent_at,parcel_status_emoji,customer_name,facebook_name,page_name",
+    select: "chat_link_key,order_time_display,order_number,order_number_display,phone,tracking_number,drakside_tracking_message,pickup_date,delivery_status,sent_at,customer_name,facebook_name,page_name",
     order: "order_time_display.desc",
     limit: "10000",
   });
@@ -398,7 +395,7 @@ export async function fetchMobileOrderSignals() {
 }
 async function enrichChatRowsWithFourSignal(rows: Array<Record<string, unknown>>) {
   try {
-    const query = new URLSearchParams({ select: "chat_link_key,original,order_time_display,order_number,order_number_display,phone,threadId,page_id,tracking_number,drakside_tracking_message,facebook_tracking_message,pickup_date,delivery_status,sent_at,facebook_tracking_status,facebook_tracking_sent_at,parcel_status_emoji,shipping_carrier", order: "order_time_display.desc", limit: "10000" });
+    const query = new URLSearchParams({ select: "chat_link_key,original,order_time_display,order_number,order_number_display,phone,threadId,page_id,tracking_number,drakside_tracking_message,facebook_tracking_message,pickup_date,delivery_status,sent_at,shipping_carrier", order: "order_time_display.desc", limit: "10000" });
     const signals = await supabaseGet<Array<Record<string, unknown>>>(`${encodeURIComponent(FOUR_SIGNAL_TABLE)}?${query.toString()}`, "tracking");
     const byChatLink = new Map<string, Record<string, unknown>>();
     const byPhone = new Map<string, Record<string, unknown>>();
@@ -427,9 +424,6 @@ async function enrichChatRowsWithFourSignal(rows: Array<Record<string, unknown>>
           pickup_date: signal.pickup_date ?? null,
           delivery_status: signal.delivery_status ?? null,
           sent_at: signal.sent_at ?? null,
-          facebook_tracking_status: signal.facebook_tracking_status ?? null,
-          facebook_tracking_sent_at: signal.facebook_tracking_sent_at ?? null,
-          parcel_status_emoji: signal.parcel_status_emoji ?? null,
           shipping_carrier: signal.shipping_carrier ?? null,
           tracking_ready: true,
           tracking_source: `${FOUR_SIGNAL_TABLE}.tracking_number`,

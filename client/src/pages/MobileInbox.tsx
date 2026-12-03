@@ -35,9 +35,6 @@ function timeLabel(value: string | null | undefined) {
   const date = new Date(value);
   return Number.isNaN(date.getTime()) ? value : new Intl.DateTimeFormat("th-TH", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(date);
 }
-function isFacebookTrackingSent(thread: Record<string, any>) {
-  return String(thread.facebook_tracking_status ?? "").trim().toUpperCase() === "⚡SENT";
-}
 function imageUrls(value: string | null | undefined) {
   return extractChatImageUrls(value);
 }
@@ -342,13 +339,13 @@ export default function MobileInbox() {
     const keys = new Set(signals.filter(row => isCurrentBangkokBusinessDay(row.order_time_display)).map(row => String(row.chat_link_key ?? row.order_number_display ?? row.order_number ?? row.phone ?? "").trim()).filter(Boolean));
     return keys.size;
   }, [mobileOrderSignalsQuery.data, threads]);
-  const trackingSentPeopleCount = useMemo(() => threads.filter(isFacebookTrackingSent).length, [threads]);
+  const trackingSentPeopleCount = useMemo(() => threads.filter(thread => Boolean(thread.tracking_ready || (String(thread.tracking_number ?? "").trim() && (String(thread.facebook_tracking_message ?? "").trim() || String(thread.drakside_tracking_message ?? "").trim())))).length, [threads]);
   const filteredThreads = useMemo(() => {
     const query = search.trim().toLowerCase();
     return threads.filter(thread => {
       const text = [thread.customerName, thread.pageName, thread.preview, thread.searchText, thread.latestOrderNumber].join(" ").toLowerCase();
       const isOrdered = thread.orderSignalFormatsToday?.closed === true;
-      const hasTracking = Boolean(thread.tracking_ready || isFacebookTrackingSent(thread));
+      const hasTracking = Boolean(thread.tracking_ready || (String(thread.tracking_number ?? "").trim() && (String(thread.facebook_tracking_message ?? "").trim() || String(thread.drakside_tracking_message ?? "").trim())));
       const isUnread = unreadThreadKeys.has(thread.key);
       return (pageFilter === "all" || thread.pageId === pageFilter) && (!query || text.includes(query)) && (filter === "all" || (filter === "ordered" ? isOrdered : filter === "tracking" ? hasTracking : isUnread));
     });
