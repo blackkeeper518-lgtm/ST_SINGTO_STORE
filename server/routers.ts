@@ -3,7 +3,7 @@ import { TRPCError } from "@trpc/server";
 import { adminProcedure, protectedProcedure, publicProcedure, router } from "./_core/trpc";
 import { COOKIE_NAME } from "../shared/const";
 import { sendMetaMessage } from "./meta";
-import { assertChatPageEnabled, canStaffExecuteProjectQuery, canStaffUploadVaultStorage, checkChatConnection, checkServerProject, deleteChatPage, executeProjectQuery, executeVaultStorage, fetchChatMessageRows, fetchChatNotificationRows, fetchChatPages, fetchChatThreadRows, fetchMobileOrderSignals, fetchParcelMappingQueue, getServerProjectStatus, lookupParcelByPhone, searchMobileParcels, purgeOldParcels, recordOutgoingChatMessage, saveChatPage, setChatPageAppStatus, setChatPageWebStatus, supabaseDelete, supabaseGet, supabasePatch, supabasePost, fetchChatProductHighlights, saveChatProductHighlights } from "./supabase";
+import { assertChatPageEnabled, canStaffExecuteProjectQuery, canStaffUploadVaultStorage, checkChatConnection, checkServerProject, deleteChatPage, executeProjectQuery, executeVaultStorage, fetchChatMessageRows, fetchChatNotificationRows, fetchChatPages, fetchChatThreadRows, fetchMobileOrderSignals, fetchParcelMappingQueue, getServerProjectStatus, lookupParcelByPhone, searchChatTrackingMessages, searchMobileParcels, purgeOldParcels, recordOutgoingChatMessage, saveChatPage, setChatPageAppStatus, setChatPageWebStatus, supabaseDelete, supabaseGet, supabasePatch, supabasePost, fetchChatProductHighlights, saveChatProductHighlights } from "./supabase";
 import { checkLineConnection, fetchLineConversations, fetchLineMessages, sendLineText } from "./line";
 import * as db from "./db";
 import { generateOrderSummary } from "./order-summary";
@@ -48,6 +48,7 @@ export const appRouter = router({
     status: publicProcedure.query(() => getServerProjectStatus()),
     check: adminProcedure.input(z.object({ project: z.enum(["main", "tracking", "parcel", "vault", "chat"]) })).query(({ input }) => checkServerProject(input.project)),
     parcelLookup: protectedProcedure.input(z.object({ phone: z.string().trim().min(10).max(24) })).mutation(({ input }) => lookupParcelByPhone(input.phone)),
+    chatTrackingLookup: protectedProcedure.input(z.object({ phone: z.string().trim().min(10).max(24), surface: z.enum(["web", "mobile"]).optional() })).query(({ input }) => searchChatTrackingMessages(input.phone, input.surface ?? "web")),
     execute: protectedProcedure.input(z.object({
       project: z.enum(["main", "tracking", "parcel", "vault", "chat"]),
       table: z.string().trim().min(1).max(160),

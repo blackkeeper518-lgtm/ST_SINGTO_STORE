@@ -5219,3 +5219,58 @@ body { @apply bg-background text-foreground; font-family:'Space Grotesk',sans-se
 .order-control-room .blackbox-v2-audit-fields { grid-template-columns: 1fr 1.35fr; margin-top: .48rem; padding: .42rem; gap: .42rem; }
 .order-control-room .blackbox-v2-audit-fields > div { padding: .38rem .48rem; }
 .order-control-room .blackbox-v2-audit-fields strong { max-height: 3.1rem; font-size: .66rem; line-height: 1.35; }
+
+
+/* Tracking-ready chat composer button: glow only when this room has a tracking number. */
+.mobile-inbox-page .mobile-inbox-compose-row > button.mobile-inbox-tracking-ready {
+  position: relative;
+  z-index: 1;
+  overflow: visible;
+  isolation: isolate;
+  border: 1px solid rgba(130, 255, 177, .8);
+  background: linear-gradient(150deg, #16b85f, #087c45);
+  color: #effff3;
+  box-shadow: 0 0 9px rgba(52, 255, 127, .58), 0 0 21px rgba(31, 224, 106, .36), inset 0 1px 0 rgba(255,255,255,.34);
+  animation: mobile-chat-tracking-glow 1.2s ease-in-out infinite;
+}
+.mobile-inbox-page .mobile-inbox-compose-row > button.mobile-inbox-tracking-ready::before,
+.mobile-inbox-page .mobile-inbox-compose-row > button.mobile-inbox-tracking-ready::after {
+  position: absolute;
+  z-index: 2;
+  bottom: 7px;
+  color: #d9ffe7;
+  font-size: 12px;
+  line-height: 1;
+  text-shadow: 0 0 6px #44ff9a, 0 0 12px rgba(67,255,154,.85);
+  pointer-events: none;
+  opacity: 0;
+  animation: mobile-chat-tracking-spark-rise 1.35s ease-out infinite;
+}
+.mobile-inbox-page .mobile-inbox-compose-row > button.mobile-inbox-tracking-ready::before {
+  content: "✦";
+  right: 3px;
+}
+.mobile-inbox-page .mobile-inbox-compose-row > button.mobile-inbox-tracking-ready::after {
+  content: "✧";
+  left: 3px;
+  bottom: 5px;
+  font-size: 10px;
+  animation-delay: .68s;
+}
+@keyframes mobile-chat-tracking-glow {
+  0%, 100% { filter: brightness(1); box-shadow: 0 0 8px rgba(52,255,127,.42), 0 0 15px rgba(31,224,106,.24), inset 0 1px 0 rgba(255,255,255,.28); }
+  50% { filter: brightness(1.24); box-shadow: 0 0 12px rgba(98,255,157,.8), 0 0 27px rgba(31,224,106,.55), inset 0 1px 0 rgba(255,255,255,.48); }
+}
+@keyframes mobile-chat-tracking-spark-rise {
+  0% { opacity: 0; transform: translate3d(0, 5px, 0) scale(.35) rotate(0deg); }
+  18% { opacity: 1; }
+  100% { opacity: 0; transform: translate3d(7px, -30px, 0) scale(.9) rotate(80deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mobile-inbox-page .mobile-inbox-compose-row > button.mobile-inbox-tracking-ready,
+  .mobile-inbox-page .mobile-inbox-compose-row > button.mobile-inbox-tracking-ready::before,
+  .mobile-inbox-page .mobile-inbox-compose-row > button.mobile-inbox-tracking-ready::after {
+    animation: none;
+  }
+  .mobile-inbox-page .mobile-inbox-compose-row > button.mobile-inbox-tracking-ready::before { opacity: .85; transform: translateY(-5px); }
+}

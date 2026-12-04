@@ -291,6 +291,52 @@ export async function lookupParcelByPhone(phone: string) {
   if (!response.ok) throw new Error(`get_parcel_by_phone_v2 HTTP ${response.status}: ${text.slice(0, 300)}`);
   try { return JSON.parse(text) as unknown; } catch { throw new Error("Parcel RPC returned invalid JSON"); }
 }
+export async function searchChatTrackingMessages(phone: string, surface: "web" | "mobile" = "web") {
+  const searchPhone = String(phone ?? "").replace(/\D/g, "");
+  if (!/^0\d{9}$/.test(searchPhone)) throw new Error("กรุณากรอกเบอร์โทรศัพท์ 10 หลัก");
+  const params = new URLSearchParams({
+    select: "id,chat_link_key,page_id,page_name,thread_id,customer_name,facebook_name,phone,tracking_number,drakside_tracking_message,facebook_tracking_message,order_number_display,order_time_display,occurred_at,shipping_carrier",
+    phone: `eq.${searchPhone}`,
+    or: "(tracking_number.not.is.null,drakside_tracking_message.not.is.null,facebook_tracking_message.not.is.null)",
+    order: "occurred_at.desc",
+    limit: "200",
+  });
+  const [rows, activePageIds] = await Promise.all([
+    supabaseGet<Array<Record<string, unknown>>>(`${encodeURIComponent(CHAT_PAGE_TABLE)}?${params.toString()}`, "chat"),
+    getActiveChatPageIds(undefined, surface),
+  ]);
+  const seen = new Set<string>();
+  const data = rows.filter(row => !activePageIds || activePageIds.has(String(row.page_id ?? "").trim()))
+    .filter(row => [row.tracking_number, row.drakside_tracking_message, row.facebook_tracking_message].some(value => String(value ?? "").trim()))
+    .filter(row => {
+      const key = [row.page_id, row.thread_id, row.tracking_number, row.drakside_tracking_message, row.facebook_tracking_message].map(value => String(value ?? "").trim()).join("\u0000");
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    })
+    .slice(0, 20)
+    .map(row => {
+      const text = (key: string, max: number) => typeof row[key] === "string" ? String(row[key]).slice(0, max) : null;
+      return {
+        id: row.id ?? null,
+        chat_link_key: text("chat_link_key", 240),
+        page_id: text("page_id", 120),
+        page_name: text("page_name", 240),
+        thread_id: text("thread_id", 240),
+        customer_name: text("customer_name", 240),
+        facebook_name: text("facebook_name", 240),
+        phone: text("phone", 40),
+        tracking_number: text("tracking_number", 160),
+        drakside_tracking_message: text("drakside_tracking_message", 12_000),
+        facebook_tracking_message: text("facebook_tracking_message", 12_000),
+        order_number_display: text("order_number_display", 160),
+        order_time_display: text("order_time_display", 120),
+        occurred_at: text("occurred_at", 80),
+        shipping_carrier: text("shipping_carrier", 120),
+      };
+    });
+  return data.length ? { success: true, data } : { success: false, reason: "ไม่พบข้อความ tracking ใน Pg_Chat" };
+}
 export async function lookupPublicParcelByPhone(phone: string) {
   const raw = await lookupParcelByPhone(phone);
   if (!raw || typeof raw !== "object") return { success: false, reason: "ไม่พบข้อมูลพัสดุ" };

@@ -9,6 +9,7 @@ type OrderDeckFrameProps = {
   pageId: string;
   pageName: string;
   threadId: string;
+  surface?: "web" | "mobile";
   customerName: string;
   customerPhone: string;
   selectedCustomerMessage: string;
@@ -121,6 +122,8 @@ export function OrderDeckFrame(props: OrderDeckFrameProps) {
         result = await projectApi.projects.execute.mutate({ project: "vault", table: "thailand_address_master", method: "GET", params });
       } else if (operation === "parcelLookup") {
         result = await projectApi.projects.parcelLookup.mutate({ phone: String(input.phone || "").slice(0, 24) });
+      } else if (operation === "chatTrackingLookup") {
+        result = await projectApi.projects.chatTrackingLookup.query({ phone: String(input.phone || "").slice(0, 24), surface: currentProps.current.surface ?? "web" });
       } else if (operation === "productCatalog") {
         result = await projectApi.projects.execute.mutate({ project: "vault", table: "🛒product_master", method: "GET", params: { select: "emoji,master_sku,th_name,name_standard,brand,variant,unit_price,alias,status,stock_qty,stock_status,admin_availability", status: "eq.ACTIVE", order: "th_name.asc", limit: "500" } });
       } else if (operation === "scriptCardsList") {

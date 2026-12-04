@@ -863,6 +863,7 @@ export function mapChatRowsToThreads(sourceRows: any[], now = new Date()) {
       row.upsert_key,
       row.chat_link_key,
       row.tracking_number, row.tracking_ready, row.tracking_source, row.tracking_validated_at,
+      row.drakside_tracking_message, row.facebook_tracking_message,
       row.address_display_packer,
       row.parcel_address,
       row.address,
@@ -903,7 +904,7 @@ export function mapChatRowsToThreads(sourceRows: any[], now = new Date()) {
       ...(trackingIsOlderThanOrder ? { trackingAgeMs: null } : {}),
     customerPhone: thread.phone || thread.customerPhone || null,
     latestOrderNumber: thread.order_number_display || thread.order_number || "",
-      searchText: [thread.customerName, thread.customerPhone, thread.customerId, thread.chatLinkKey, thread.upsert_key, thread.order_number, thread.order_number_display, thread.tracking_number, thread.tracking_ready ? "เลขพัสดุถูกต้องแล้ว tracking ready" : "", _searchTokens, thread.preview].filter(Boolean).join(" "),
+      searchText: [thread.customerName, thread.customerPhone, thread.customerId, thread.chatLinkKey, thread.upsert_key, thread.order_number, thread.order_number_display, thread.tracking_number, thread.drakside_tracking_message, thread.facebook_tracking_message, thread.tracking_ready ? "เลขพัสดุถูกต้องแล้ว tracking ready" : "", _searchTokens, thread.preview].filter(Boolean).join(" "),
     };
   }).sort((a, b) => (chatDateMs(b.latestAt) ?? 0) - (chatDateMs(a.latestAt) ?? 0));
 }
