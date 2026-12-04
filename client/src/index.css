@@ -5538,3 +5538,110 @@ body { @apply bg-background text-foreground; font-family:'Space Grotesk',sans-se
   box-shadow: 0 0 7px 2px color-mix(in srgb, var(--metric-trace) 72%, transparent);
   offset-path: path("M 0 5 H 10 V 14 H 28");
 }
+
+
+/* Full-card Cyber Glass Circuit surfaces for Order Control hero, clock and all KPI cards. */
+.order-control-room .cyber-glass-circuit-card {
+  --circuit-theme-color: color-mix(in srgb, var(--global-primary, #8b72d8), var(--global-accent, #70e8ef) var(--kpi-color-mix, 50%));
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: rgba(15, 20, 28, .65) !important;
+  border-color: color-mix(in srgb, var(--circuit-theme-color) 42%, rgba(255,255,255,.16)) !important;
+  box-shadow: 0 8px 32px rgba(0,0,0,.56), inset 0 1px 1px rgba(255,255,255,.22), inset 0 0 22px color-mix(in srgb, var(--circuit-theme-color) 10%, transparent) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(132%) !important;
+  backdrop-filter: blur(12px) saturate(132%) !important;
+}
+.global-theme-runtime .order-control-room .blackbox-hero.cyber-glass-circuit-card,
+.global-theme-runtime .order-control-room .central-clock.cyber-glass-circuit-card {
+  background: rgba(15, 20, 28, .65) !important;
+  border-color: color-mix(in srgb, var(--circuit-theme-color) 42%, rgba(255,255,255,.16)) !important;
+  box-shadow: 0 8px 32px rgba(0,0,0,.56), inset 0 1px 1px rgba(255,255,255,.22), inset 0 0 22px color-mix(in srgb, var(--circuit-theme-color) 10%, transparent) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(132%) !important;
+  backdrop-filter: blur(12px) saturate(132%) !important;
+}
+.global-theme-runtime .order-control-room .signal-metric.metric-glass.cyber-glass-circuit-card {
+  background: rgba(15, 20, 28, .65) !important;
+  border-color: color-mix(in srgb, var(--circuit-theme-color) 42%, rgba(255,255,255,.16)) !important;
+  box-shadow: 0 8px 32px rgba(0,0,0,.56), inset 0 1px 1px rgba(255,255,255,.22), inset 0 0 22px color-mix(in srgb, var(--circuit-theme-color) 10%, transparent) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(132%) !important;
+  backdrop-filter: blur(12px) saturate(132%) !important;
+}
+.order-control-room .cyber-circuit-layer {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.order-control-room .cyber-circuit-base {
+  fill: none;
+  stroke: var(--circuit-theme-color);
+  stroke-width: 1.15;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: .22;
+}
+.order-control-room .cyber-circuit-pulse {
+  fill: none;
+  stroke: var(--circuit-theme-color);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 40 260;
+  stroke-dashoffset: 300;
+  opacity: .7;
+  filter: drop-shadow(0 0 6px var(--circuit-theme-color));
+  animation: cyber-circuit-flow 3.5s linear infinite;
+}
+.order-control-room .cyber-circuit-node {
+  fill: color-mix(in srgb, var(--circuit-theme-color) 86%, white);
+  opacity: .68;
+  filter: drop-shadow(0 0 4px var(--circuit-theme-color));
+}
+@keyframes cyber-circuit-flow {
+  from { stroke-dashoffset: 300; }
+  to { stroke-dashoffset: 0; }
+}
+.order-control-room .cyber-glass-reflection {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  pointer-events: none;
+  opacity: var(--kpi-gloss-opacity, .72);
+  background: linear-gradient(115deg, rgba(255,255,255,.12) 0%, rgba(255,255,255,.02) 35%, transparent 36%);
+}
+.order-control-room .signal-metric.metric-glass.cyber-glass-circuit-card::before {
+  z-index: 1;
+  background: none !important;
+  opacity: 0 !important;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+.order-control-room .signal-metric.metric-glass.cyber-glass-circuit-card::after {
+  z-index: 1;
+  opacity: var(--kpi-edge-highlight-opacity, .70);
+}
+.order-control-room .metric-glass-content,
+.order-control-room .blackbox-hero.cyber-glass-circuit-card > .relative,
+.order-control-room .central-clock.cyber-glass-circuit-card > :not(.cyber-circuit-layer):not(.cyber-glass-reflection) {
+  position: relative;
+  z-index: 2;
+}
+.order-control-room .blackbox-hero.cyber-glass-circuit-card > .hero-scanline {
+  display: none;
+}
+.order-control-room .blackbox-hero.cyber-glass-circuit-card::after {
+  display: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .order-control-room .cyber-circuit-pulse {
+    animation: none;
+    stroke-dasharray: none;
+    stroke-dashoffset: 0;
+    opacity: .28;
+    filter: none;
+  }
+}
