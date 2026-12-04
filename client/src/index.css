@@ -5419,3 +5419,57 @@ body { @apply bg-background text-foreground; font-family:'Space Grotesk',sans-se
   .order-control-room .signal-metric.metric-glass { transition: none; }
   .order-control-room .signal-metric.metric-glass:hover { transform: none; }
 }
+
+/* KPI refinement · deep transparent glass, half-density circuitry, quiet hologram icons */
+.order-control-room .signal-metric.metric-glass,
+.global-theme-runtime .order-control-room .signal-metric.metric-glass {
+  background: linear-gradient(145deg, rgba(11,13,21,.72), rgba(5,7,12,.84)) !important;
+  border-color: color-mix(in srgb, var(--global-primary, #8b72d8) 34%, rgba(255,255,255,.12)) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.12), inset 0 -18px 34px color-mix(in srgb, var(--global-accent, #70e8ef) 4%, transparent), 0 12px 28px rgba(0,0,0,.3), 0 0 18px color-mix(in srgb, var(--global-primary, #8b72d8) 10%, transparent) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(118%);
+  backdrop-filter: blur(18px) saturate(118%);
+}
+.order-control-room .signal-metric.metric-glass::before {
+  opacity: .72;
+  background-image: radial-gradient(ellipse at 91% 4%, color-mix(in srgb, var(--global-accent, #70e8ef) 10%, transparent), transparent 47%), linear-gradient(132deg, rgba(255,255,255,.07), transparent 24% 76%, color-mix(in srgb, var(--global-primary, #8b72d8) 5%, transparent));
+  background-size: auto;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+.order-control-room .metric-circuit {
+  width: 43px;
+  height: 25px;
+  opacity: .24;
+  background: linear-gradient(90deg, var(--metric-trace) 0 11px, transparent 11px) 0 5px / 40px 1px no-repeat, linear-gradient(var(--metric-trace), var(--metric-trace)) 10px 5px / 1px 9px no-repeat, linear-gradient(90deg, var(--metric-trace) 0 18px, transparent 18px) 10px 14px / 28px 1px no-repeat, radial-gradient(circle, var(--metric-accent) 0 1.4px, transparent 1.8px) 8px 3px / 5px 5px no-repeat, radial-gradient(circle, var(--metric-primary) 0 1.4px, transparent 1.8px) 36px 12px / 5px 5px no-repeat;
+  filter: drop-shadow(0 0 2px color-mix(in srgb, var(--metric-primary) 46%, transparent));
+}
+.order-control-room .metric-circuit--upper { top: 10px; right: 11px; }
+.order-control-room .metric-circuit--lower { bottom: 9px; left: 12px; opacity: .12; }
+.order-control-room .metric-icon-depth {
+  width: 34px;
+  height: 34px;
+  flex-basis: 34px;
+  overflow: visible;
+  border: 0 !important;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--metric-primary) 14%, transparent), transparent 72%) !important;
+  color: color-mix(in srgb, var(--global-accent, #70e8ef) 68%, white) !important;
+  box-shadow: 0 0 18px color-mix(in srgb, var(--metric-primary) 19%, transparent), inset 0 0 10px color-mix(in srgb, var(--metric-accent) 8%, transparent) !important;
+  text-shadow: none;
+}
+.order-control-room .metric-icon-depth::before {
+  inset: 4px;
+  height: auto;
+  border: 1px solid color-mix(in srgb, var(--metric-primary) 34%, transparent);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 24%, color-mix(in srgb, var(--metric-accent) 11%, transparent), transparent 68%);
+  box-shadow: inset 0 0 8px color-mix(in srgb, var(--metric-primary) 12%, transparent);
+}
+.order-control-room .metric-icon-depth::after { display: none !important; }
+.order-control-room .metric-icon-depth svg,
+.global-theme-runtime .order-control-room .metric-topline .metric-icon-depth > svg {
+  width: 18px;
+  height: 18px;
+  color: color-mix(in srgb, var(--global-accent, #70e8ef) 70%, white) !important;
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--metric-accent) 52%, transparent));
+}
