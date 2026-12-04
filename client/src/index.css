@@ -5660,3 +5660,198 @@ body { @apply bg-background text-foreground; font-family:'Space Grotesk',sans-se
   backdrop-filter: blur(var(--appearance-preview-blur, 12px)) saturate(132%) !important;
   box-shadow: 0 8px 32px rgba(0,0,0,.56), inset 0 1px 1px rgba(255,255,255,.22), inset 0 0 var(--appearance-preview-inset-glow, 22px) color-mix(in srgb, var(--circuit-theme-color) 10%, transparent), 0 0 var(--appearance-preview-glow-radius, 30px) color-mix(in srgb, var(--circuit-theme-color) 12%, transparent) !important;
 }
+
+/* Header Banner LED display modes. Scoped to the banner only; KPI cards and order panels are untouched. */
+.order-control-room .order-led-banner {
+  --led-primary: var(--global-primary, #8b72d8);
+  --led-accent: var(--global-accent, #70e8ef);
+}
+.order-control-room .order-led-scene,
+.order-control-room .order-led-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.order-control-room .order-led-scene {
+  z-index: 0;
+  overflow: hidden;
+  background: transparent;
+  opacity: .9;
+}
+.order-control-room .order-led-scene::before,
+.order-control-room .order-led-scene::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.order-control-room .order-led-vignette {
+  z-index: 1;
+  background: radial-gradient(ellipse at 50% 45%, rgba(0,0,0,.20) 0%, rgba(0,0,0,.34) 58%, rgba(0,0,0,.52) 100%);
+}
+.order-control-room .order-led-banner > .cyber-glass-reflection {
+  z-index: 1;
+}
+.order-control-room .order-led-content {
+  z-index: 2 !important;
+  text-shadow: 0 1px 3px rgba(0,0,0,.82);
+}
+
+/* 0 · System Default: retain the original theme-linked glass surface. */
+.order-control-room .order-led-banner[data-led-mode="0"] .order-led-scene {
+  opacity: 0;
+}
+
+/* 1 · Cyber Grid: perspective mesh with a soft theme-colored horizon. */
+.order-control-room .order-led-banner[data-led-mode="1"] .order-led-scene {
+  background: radial-gradient(ellipse at 50% 100%, color-mix(in srgb, var(--led-primary) 26%, transparent), transparent 62%), linear-gradient(180deg, color-mix(in srgb, var(--led-accent) 5%, transparent), transparent 72%);
+}
+.order-control-room .order-led-banner[data-led-mode="1"] .order-led-scene::before {
+  inset: -82% -8% -30%;
+  transform: perspective(480px) rotateX(57deg) scale(1.2);
+  transform-origin: 50% 100%;
+  background-image: linear-gradient(color-mix(in srgb, var(--led-primary) 38%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--led-accent) 30%, transparent) 1px, transparent 1px);
+  background-size: 34px 24px;
+  mask-image: linear-gradient(to bottom, transparent, #000 30%, #000 82%, transparent);
+  animation: order-led-grid-drift 16s linear infinite;
+}
+.order-control-room .order-led-banner[data-led-mode="1"] .order-led-scene::after {
+  background: linear-gradient(180deg, transparent 15%, color-mix(in srgb, var(--led-primary) 12%, transparent) 70%, transparent);
+}
+@keyframes order-led-grid-drift { to { background-position: 0 48px, 0 48px; } }
+
+/* 2 · Deep Space: slow-moving star dust and distant theme nebulae. */
+.order-control-room .order-led-banner[data-led-mode="2"] .order-led-scene {
+  background: radial-gradient(ellipse at 22% 28%, color-mix(in srgb, var(--led-primary) 22%, transparent), transparent 42%), radial-gradient(ellipse at 83% 74%, color-mix(in srgb, var(--led-accent) 18%, transparent), transparent 38%), linear-gradient(120deg, rgba(3,7,18,.12), rgba(4,9,22,.68));
+}
+.order-control-room .order-led-banner[data-led-mode="2"] .order-led-scene::before {
+  opacity: .75;
+  background-image: radial-gradient(circle, color-mix(in srgb, var(--led-accent) 88%, white) 0 1px, transparent 1.6px), radial-gradient(circle, color-mix(in srgb, var(--led-primary) 80%, white) 0 1px, transparent 1.8px), radial-gradient(circle, rgba(255,255,255,.78) 0 .7px, transparent 1.4px);
+  background-size: 83px 77px, 137px 113px, 191px 163px;
+  background-position: 4px 12px, 42px 28px, 78px 64px;
+  animation: order-led-star-drift 52s linear infinite;
+}
+.order-control-room .order-led-banner[data-led-mode="2"] .order-led-scene::after {
+  opacity: .28;
+  background: radial-gradient(ellipse at 52% 45%, transparent 10%, color-mix(in srgb, var(--led-primary) 18%, transparent) 68%, transparent 100%);
+  animation: order-led-nebula-breathe 9s ease-in-out infinite alternate;
+}
+@keyframes order-led-star-drift { to { background-position: 74px 60px, -48px 86px, 112px -32px; } }
+@keyframes order-led-nebula-breathe { to { opacity: .52; transform: scale(1.08); } }
+
+/* 3 · Radar Scan: quiet coordinate dots with a slow sweeping beam. */
+.order-control-room .order-led-banner[data-led-mode="3"] .order-led-scene {
+  background: radial-gradient(ellipse at 50% 50%, color-mix(in srgb, var(--led-primary) 13%, transparent), transparent 72%);
+}
+.order-control-room .order-led-banner[data-led-mode="3"] .order-led-scene::before {
+  opacity: .36;
+  background-image: radial-gradient(circle, color-mix(in srgb, var(--led-accent) 72%, white) 0 1px, transparent 1.5px), linear-gradient(90deg, color-mix(in srgb, var(--led-primary) 18%, transparent) 1px, transparent 1px), linear-gradient(color-mix(in srgb, var(--led-primary) 18%, transparent) 1px, transparent 1px);
+  background-size: 18px 18px, 72px 72px, 72px 72px;
+  mask-image: radial-gradient(ellipse at center, #000, transparent 78%);
+}
+.order-control-room .order-led-banner[data-led-mode="3"] .order-led-scene::after {
+  inset: -45%;
+  opacity: .62;
+  background: conic-gradient(from 0deg at 50% 50%, transparent 0deg 302deg, color-mix(in srgb, var(--led-accent) 3%, transparent) 318deg, color-mix(in srgb, var(--led-primary) 26%, transparent) 350deg, transparent 360deg);
+  animation: order-led-radar-sweep 12s linear infinite;
+}
+@keyframes order-led-radar-sweep { to { transform: rotate(360deg); } }
+
+/* 4 · Hex Matrix: a glowing honeycomb lattice with a restrained pulse. */
+.order-control-room .order-led-banner[data-led-mode="4"] .order-led-scene {
+  background: radial-gradient(ellipse at 50% 50%, color-mix(in srgb, var(--led-accent) 12%, transparent), transparent 74%);
+}
+.order-control-room .order-led-banner[data-led-mode="4"] .order-led-scene::before {
+  inset: -24px;
+  opacity: .38;
+  background-image: linear-gradient(30deg, transparent 46%, color-mix(in srgb, var(--led-primary) 48%, transparent) 48% 50%, transparent 52%), linear-gradient(150deg, transparent 46%, color-mix(in srgb, var(--led-accent) 44%, transparent) 48% 50%, transparent 52%), linear-gradient(90deg, transparent 46%, color-mix(in srgb, var(--led-primary) 30%, transparent) 48% 50%, transparent 52%);
+  background-size: 48px 82px;
+  mask-image: linear-gradient(120deg, transparent 2%, #000 28%, #000 72%, transparent 98%);
+  animation: order-led-hex-pulse 5s ease-in-out infinite alternate;
+}
+.order-control-room .order-led-banner[data-led-mode="4"] .order-led-scene::after {
+  background: linear-gradient(112deg, transparent 15%, color-mix(in srgb, var(--led-accent) 9%, transparent) 50%, transparent 78%);
+  transform: translateX(-100%);
+  animation: order-led-hex-glint 8s ease-in-out infinite;
+}
+@keyframes order-led-hex-pulse { to { opacity: .64; background-position: 24px 41px, 24px 41px, 24px 41px; } }
+@keyframes order-led-hex-glint { 55%, 100% { transform: translateX(100%); } }
+
+/* 5 · Aurora Wave: silky primary/accent ribbons drifting across the screen. */
+.order-control-room .order-led-banner[data-led-mode="5"] .order-led-scene {
+  background: radial-gradient(ellipse at 18% 78%, color-mix(in srgb, var(--led-primary) 38%, transparent), transparent 48%), radial-gradient(ellipse at 84% 20%, color-mix(in srgb, var(--led-accent) 34%, transparent), transparent 48%), linear-gradient(112deg, rgba(4,8,20,.42), rgba(3,7,16,.18) 48%, rgba(4,8,20,.46));
+}
+.order-control-room .order-led-banner[data-led-mode="5"] .order-led-scene::before {
+  inset: -55% -12%;
+  opacity: .46;
+  filter: blur(22px);
+  background: linear-gradient(110deg, transparent 24%, color-mix(in srgb, var(--led-primary) 48%, transparent) 42%, color-mix(in srgb, var(--led-accent) 40%, transparent) 53%, transparent 72%);
+  transform: rotate(-8deg) translateX(-22%);
+  animation: order-led-aurora 13s ease-in-out infinite alternate;
+}
+.order-control-room .order-led-banner[data-led-mode="5"] .order-led-scene::after {
+  inset: -70% -12%;
+  opacity: .34;
+  filter: blur(26px);
+  background: linear-gradient(78deg, transparent 25%, color-mix(in srgb, var(--led-accent) 38%, transparent) 48%, color-mix(in srgb, var(--led-primary) 35%, transparent) 60%, transparent 75%);
+  transform: rotate(8deg) translateX(18%);
+  animation: order-led-aurora 17s ease-in-out infinite alternate-reverse;
+}
+@keyframes order-led-aurora { to { transform: rotate(8deg) translateX(25%) scale(1.08); opacity: .62; } }
+
+.order-control-room .order-led-picker {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px 5px;
+  border: 1px solid color-mix(in srgb, var(--led-primary) 28%, rgba(255,255,255,.14));
+  border-radius: 999px;
+  background: rgba(3,7,14,.46);
+  backdrop-filter: blur(8px);
+}
+.order-control-room .order-led-picker-label {
+  margin: 0 3px 0 4px;
+  color: color-mix(in srgb, var(--led-accent) 70%, white);
+  font: 700 8px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: .12em;
+}
+.order-control-room .order-led-mode-button {
+  display: grid;
+  width: 20px;
+  height: 20px;
+  place-items: center;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: transparent;
+  color: rgba(226,232,240,.68);
+  font: 700 9px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+  cursor: pointer;
+  transition: color .18s ease, background .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+.order-control-room .order-led-mode-button:hover,
+.order-control-room .order-led-mode-button:focus-visible {
+  outline: none;
+  color: white;
+  border-color: color-mix(in srgb, var(--led-accent) 60%, transparent);
+}
+.order-control-room .order-led-mode-button.is-active {
+  color: #071018;
+  background: color-mix(in srgb, var(--led-primary) 72%, var(--led-accent));
+  border-color: color-mix(in srgb, var(--led-accent) 72%, white);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--led-primary) 62%, transparent);
+}
+.order-control-room .order-led-mode-name {
+  margin: 0 5px 0 4px;
+  color: rgba(226,232,240,.64);
+  font-size: 8px;
+  white-space: nowrap;
+}
+@media (max-width: 640px) {
+  .order-control-room .order-led-mode-name { display: none; }
+  .order-control-room .order-led-status { gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .order-control-room .order-led-scene::before,
+  .order-control-room .order-led-scene::after { animation: none !important; }
+}
