@@ -9,7 +9,7 @@ import OrderEditWorkbench from "@/components/OrderEditWorkbench";
 import { orderTimeSortKey, readCanonicalOrders } from "@/lib/canonical";
 import { isCurrentBangkokBusinessDay } from "@/lib/business-day";
 import { useQuery } from "@tanstack/react-query";
-import { CalendarDays, Check, CheckCircle2, Clock3, Database, Download, ExternalLink, Pencil, RefreshCw, Search, Send, ShoppingCart, WalletCards } from "lucide-react";
+import { Check, Clock3, Database, Download, ExternalLink, Pencil, RefreshCw, Search, Send } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "wouter";
 
@@ -247,10 +247,10 @@ export default function OrderControl() {
 
       {/* ⫘ SUMMARY CARDS · การ์ดสรุปยอดด้านบน: แก้สี/ขนาดที่ component Metric ด้านล่าง */}
       <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <Metric icon={CalendarDays} label="ออเดอร์วันนี้" value={todayOrders.length} suffix="รายการ · รอบ 14:00" tone="violet" />
-        <Metric icon={ShoppingCart} label="ขายไปแล้ววันนี้" value={soldTodayQty ?? "—"} suffix={soldTodayQty == null ? "ยังไม่มีข้อมูลจำนวนสินค้า" : "จำนวนสินค้าในรอบนี้"} tone="fuchsia" />
-        <Metric icon={WalletCards} label="ยอด COD วันนี้" value={money(todayCod)} suffix="ยอดรวม · รอบ 14:00" tone="amber" />
-        <Metric icon={CheckCircle2} label="ออเดอร์ที่ส่งแล้ว" value={orders.filter(isSent).length} suffix="จัดส่งเรียบร้อยแล้ว" tone="green" />
+        <Metric label="ออเดอร์วันนี้" value={todayOrders.length} suffix="รายการ · รอบ 14:00" tone="violet" />
+        <Metric label="ขายไปแล้ววันนี้" value={soldTodayQty ?? "—"} suffix={soldTodayQty == null ? "ยังไม่มีข้อมูลจำนวนสินค้า" : "จำนวนสินค้าในรอบนี้"} tone="fuchsia" />
+        <Metric label="ยอด COD วันนี้" value={money(todayCod)} suffix="ยอดรวม · รอบ 14:00" tone="amber" />
+        <Metric label="ออเดอร์ที่ส่งแล้ว" value={orders.filter(isSent).length} suffix="จัดส่งเรียบร้อยแล้ว" tone="green" />
       </section>
 
       <section className="order-safety-radar flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-4 py-3" aria-live="polite">
@@ -345,7 +345,7 @@ function Info({ label, value }: { label: string; value: unknown }) {
   return <div className="rounded-xl border border-white/5 bg-black/15 p-3"><p className="text-[10px] uppercase tracking-wider text-slate-500">{label}</p><p className="mt-1 whitespace-pre-wrap break-words text-sm text-slate-200">{directText(value)}</p></div>;
 }
 
-function Metric({ icon: Icon, label, value, suffix, tone }: { icon: typeof ShoppingCart; label: string; value: string | number; suffix?: string; tone: "pink" | "violet" | "cyan" | "green" | "fuchsia" | "amber" | "sky" | "rose" }) {
+function Metric({ label, value, suffix, tone }: { label: string; value: string | number; suffix?: string; tone: "pink" | "violet" | "cyan" | "green" | "fuchsia" | "amber" | "sky" | "rose" }) {
   return (
     <div className={`signal-metric metric-glass signal-${tone}`}>
       <span className="metric-circuit metric-circuit--upper" aria-hidden="true" />
@@ -353,7 +353,6 @@ function Metric({ icon: Icon, label, value, suffix, tone }: { icon: typeof Shopp
       <div className="metric-glass-content">
         <div className="metric-topline">
           <p className="metric-label">{label}</p>
-          <span className="metric-icon metric-icon-depth"><Icon aria-hidden="true" /></span>
         </div>
         <p className="metric-value">{value}</p>
         {suffix ? <p className="metric-caption">{suffix}</p> : null}

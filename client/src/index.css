@@ -5473,3 +5473,49 @@ body { @apply bg-background text-foreground; font-family:'Space Grotesk',sans-se
   color: color-mix(in srgb, var(--global-accent, #70e8ef) 70%, white) !important;
   filter: drop-shadow(0 0 4px color-mix(in srgb, var(--metric-accent) 52%, transparent));
 }
+
+
+/* KPI circuit: continuous alternating theme-colored light, with a sharper hover edge. */
+.order-control-room .signal-metric.metric-glass {
+  --metric-trace: color-mix(in srgb, var(--global-primary, #8b72d8) 54%, var(--global-accent, #70e8ef));
+}
+.order-control-room .metric-circuit {
+  opacity: .34;
+}
+.order-control-room .metric-circuit--lower {
+  opacity: .20;
+}
+.order-control-room .metric-circuit::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--global-accent, #70e8ef) 72%, white);
+  box-shadow: 0 0 7px 2px color-mix(in srgb, var(--global-accent, #70e8ef) 60%, transparent);
+  offset-path: path("M 0 5 H 10 V 14 H 38");
+  offset-anchor: center;
+  offset-rotate: 0deg;
+  animation: metric-circuit-run 3.2s linear infinite;
+}
+.order-control-room .metric-circuit--lower::after {
+  animation-delay: -1.6s;
+}
+@keyframes metric-circuit-run {
+  to { offset-distance: 100%; }
+}
+.global-theme-runtime .order-control-room .signal-metric.metric-glass:hover {
+  border-color: color-mix(in srgb, var(--global-primary, #8b72d8) 76%, white 26%) !important;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, white 24%, transparent), inset 0 -12px 22px color-mix(in srgb, var(--global-accent, #70e8ef) 6%, transparent), 0 9px 18px rgba(0,0,0,.32), 0 0 0 1px color-mix(in srgb, var(--global-primary, #8b72d8) 30%, transparent) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(125%) !important;
+  backdrop-filter: blur(12px) saturate(125%) !important;
+  filter: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .order-control-room .metric-circuit::after {
+    animation: none;
+    offset-distance: 50%;
+  }
+}
