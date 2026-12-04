@@ -248,9 +248,9 @@ export default function OrderControl() {
       {/* ⫘ SUMMARY CARDS · การ์ดสรุปยอดด้านบน: แก้สี/ขนาดที่ component Metric ด้านล่าง */}
       <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <Metric icon={CalendarDays} label="ออเดอร์วันนี้" value={todayOrders.length} suffix="รายการ · รอบ 14:00" tone="violet" />
-        <Metric icon={ShoppingCart} label="ขายไปแล้ววันนี้" value={soldTodayQty ?? "—"} suffix={soldTodayQty == null ? "ยังไม่มี source" : "คอต · qty_display_th"} tone="fuchsia" />
-        <Metric icon={WalletCards} label="ยอด COD วันนี้" value={money(todayCod)} suffix="รอบ 14:00" tone="amber" />
-        <Metric icon={CheckCircle2} label="ออเดอร์ที่ส่งแล้ว" value={orders.filter(isSent).length} suffix="delivery_status / sent_at" tone="green" />
+        <Metric icon={ShoppingCart} label="ขายไปแล้ววันนี้" value={soldTodayQty ?? "—"} suffix={soldTodayQty == null ? "ยังไม่มีข้อมูลจำนวนสินค้า" : "จำนวนสินค้าในรอบนี้"} tone="fuchsia" />
+        <Metric icon={WalletCards} label="ยอด COD วันนี้" value={money(todayCod)} suffix="ยอดรวม · รอบ 14:00" tone="amber" />
+        <Metric icon={CheckCircle2} label="ออเดอร์ที่ส่งแล้ว" value={orders.filter(isSent).length} suffix="จัดส่งเรียบร้อยแล้ว" tone="green" />
       </section>
 
       <section className="order-safety-radar flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-4 py-3" aria-live="polite">
@@ -346,5 +346,18 @@ function Info({ label, value }: { label: string; value: unknown }) {
 }
 
 function Metric({ icon: Icon, label, value, suffix, tone }: { icon: typeof ShoppingCart; label: string; value: string | number; suffix?: string; tone: "pink" | "violet" | "cyan" | "green" | "fuchsia" | "amber" | "sky" | "rose" }) {
-  return <div className={`signal-metric signal-${tone}`}><div className="flex h-full items-start justify-between gap-3"><div className="min-w-0"><p className="min-h-7 text-[10px] font-semibold leading-4 tracking-[0.08em] text-slate-300/70">{label}</p><p className="mt-2 break-words text-xl font-semibold leading-tight tracking-tight text-white">{value} {suffix ? <span className="text-[10px] font-normal text-slate-300/60">{suffix}</span> : null}</p></div><span className="metric-icon metric-icon-depth shrink-0"><Icon /></span></div></div>;
+  return (
+    <div className={`signal-metric metric-glass signal-${tone}`}>
+      <span className="metric-circuit metric-circuit--upper" aria-hidden="true" />
+      <span className="metric-circuit metric-circuit--lower" aria-hidden="true" />
+      <div className="metric-glass-content">
+        <div className="metric-topline">
+          <p className="metric-label">{label}</p>
+          <span className="metric-icon metric-icon-depth"><Icon aria-hidden="true" /></span>
+        </div>
+        <p className="metric-value">{value}</p>
+        {suffix ? <p className="metric-caption">{suffix}</p> : null}
+      </div>
+    </div>
+  );
 }
