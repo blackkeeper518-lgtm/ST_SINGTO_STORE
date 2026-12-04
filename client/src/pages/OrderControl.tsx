@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import OrderEditWorkbench from "@/components/OrderEditWorkbench";
+import { CircuitLayer, OrderControlHero } from "@/components/OrderControlHero";
 import { orderTimeSortKey, readCanonicalOrders } from "@/lib/canonical";
 import { isCurrentBangkokBusinessDay } from "@/lib/business-day";
 import { useQuery } from "@tanstack/react-query";
@@ -168,28 +169,7 @@ export default function OrderControl() {
   return (
     <div className="cosmic-stage order-control-room order-visual-scope min-h-full space-y-3 p-2 text-white sm:p-3 lg:p-4">
       <span className="cosmic-corner tl" /><span className="cosmic-corner br" />
-      <header className="blackbox-hero cyber-glow cyber-glass-circuit-card relative flex flex-wrap items-center justify-between gap-3 overflow-hidden rounded-2xl border border-fuchsia-400/20 p-4 sm:p-5">
-        <div className="hero-scanline" />
-        <CircuitLayer />
-        <div className="cyber-glass-reflection" aria-hidden="true" />
-        <div className="relative z-10 max-w-3xl">
-          <p className="orbit-kicker flex items-center gap-2 text-cyan-200/80"><Database className="h-3.5 w-3.5 text-cyan-300" /> ศูนย์ควบคุมออเดอร์จาก n8n ·</p>
-          <h1 className="cyber-title mt-2 text-2xl font-semibold tracking-tight text-white sm:text-3xl">ORDER CONTROL <span className="text-cyan-300">✦</span> ST STORE</h1>
-          <p className="mt-1 max-w-2xl text-xs leading-5 text-slate-300/75">เห็นต้นทาง สถานะ และเวลาจริงในจอเดียว</p>
-          <div className="mt-3 flex flex-wrap items-center gap-2">
-            <span className="live-chip"><span className="live-dot" /> LIVE ORDER STREAM</span>
-            <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-emerald-300/70">HERMES ARCHIVE · SECURE LINK</span>
-          </div>
-        </div>
-        <div className="central-clock hero-clock cyber-glass-circuit-card relative z-10">
-          <CircuitLayer />
-          <div className="cyber-glass-reflection" aria-hidden="true" />
-          <span className="central-clock-label">ORDER_TIME_DISPLAY · BANGKOK</span>
-          <strong>{clock.toLocaleTimeString("th-TH", { timeZone: "Asia/Bangkok", hour: "2-digit", minute: "2-digit", second: "2-digit" })}</strong>
-          <span className="central-clock-date">{clock.toLocaleDateString("th-TH", { timeZone: "Asia/Bangkok", weekday: "long", day: "numeric", month: "long", year: "numeric" })}</span>
-          <small>ศูนย์เวลาออเดอร์จาก n8n · ไม่ใช้เวลาระบบ</small>
-        </div>
-      </header>
+      <OrderControlHero clock={clock} />
 
       {/* SEARCH / FILTERS · แผงลิ้นชักสไลด์เข้าจากด้านขวา */}
       <Sheet open={searchPanelOpen} onOpenChange={setSearchPanelOpen}>
@@ -350,40 +330,6 @@ export default function OrderControl() {
 // Info: กล่องข้อมูล 1 ช่อง · แก้หน้าตาที่ className บรรทัดนี้
 // Metric: การ์ดสรุปด้านบน · เปลี่ยน tone ได้เป็น pink/violet/cyan/green
 // ⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘
-const CIRCUIT_PATHS = [
-  "M 0 24 H 48 L 74 50 H 128 L 150 28 H 208",
-  "M 400 20 H 354 L 330 44 H 286 L 264 70 H 220",
-  "M 180 0 V 28 L 202 50 V 80 H 250",
-  "M 0 148 H 54 L 80 122 H 146 L 172 148 H 236",
-  "M 400 154 H 340 L 314 128 H 262 L 238 104 H 198",
-  "M 288 180 V 154 L 266 132 H 220",
-  "M 0 82 H 34 L 58 106 H 92",
-  "M 400 92 H 366 L 340 118 H 304",
-] as const;
-
-function CircuitLayer() {
-  return (
-    <svg className="cyber-circuit-layer" viewBox="0 0 400 180" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-      {CIRCUIT_PATHS.map((path, index) => (
-        <g key={path}>
-          <path className="cyber-circuit-base" d={path} />
-          <path className="cyber-circuit-pulse" d={path} style={{ animationDelay: `${-(index * 0.43).toFixed(2)}s` }} />
-        </g>
-      ))}
-      <circle className="cyber-circuit-node" cx="48" cy="24" r="2.4" />
-      <circle className="cyber-circuit-node" cx="128" cy="50" r="2.4" />
-      <circle className="cyber-circuit-node" cx="202" cy="50" r="2.4" />
-      <circle className="cyber-circuit-node" cx="330" cy="44" r="2.4" />
-      <circle className="cyber-circuit-node" cx="54" cy="148" r="2.4" />
-      <circle className="cyber-circuit-node" cx="146" cy="122" r="2.4" />
-      <circle className="cyber-circuit-node" cx="262" cy="128" r="2.4" />
-      <circle className="cyber-circuit-node" cx="340" cy="154" r="2.4" />
-      <circle className="cyber-circuit-node" cx="58" cy="106" r="2.4" />
-      <circle className="cyber-circuit-node" cx="340" cy="118" r="2.4" />
-    </svg>
-  );
-}
-
 function Info({ label, value }: { label: string; value: unknown }) {
   return <div className="rounded-xl border border-white/5 bg-black/15 p-3"><p className="text-[10px] uppercase tracking-wider text-slate-500">{label}</p><p className="mt-1 whitespace-pre-wrap break-words text-sm text-slate-200">{directText(value)}</p></div>;
 }

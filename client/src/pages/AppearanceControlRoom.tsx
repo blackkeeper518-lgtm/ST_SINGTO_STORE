@@ -1,11 +1,11 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { Link } from "wouter";
-import { Check, Copy, ExternalLink, Layers3, Palette, RotateCcw, Save, Sparkles } from "lucide-react";
+import { Check, Copy, ExternalLink, Palette, RotateCcw, Save, Sparkles } from "lucide-react";
+import { OrderControlHero } from "@/components/OrderControlHero";
 import { Button } from "@/components/ui/button";
 import { useGlobalThemeRuntime } from "@/contexts/GlobalThemeRuntime";
 import { APPEARANCE_LAYERS, APPEARANCE_OPTIONS, DEFAULT_APPEARANCE, type AppearanceLayer, type AppearanceSettings } from "@/lib/appearance-control";
 import { CYBER_FRAME_EVENT, CYBER_FRAME_OPTIONS, readCyberFrame, saveCyberFrame } from "@/lib/cyber-frame";
-import { refreshServerProjectStatus, type ServerProjectStatus } from "@/lib/server-project-client";
 
 const LAYERS: Array<{ key: AppearanceLayer; number: string; title: string; subtitle: string }> = [
   { key: "base", number: "01", title: "DARK BASE", subtitle: "พื้นโครงสร้างกลางของเว็บ" },
@@ -33,7 +33,7 @@ function swatchColor(theme: { primary: string; accent: string; bg: string }) {
 export default function AppearanceControlRoom() {
   const { theme, themes, appearance, backgrounds, selectTheme, selectAppearance, selectAppearanceBundle, saveAppearanceBundle, connected, loading } = useGlobalThemeRuntime();
   const [chatFrame, setChatFrame] = useState(() => readCyberFrame() || "f03");
-  const [projectStatus, setProjectStatus] = useState<ServerProjectStatus | null>(null);
+  const [previewClock, setPreviewClock] = useState(() => new Date());
   const [draftGlow, setDraftGlow] = useState(() => Number(appearance.glow ?? "0"));
   const [draftBlur, setDraftBlur] = useState(() => Number(appearance.blur ?? "0"));
   const [draftKpiGloss, setDraftKpiGloss] = useState(() => Number(appearance.kpiGloss ?? DEFAULT_APPEARANCE.kpiGloss ?? "0.72"));
@@ -48,6 +48,20 @@ export default function AppearanceControlRoom() {
   const exportPayload = JSON.stringify({ theme: theme.themeKey, appearance }, null, 2);
   const activePreset = COSMIC_PRESETS.find(preset => APPEARANCE_LAYERS.every(layer => preset.settings[layer] === appearance[layer]));
   const kpiPreviewColor = `color-mix(in srgb, ${theme.primary} ${100 - Math.round(draftKpiColorMix)}%, ${theme.accent} ${Math.round(draftKpiColorMix)}%)`;
+  const headerPreviewStyle = {
+    "--global-primary": theme.primary,
+    "--global-accent": theme.accent,
+    "--kpi-gloss-opacity": String(draftKpiGloss),
+    "--kpi-color-mix": `${Math.round(draftKpiColorMix)}%`,
+    "--appearance-preview-blur": `${Math.round(18 * draftBlur)}px`,
+    "--appearance-preview-glow-radius": `${Math.round(30 * draftGlow)}px`,
+    "--appearance-preview-inset-glow": `${Math.round(22 * draftGlow)}px`,
+  } as CSSProperties;
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setPreviewClock(new Date()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   useEffect(() => {
     setDraftGlow(Math.min(1, Math.max(0, Number(appearance.glow) || 0)));
@@ -65,15 +79,6 @@ export default function AppearanceControlRoom() {
       window.removeEventListener(CYBER_FRAME_EVENT, syncFrame);
       window.removeEventListener("storage", syncFrame);
     };
-  }, []);
-  useEffect(() => {
-    let active = true;
-    void refreshServerProjectStatus().then(status => {
-      if (active) setProjectStatus(status);
-    }).catch(() => {
-      if (active) setProjectStatus(null);
-    });
-    return () => { active = false; };
   }, []);
 
   function applyPreset(settings: AppearanceSettings) {
@@ -117,12 +122,9 @@ export default function AppearanceControlRoom() {
   }
 
   return <div className="appearance-control-room min-h-full space-y-5 pb-8 text-white">
-    <header className={`appearance-hero ${frameSurface} overflow-hidden rounded-3xl border p-5 sm:p-7`}>
-      <div className="flex flex-wrap items-start justify-between gap-5">
-        <div className="max-w-3xl"><div className="mb-3 flex items-center gap-2 text-[10px] font-bold uppercase tracking-[.28em] text-cyan-200/70"><Layers3 className="h-4 w-4" /> ST STORE · APPEARANCE CONTROL ROOM</div><h1 className="text-2xl font-semibold tracking-tight sm:text-4xl">แต่งหน้าตาเว็บจากห้องเดียว</h1><p className="mt-3 text-sm leading-6 text-white/60">ปรับหน้าตาแยกจากข้อมูลและ logic ออเดอร์ · เอฟเฟกต์ชุดนี้ไม่ใช้กับแอปรวมแชท, Mobile Inbox หรือ LINE Chat</p></div>
-        <div className="appearance-project-status"><div className="rounded-2xl border border-cyan-300/20 bg-black/20 px-4 py-3 text-right"><span className="block text-[9px] uppercase tracking-[.2em] text-cyan-200/50">SOURCE OF TRUTH</span><strong className="font-mono text-xs text-cyan-100">{connected ? "SUPABASE · ROOM 04" : "LOCAL FALLBACK"}</strong><span className="mt-1 block text-[10px] text-white/40">{theme.name} · {themes.length} themes</span></div><div className="appearance-project-grid">{([ ["order", "ORDER"], ["trackingParcel", "TRACKING / PARCEL"], ["vault", "VAULT"], ["chat", "CHAT"] ] as const).map(([key, label]) => <span key={key} className={projectStatus?.[key] ? "is-online" : "is-offline"}><i />{label}</span>)}</div></div>
-      </div>
-    </header>
+    <div className="order-control-room appearance-order-preview">
+      <OrderControlHero clock={previewClock} preview previewThemeName={theme.name} previewColorMix={draftKpiColorMix} style={headerPreviewStyle} />
+    </div>
 
     <section className={`appearance-chrome-control ${frameSurface} rounded-2xl border p-4`}><div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-[10px] font-bold uppercase tracking-[.22em] text-cyan-200/60">DESKTOP CHROME VOLUME</p><h2 className="mt-1 text-sm font-semibold">ความโปร่งของแผงเมนูและแผงหัวบน</h2><p className="mt-1 text-[11px] text-white/45">เลื่อนเพื่อให้พื้นหลังเห็นมากขึ้นหรือลดความโปร่ง · ใช้เฉพาะ desktop shell</p></div><strong className="appearance-range-value">{appearance.chrome}%</strong></div><input className="appearance-range mt-4" type="range" min="0" max="68" step="1" value={Number(appearance.chrome)} onChange={event => selectAppearance("chrome", event.target.value)} aria-label="ปรับความโปร่งของแผงเมนูและแผงหัวบน" /><div className="mt-2 flex justify-between text-[10px] text-white/35"><span>เข้ม</span><span>กลาง</span><span>จาง</span></div></section>
 

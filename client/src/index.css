@@ -5645,3 +5645,18 @@ body { @apply bg-background text-foreground; font-family:'Space Grotesk',sans-se
     filter: none;
   }
 }
+
+/* Appearance Control: reuse the real Order Control header as an editable live preview. */
+.appearance-control-room .appearance-order-preview {
+  min-width: 0;
+  background: transparent !important;
+}
+.appearance-control-room .appearance-order-preview .blackbox-hero.cyber-glass-circuit-card {
+  background-image: radial-gradient(ellipse at 8% 0%, color-mix(in srgb, var(--circuit-theme-color) 10%, transparent), transparent 46%), linear-gradient(110deg, color-mix(in srgb, var(--circuit-theme-color) 4%, transparent), transparent 52%) !important;
+}
+.appearance-control-room .appearance-order-preview .blackbox-hero.cyber-glass-circuit-card,
+.appearance-control-room .appearance-order-preview .central-clock.cyber-glass-circuit-card {
+  -webkit-backdrop-filter: blur(var(--appearance-preview-blur, 12px)) saturate(132%) !important;
+  backdrop-filter: blur(var(--appearance-preview-blur, 12px)) saturate(132%) !important;
+  box-shadow: 0 8px 32px rgba(0,0,0,.56), inset 0 1px 1px rgba(255,255,255,.22), inset 0 0 var(--appearance-preview-inset-glow, 22px) color-mix(in srgb, var(--circuit-theme-color) 10%, transparent), 0 0 var(--appearance-preview-glow-radius, 30px) color-mix(in srgb, var(--circuit-theme-color) 12%, transparent) !important;
+}
