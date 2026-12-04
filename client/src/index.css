@@ -5519,3 +5519,22 @@ body { @apply bg-background text-foreground; font-family:'Space Grotesk',sans-se
     offset-distance: 50%;
   }
 }
+
+
+/* Theme-linked controls for the KPI glass surface. */
+.order-control-room .signal-metric.metric-glass {
+  --metric-trace: color-mix(in srgb, var(--global-primary, #8b72d8), var(--global-accent, #70e8ef) var(--kpi-color-mix, 50%));
+}
+.order-control-room .signal-metric.metric-glass::before {
+  opacity: var(--kpi-gloss-opacity, .72);
+  transition: opacity .2s ease;
+}
+.order-control-room .signal-metric.metric-glass::after {
+  opacity: var(--kpi-edge-highlight-opacity, .70);
+  transition: opacity .2s ease;
+}
+.order-control-room .metric-circuit::after {
+  background: color-mix(in srgb, var(--metric-trace), white 18%);
+  box-shadow: 0 0 7px 2px color-mix(in srgb, var(--metric-trace) 72%, transparent);
+  offset-path: path("M 0 5 H 10 V 14 H 28");
+}

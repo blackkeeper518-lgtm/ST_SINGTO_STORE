@@ -36,18 +36,27 @@ export default function AppearanceControlRoom() {
   const [projectStatus, setProjectStatus] = useState<ServerProjectStatus | null>(null);
   const [draftGlow, setDraftGlow] = useState(() => Number(appearance.glow ?? "0"));
   const [draftBlur, setDraftBlur] = useState(() => Number(appearance.blur ?? "0"));
+  const [draftKpiGloss, setDraftKpiGloss] = useState(() => Number(appearance.kpiGloss ?? DEFAULT_APPEARANCE.kpiGloss ?? "0.72"));
+  const [draftKpiColorMix, setDraftKpiColorMix] = useState(() => Number(appearance.kpiColorMix ?? DEFAULT_APPEARANCE.kpiColorMix ?? "50"));
   const [effectSaving, setEffectSaving] = useState(false);
   const [effectMessage, setEffectMessage] = useState("");
+  const [kpiGlassSaving, setKpiGlassSaving] = useState(false);
+  const [kpiGlassMessage, setKpiGlassMessage] = useState("");
   const frameSurface = `cyber-frame-card cyber-frame-${chatFrame}`;
   const backgroundOptions = useMemo(() => backgrounds.length ? backgrounds.map(item => ({ key: item.backgroundKey, name: item.name, description: item.description })) : APPEARANCE_OPTIONS.background, [backgrounds]);
   const activeOptions = useMemo(() => Object.fromEntries(LAYERS.map(layer => [layer.key, (layer.key === "background" ? backgroundOptions : APPEARANCE_OPTIONS[layer.key]).find(item => item.key === appearance[layer.key])])), [appearance, backgroundOptions]);
   const exportPayload = JSON.stringify({ theme: theme.themeKey, appearance }, null, 2);
   const activePreset = COSMIC_PRESETS.find(preset => APPEARANCE_LAYERS.every(layer => preset.settings[layer] === appearance[layer]));
+  const kpiPreviewColor = `color-mix(in srgb, ${theme.primary} ${100 - Math.round(draftKpiColorMix)}%, ${theme.accent} ${Math.round(draftKpiColorMix)}%)`;
 
   useEffect(() => {
     setDraftGlow(Math.min(1, Math.max(0, Number(appearance.glow) || 0)));
     setDraftBlur(Math.min(1, Math.max(0, Number(appearance.blur) || 0)));
   }, [appearance.glow, appearance.blur]);
+  useEffect(() => {
+    setDraftKpiGloss(Math.min(1, Math.max(0, Number(appearance.kpiGloss ?? DEFAULT_APPEARANCE.kpiGloss))));
+    setDraftKpiColorMix(Math.min(100, Math.max(0, Number(appearance.kpiColorMix ?? DEFAULT_APPEARANCE.kpiColorMix))));
+  }, [appearance.kpiGloss, appearance.kpiColorMix]);
   useEffect(() => {
     const syncFrame = () => setChatFrame(readCyberFrame() || "f03");
     window.addEventListener(CYBER_FRAME_EVENT, syncFrame);
@@ -91,6 +100,22 @@ export default function AppearanceControlRoom() {
     await saveEffectControls(glow, blur);
   }
 
+  async function saveKpiGlassControls(gloss = draftKpiGloss, colorMix = draftKpiColorMix) {
+    setKpiGlassSaving(true);
+    setKpiGlassMessage("");
+    const savedToVault = await saveAppearanceBundle({ ...appearance, kpiGloss: gloss.toFixed(2), kpiColorMix: String(Math.round(colorMix)) });
+    setKpiGlassSaving(false);
+    setKpiGlassMessage(savedToVault ? "บันทึกค่าการ์ดลง ROOM 04 แล้ว" : "บันทึกไว้ในเครื่องแล้ว · ขณะนี้ยังเชื่อม Vault ไม่ได้");
+  }
+
+  async function resetKpiGlassControls() {
+    const gloss = Number(DEFAULT_APPEARANCE.kpiGloss ?? "0.72");
+    const colorMix = Number(DEFAULT_APPEARANCE.kpiColorMix ?? "50");
+    setDraftKpiGloss(gloss);
+    setDraftKpiColorMix(colorMix);
+    await saveKpiGlassControls(gloss, colorMix);
+  }
+
   return <div className="appearance-control-room min-h-full space-y-5 pb-8 text-white">
     <header className={`appearance-hero ${frameSurface} overflow-hidden rounded-3xl border p-5 sm:p-7`}>
       <div className="flex flex-wrap items-start justify-between gap-5">
@@ -128,6 +153,40 @@ export default function AppearanceControlRoom() {
         <div className="flex gap-2">
           <Button type="button" variant="outline" disabled={loading || effectSaving} onClick={() => void resetEffectControls()} className="border-white/15 text-white/70"><RotateCcw className="mr-2 h-3.5 w-3.5" />กลับค่าเริ่มต้น</Button>
           <Button type="button" disabled={loading || effectSaving} onClick={() => void saveEffectControls()} className="bg-cyan-300 text-slate-950 hover:bg-cyan-200"><Save className="mr-2 h-3.5 w-3.5" />{effectSaving ? "กำลังบันทึก…" : "บันทึก"}</Button>
+        </div>
+      </div>
+    </section>
+
+    <section className={`appearance-chrome-control ${frameSurface} rounded-2xl border p-4`}>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p className="text-[10px] font-bold uppercase tracking-[.22em] text-lime-200/70">KPI GLASS LAB · THEME LINKED</p>
+          <h2 className="mt-1 text-sm font-semibold">ปรับความเงาและสีลายวงจร KPI</h2>
+          <p className="mt-1 text-[11px] text-white/45">สีผสมจาก Primary ↔ Accent ของธีมที่ใช้อยู่ · เปลี่ยนธีมแล้วสีจะตามโดยอัตโนมัติ</p>
+        </div>
+        <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-black/20 px-3 py-2">
+          <span className="h-5 w-10 rounded-md border border-white/20" style={{ background: kpiPreviewColor, boxShadow: `0 0 14px ${kpiPreviewColor}` }} aria-hidden="true" />
+          <span className="text-right"><strong className="block text-[10px] text-white/80">{theme.name}</strong><small className="text-[9px] text-white/45">PRIMARY {100 - Math.round(draftKpiColorMix)}% · ACCENT {Math.round(draftKpiColorMix)}%</small></span>
+        </div>
+      </div>
+      <div className="mt-4 grid gap-4 sm:grid-cols-2">
+        <label className="block">
+          <span className="mb-2 flex justify-between text-[11px] text-white/65"><span>ความเงาสะท้อนกระจก</span><strong className="font-mono text-lime-100">{Math.round(draftKpiGloss * 100)}%</strong></span>
+          <input className="appearance-range" type="range" min="0" max="1" step="0.05" value={draftKpiGloss} disabled={loading} onChange={event => { setDraftKpiGloss(Number(event.target.value)); setKpiGlassMessage(""); }} aria-label="ปรับความเงาสะท้อนของการ์ด KPI ตั้งแต่ 0 ถึง 100 เปอร์เซ็นต์" />
+        </label>
+        <label className="block">
+          <span className="mb-2 flex justify-between text-[11px] text-white/65"><span>โทนสีวงจร · Primary → Accent</span><strong className="font-mono text-lime-100">{Math.round(draftKpiColorMix)}%</strong></span>
+          <input className="appearance-range" type="range" min="0" max="100" step="5" value={draftKpiColorMix} disabled={loading} onChange={event => { setDraftKpiColorMix(Number(event.target.value)); setKpiGlassMessage(""); }} aria-label="ปรับสัดส่วนสีธีมจาก Primary ไป Accent" />
+        </label>
+      </div>
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+        <span className="text-[10px] text-white/45">
+          {loading ? "กำลังโหลดค่าการ์ดจาก ROOM 04…" : draftKpiGloss.toFixed(2) !== (appearance.kpiGloss ?? DEFAULT_APPEARANCE.kpiGloss) || Math.round(draftKpiColorMix) !== Number(appearance.kpiColorMix ?? DEFAULT_APPEARANCE.kpiColorMix) ? "มีค่าที่ยังไม่ได้บันทึก" : "ค่าการ์ดปัจจุบันบันทึกแล้ว"}
+          {kpiGlassMessage ? ` · ${kpiGlassMessage}` : ""}
+        </span>
+        <div className="flex gap-2">
+          <Button type="button" variant="outline" disabled={loading || kpiGlassSaving} onClick={() => void resetKpiGlassControls()} className="border-white/15 text-white/70"><RotateCcw className="mr-2 h-3.5 w-3.5" />คืนค่าเริ่มต้น</Button>
+          <Button type="button" disabled={loading || kpiGlassSaving} onClick={() => void saveKpiGlassControls()} className="bg-lime-300 text-slate-950 hover:bg-lime-200"><Save className="mr-2 h-3.5 w-3.5" />{kpiGlassSaving ? "กำลังบันทึก…" : "บันทึกค่าการ์ด"}</Button>
         </div>
       </div>
     </section>
