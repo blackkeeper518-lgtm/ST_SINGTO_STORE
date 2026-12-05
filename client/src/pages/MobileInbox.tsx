@@ -56,11 +56,16 @@ function ParcelSearchCard({ row, thread, copied, onCopy, onOpen }: { row: Parcel
   const phone = String(row.phone_number ?? row.phone ?? thread?.customerPhone ?? thread?.phone ?? "ไม่ระบุ");
   const pickup = String(row.pickup_date ?? "ไม่ระบุ");
   const cod = row.cod_amount == null ? "ไม่ระบุ" : `${String(row.cod_amount)} บาท`;
+  const address = String(row.address ?? row.parcel_address ?? row.address_display_packer ?? "").trim();
+  const orderNumber = String(row.order_number ?? "").trim();
+  const deliveryStatus = String(row.delivery_status ?? row.facebook_tracking_status ?? row.parcel_status_emoji ?? "").trim();
+  const route = String(row.send_facebook_route ?? row.express_send_route ?? row.source_lane ?? "").trim();
   const hasRoom = Boolean(thread);
   return <article className="mobile-inbox-parcel-card mobile-inbox-parcel-card--unified">
     <header><strong>{hasRoom ? "พบเลขพัสดุ · มีห้องแชท" : "พบเลขพัสดุ"}</strong><span>{hasRoom ? "อยู่ใน 7 เพจ" : "ตรวจสอบก่อน"}</span></header>
     <div className="mobile-inbox-parcel-tracking"><b>{tracking || "ไม่ระบุเลข"}</b><button type="button" onClick={() => onCopy(tracking)} disabled={!tracking} aria-label="คัดลอกเลขพัสดุ" title="คัดลอกเลขพัสดุ">{copied === tracking ? <Check /> : <Copy />}</button></div>
     <dl><div><dt>ผู้รับ</dt><dd>{recipient}</dd></div><div><dt>เบอร์</dt><dd>{phone}</dd></div><div><dt>วันที่รับพัสดุ</dt><dd>{pickup}</dd></div><div><dt>COD</dt><dd>{cod}</dd></div><div className="mobile-inbox-parcel-status"><dt>สถานะ</dt><dd>{hasRoom ? `อยู่ใน 7 เพจ · ${thread?.pageName || "มีห้องปลายทาง"}` : "ไม่อยู่ใน 7 เพจ"}</dd></div></dl>
+    {(address || orderNumber || deliveryStatus || route) ? <details className="mobile-inbox-parcel-extra"><summary>รายละเอียดจากโต๊ะเลข</summary><dl>{orderNumber ? <div><dt>Order</dt><dd>{orderNumber}</dd></div> : null}{route ? <div><dt>เส้นทางส่ง</dt><dd>{route}</dd></div> : null}{deliveryStatus ? <div><dt>สถานะขนส่ง</dt><dd>{deliveryStatus}</dd></div> : null}{address ? <div className="mobile-inbox-parcel-address"><dt>ที่อยู่</dt><dd>{address}</dd></div> : null}</dl></details> : null}
     {hasRoom ? <button type="button" className="mobile-inbox-parcel-open-room" onClick={() => onOpen(thread)}><MessageCircle /><span>เปิดห้องแชทนี้</span><ExternalLink /></button> : <small>ยังไม่มีห้องปลายทาง · ไม่มีปุ่มส่งหรือจ่อเลข</small>}
   </article>;
 }

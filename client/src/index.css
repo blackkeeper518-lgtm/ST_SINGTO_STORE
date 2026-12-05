@@ -5858,3 +5858,8 @@ body { @apply bg-background text-foreground; font-family:'Space Grotesk',sans-se
 .mobile-inbox-page.mobile-inbox-themed .mobile-inbox-parcel-open-room { display:flex; align-items:center; justify-content:center; gap:7px; width:100%; margin-top:10px; padding:8px 10px; border:1px solid rgba(85,233,255,.38); border-radius:9px; background:linear-gradient(90deg,rgba(85,233,255,.12),rgba(255,90,203,.12)); color:#dffcff; font-size:11px; font-weight:700; }
 .mobile-inbox-page.mobile-inbox-themed .mobile-inbox-parcel-open-room:hover { border-color:#ff76d5; box-shadow:0 0 14px rgba(255,90,203,.25); }
 .mobile-inbox-page.mobile-inbox-themed .mobile-inbox-parcel-open-room svg { width:14px; height:14px; }
+.mobile-inbox-page.mobile-inbox-themed .mobile-inbox-parcel-extra { margin-top:9px; border-top:1px solid rgba(125,231,238,.18); padding-top:7px; }
+.mobile-inbox-page.mobile-inbox-themed .mobile-inbox-parcel-extra summary { cursor:pointer; color:#8feeff; font-size:10px; font-weight:700; }
+.mobile-inbox-page.mobile-inbox-themed .mobile-inbox-parcel-extra dl { margin-top:7px; }
+.mobile-inbox-page.mobile-inbox-themed .mobile-inbox-parcel-extra .mobile-inbox-parcel-address { grid-column:1 / -1; }
+.mobile-inbox-page.mobile-inbox-themed .mobile-inbox-parcel-extra .mobile-inbox-parcel-address dd { white-space:normal; line-height:1.45; }
