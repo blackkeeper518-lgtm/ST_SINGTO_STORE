@@ -282,14 +282,28 @@ export async function lookupParcelByPhone(phone: string) {
   const searchPhone = phone.replace(/\D/g, "");
   if (!/^0\d{9}$/.test(searchPhone)) throw new Error("กรุณากรอกเบอร์โทรศัพท์ 10 หลัก");
   const { baseUrl, key } = config("parcel");
-  const response = await fetch(`${baseUrl}/rest/v1/rpc/get_parcel_by_phone_v2`, {
-    method: "POST",
-    headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json", Accept: "application/json" },
-    body: JSON.stringify({ search_phone: searchPhone }),
-  });
-  const text = await response.text();
-  if (!response.ok) throw new Error(`get_parcel_by_phone_v2 HTTP ${response.status}: ${text.slice(0, 300)}`);
-  try { return JSON.parse(text) as unknown; } catch { throw new Error("Parcel RPC returned invalid JSON"); }
+  // Room 03 creates public.FUNCTION_get_parcel_by_phone_v2. PostgreSQL folds
+  // that unquoted identifier to function_get_parcel_by_phone_v2. Keep the
+  // old endpoint as a compatibility fallback for older Room 03 projects.
+  const rpcNames = ["function_get_parcel_by_phone_v2", "get_parcel_by_phone_v2"];
+  const headers = { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json", Accept: "application/json" };
+  let lastStatus = 0;
+  let lastText = "";
+  for (const rpcName of rpcNames) {
+    const response = await fetch(`${baseUrl}/rest/v1/rpc/${rpcName}`, {
+      method: "POST",
+      headers,
+      body: JSON.stringify({ search_phone: searchPhone }),
+    });
+    const text = await response.text();
+    if (response.ok) {
+      try { return JSON.parse(text) as unknown; } catch { throw new Error("Parcel RPC returned invalid JSON"); }
+    }
+    lastStatus = response.status;
+    lastText = text;
+    if (![404, 405].includes(response.status)) break;
+  }
+  throw new Error(`function_get_parcel_by_phone_v2 HTTP ${lastStatus}: ${lastText.slice(0, 300)}`);
 }
 export async function searchChatTrackingMessages(phone: string, surface: "web" | "mobile" = "web") {
   const searchPhone = String(phone ?? "").replace(/\D/g, "");
