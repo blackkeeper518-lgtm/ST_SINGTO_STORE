@@ -13,9 +13,6 @@ type OrderDeckFrameProps = {
   customerName: string;
   customerPhone: string;
   selectedCustomerMessage: string;
-  messageMode?: "manual" | "latest";
-  messageRequest?: { id: number; clearMessage?: boolean } | null;
-  onMessageRequestHandled?: (id: number) => void;
   onProductImagesSelected?: (imageUrls: string[], productName?: string) => void | Promise<void>;
   onProductImagesResponse?: (productName?: string, imageCount?: number) => void;
   onProductSelected?: (payload: { product: string; textVariants: string[]; productInfo: Record<string, unknown>; imageUrls: string[] }) => void | Promise<void>;
@@ -54,7 +51,6 @@ function normalizeCustomerScriptFields(value: unknown, includeIdentity = false) 
 export function OrderDeckFrame(props: OrderDeckFrameProps) {
   const frameRef = useRef<HTMLIFrameElement>(null);
   const currentProps = useRef(props);
-  const handledMessageRequestId = useRef<number | null>(null);
   const [frameReady, setFrameReady] = useState(false);
   const { theme } = useGlobalThemeRuntime();
   currentProps.current = props;
@@ -171,14 +167,6 @@ export function OrderDeckFrame(props: OrderDeckFrameProps) {
   }, [handleServerRelay]);
 
   useEffect(() => {
-    const request = props.messageRequest;
-    if (!frameReady || !request || handledMessageRequestId.current === request.id) return;
-    handledMessageRequestId.current = request.id;
-    sendContext(request.clearMessage !== true, request.clearMessage === true);
-    currentProps.current.onMessageRequestHandled?.(request.id);
-  }, [frameReady, props.messageRequest, sendContext]);
-
-  useEffect(() => {
     sendContext(false);
     sendSharedRuntime();
     requestProductIndex();
@@ -257,12 +245,12 @@ export function OrderDeckFrame(props: OrderDeckFrameProps) {
         <p className="text-xs font-semibold tracking-[0.14em] text-violet-200">DRΛKSIDE · ORDER DECK</p>
         <p className="mt-1 truncate text-[10px] text-cyan-100/55">{props.pageName || "ไม่ระบุเพจ"} · {props.customerName || "ลูกค้า"}</p>
         <p className="mt-1 flex items-center gap-1.5 text-[9px] text-emerald-200/75"><span aria-hidden="true">●</span><span>{props.roomStatus || "ห้องพร้อมใช้งาน"}</span><span className="text-cyan-100/35">· ROOM {props.threadId.slice(-6)}</span></p>
-        <p className="mt-1 max-w-[360px] truncate text-[9px] text-fuchsia-100/55" title={props.selectedCustomerMessage || (props.messageMode === "latest" ? "ยังไม่มีข้อความลูกค้าล่าสุดที่นำเข้าได้" : "ยังไม่ได้เลือกข้อความจากแชท")}>
-          {props.selectedCustomerMessage ? `${props.messageMode === "latest" ? "ข้อความล่าสุดที่ดึง" : "ข้อความที่เลือก"}: ${props.selectedCustomerMessage}` : (props.messageMode === "latest" ? "ยังไม่มีข้อความลูกค้าล่าสุดที่นำเข้าได้" : "ยังไม่ได้เลือกข้อความจากแชท")}
+        <p className="mt-1 max-w-[360px] truncate text-[9px] text-fuchsia-100/55" title={props.selectedCustomerMessage || "ยังไม่ได้เลือกข้อความจากแชท"}>
+          {props.selectedCustomerMessage ? `ข้อความที่เลือก: ${props.selectedCustomerMessage}` : "ยังไม่ได้เลือกข้อความจากแชท"}
         </p>
       </div>
       <div className="flex shrink-0 items-center gap-2">
-        {props.messageMode !== "latest" ? <Button type="button" size="sm" variant="outline" disabled={!frameReady || !props.selectedCustomerMessage.trim()} onClick={() => sendContext(true)} className="chat-tool-action h-8 px-2" title="เติมชื่อเพจและแทนที่ข้อความเดิมด้วยข้อความที่เลือกเพียงอันเดียว">ดึงข้อมูลลูกค้า</Button> : null}
+        <Button type="button" size="sm" variant="outline" disabled={!frameReady || !props.selectedCustomerMessage.trim()} onClick={() => sendContext(true)} className="chat-tool-action h-8 px-2" title="เติมชื่อเพจและแทนที่ข้อความเดิมด้วยข้อความที่เลือกเพียงอันเดียว">ดึงข้อมูลลูกค้า</Button>
         <Button type="button" size="sm" variant="outline" onClick={props.onClose} className="chat-tool-action h-8 w-8 px-0" aria-label="ปิด Order Deck">✕</Button>
       </div>
     </div>
@@ -273,6 +261,6 @@ export function OrderDeckFrame(props: OrderDeckFrameProps) {
       onLoad={() => { setFrameReady(true); sendContext(false); sendSharedRuntime(); requestProductIndex(); }}
       className="min-h-0 w-full flex-1 rounded-lg border border-violet-300/15 bg-[#0b0b15]"
     />
-    <p className="shrink-0 text-[9px] leading-4 text-cyan-100/40">{props.messageMode === "latest" ? "เมื่อเปิด Deck ระบบดึงข้อความลูกค้าล่าสุดที่ใช้สรุปได้เข้าร่างทันที · จะไม่ใช้ข้อความเก่าทดแทนเมื่อข้อความล่าสุดเป็นภาพ/สติ๊กเกอร์ · ไม่ส่งแชทอัตโนมัติ" : "เปิดแผงไม่ดึงข้อมูล · เลือกข้อความในแชท แล้วกด “ดึงข้อมูลลูกค้า” เพื่อเติมชื่อเพจและแทนที่ข้อความเดิมด้วยข้อความนั้นเพียงอันเดียว · ไม่ส่งแชทอัตโนมัติ"}</p>
+    <p className="shrink-0 text-[9px] leading-4 text-cyan-100/40">เปิดหน้าสรุปบิลทันที · หากต้องการใช้ข้อความจากแชท ให้เลือกข้อความและกด “ดึงข้อมูลลูกค้า” เอง · ไม่ส่งแชทอัตโนมัติ</p>
   </section>;
 }

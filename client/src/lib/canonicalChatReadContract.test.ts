@@ -6,8 +6,10 @@ import {
   checkChatConnection,
   fetchChatMessageRows,
   fetchChatThreadRows,
+  fetchChatThreadRowsPage,
 } from "../../../server/supabase";
 import { extractChatImageUrls, mapChatRowsToMessages, mapChatRowsToThreads, reconcileOptimisticMessages } from "./canonical";
+import { mergeChatHistoryRows } from "./chat-activity";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -29,44 +31,92 @@ describe("ChatHub read contract v5", () => {
     });
 
     const rows = await fetchChatThreadRows();
-    expect(requests).toHaveLength(3);
+    expect(requests).toHaveLength(2);
     expect(requests.map(url => url.url)).toEqual(expect.arrayContaining([
       expect.stringContaining(`/rest/v1/${encodeURIComponent(CHAT_CUSTOMER_TABLE)}?`),
       expect.stringContaining(`/rest/v1/${encodeURIComponent(CHAT_PAGE_TABLE)}?`),
     ]));
     expect(requests.filter(({ url }) => new URL(url).searchParams.get("select") === "*")).toHaveLength(2);
-    expect(requests.some(({ url }) => url.includes(encodeURIComponent(CHAT_PAGE_TOKEN_TABLE)) && new URL(url).searchParams.get("select") === "page_id,status,status_web")).toBe(true);
+    expect(requests.some(({ url }) => url.includes(encodeURIComponent(CHAT_PAGE_TOKEN_TABLE)))).toBe(false);
     expect(rows.map(row => row._source_table)).toEqual([CHAT_CUSTOMER_TABLE, CHAT_PAGE_TABLE]);
     expect(requests.every(({ init }) => (init?.headers as Record<string, string>).Authorization === "Bearer test-chat-service-role-key")).toBe(true);
   });
 
-  it("uses ROOM 03 tracking_number and drakside message directly for MobileInbox", async () => {
+  it("loads recent chat rows in bounded pages without truncating the 10000-row window", async () => {
     vi.stubEnv("CHAT_SUPABASE_URL", "https://zxmczmgmtbnammtljdls.supabase.co");
     vi.stubEnv("CHAT_SUPABASE_SERVICE_ROLE_KEY", "test-chat-service-role-key");
-    vi.stubEnv("TRACKING_SUPABASE_URL", "https://tracking-room.supabase.co");
-    vi.stubEnv("TRACKING_SUPABASE_SERVICE_ROLE_KEY", "test-tracking-service-role-key");
+    const requests: string[] = [];
+    const firstCustomerPage = Array.from({ length: 1000 }, (_, index) => ({ page_id: "page-customer", thread_id: `thread-${index}`, occurred_at: "2026-12-06T00:00:00.000Z" }));
+    vi.stubGlobal("fetch", async (input: RequestInfo | URL) => {
+      const url = String(input);
+      requests.push(url);
+      const parsed = new URL(url);
+      if (!url.includes(encodeURIComponent(CHAT_CUSTOMER_TABLE))) return new Response("[]", { status: 200, headers: { "content-type": "application/json" } });
+      return new Response(JSON.stringify(parsed.searchParams.get("offset") === "1000" ? [{ page_id: "page-customer", thread_id: "thread-extra", occurred_at: "2026-12-05T23:59:00.000Z" }] : firstCustomerPage), { status: 200, headers: { "content-type": "application/json" } });
+    });
+
+    const rows = await fetchChatThreadRows();
+
+    expect(requests).toHaveLength(3);
+    expect(rows).toHaveLength(1001);
+    expect(requests.every(request => new URL(request).searchParams.get("limit") === "1000")).toBe(true);
+    expect(requests.some(request => new URL(request).searchParams.get("offset") === "1000")).toBe(true);
+  });
+
+  it("loads a lightweight Mobile Inbox chunk and returns the next offset", async () => {
+    vi.stubEnv("CHAT_SUPABASE_URL", "https://zxmczmgmtbnammtljdls.supabase.co");
+    vi.stubEnv("CHAT_SUPABASE_SERVICE_ROLE_KEY", "test-chat-service-role-key");
     const requests: string[] = [];
     vi.stubGlobal("fetch", async (input: RequestInfo | URL) => {
       const url = String(input);
       requests.push(url);
-      if (url.includes(encodeURIComponent("xXx_🧿RDERCONTROL_xXx"))) {
-        return new Response(JSON.stringify([{
-          chat_link_key: "link-four",
-          order_time_display: "26/11/69 10:00:00",
-          order_number_display: "ORD-FOUR-001",
-          tracking_number: "TH-FOUR-001",
-          drakside_tracking_message: "ข้อความดาร์กไซด์ TH-FOUR-001",
-          pickup_date: "2026-11-26 11:00:00",
-        }]), { status: 200, headers: { "content-type": "application/json" } });
-      }
-      if (url.includes(encodeURIComponent(CHAT_PAGE_TOKEN_TABLE))) return new Response("[{}]", { status: 200, headers: { "content-type": "application/json" } });
-      if (url.includes(encodeURIComponent(CHAT_CUSTOMER_TABLE))) return new Response(JSON.stringify([{ page_id: "page-four", thread_id: "thread-four", chat_link_key: "link-four", message_id: "c-four", message_text: "สวัสดี", occurred_at: "2026-11-26T03:00:00.000Z" }]), { status: 200, headers: { "content-type": "application/json" } });
+      const isCustomer = url.includes(encodeURIComponent(CHAT_CUSTOMER_TABLE));
+      const rows = isCustomer
+        ? Array.from({ length: 500 }, (_, index) => ({ page_id: "page-1", thread_id: `thread-${index}`, occurred_at: "2026-12-06T00:00:00.000Z" }))
+        : [{ page_id: "page-2", thread_id: "page-page", occurred_at: "2026-12-06T00:00:00.000Z" }];
+      return new Response(JSON.stringify(rows), { status: 200, headers: { "content-type": "application/json" } });
+    });
+
+    const result = await fetchChatThreadRowsPage(0);
+
+    expect(requests).toHaveLength(2);
+    expect(requests.every(request => new URL(request).searchParams.get("limit") === "500")).toBe(true);
+    expect(requests.every(request => new URL(request).searchParams.get("offset") === null)).toBe(true);
+    expect(result.rows).toHaveLength(501);
+    expect(result.rows[0]._source_table).toBe(CHAT_CUSTOMER_TABLE);
+    expect(result.rows.at(-1)?._source_table).toBe(CHAT_PAGE_TABLE);
+    expect(result.nextOffset).toBe(500);
+  });
+
+  it("stops Mobile Inbox pagination when both table chunks are shorter than the batch size", async () => {
+    vi.stubEnv("CHAT_SUPABASE_URL", "https://zxmczmgmtbnammtljdls.supabase.co");
+    vi.stubEnv("CHAT_SUPABASE_SERVICE_ROLE_KEY", "test-chat-service-role-key");
+    vi.stubGlobal("fetch", async () => new Response("[]", { status: 200, headers: { "content-type": "application/json" } }));
+
+    const result = await fetchChatThreadRowsPage(500);
+
+    expect(result.rows).toEqual([]);
+    expect(result.nextOffset).toBeNull();
+  });
+
+  it("keeps MobileInbox tracking data on the chat rows and never reads ROOM 03", async () => {
+    vi.stubEnv("CHAT_SUPABASE_URL", "https://zxmczmgmtbnammtljdls.supabase.co");
+    vi.stubEnv("CHAT_SUPABASE_SERVICE_ROLE_KEY", "test-chat-service-role-key");
+    const requests: string[] = [];
+    vi.stubGlobal("fetch", async (input: RequestInfo | URL) => {
+      const url = String(input);
+      requests.push(url);
+      if (url.includes(encodeURIComponent(CHAT_PAGE_TOKEN_TABLE))) return new Response("[{\"page_id\":\"page-four\",\"status\":\"OFF\"}]", { status: 200, headers: { "content-type": "application/json" } });
+      if (url.includes(encodeURIComponent(CHAT_CUSTOMER_TABLE))) return new Response(JSON.stringify([{ page_id: "page-four", thread_id: "thread-four", chat_link_key: "link-four", message_id: "c-four", message_text: "สวัสดี", occurred_at: "2026-11-26T03:00:00.000Z", order_time_display: "26/11/69 10:00:00", order_number_display: "ORD-FOUR-001", tracking_number: "TH-FOUR-001", drakside_tracking_message: "ข้อความดาร์กไซด์ TH-FOUR-001", facebook_tracking_message: "เลขพัสดุ TH-FOUR-001" }]), { status: 200, headers: { "content-type": "application/json" } });
       return new Response("[]", { status: 200, headers: { "content-type": "application/json" } });
     });
 
     const rows = await fetchChatThreadRows(undefined, "mobile");
-    expect(rows[0]).toMatchObject({ tracking_number: "TH-FOUR-001", drakside_tracking_message: "ข้อความดาร์กไซด์ TH-FOUR-001", tracking_ready: true, tracking_source: "xXx_🧿RDERCONTROL_xXx.tracking_number" });
-    expect(requests.find(url => url.includes(encodeURIComponent("xXx_🧿RDERCONTROL_xXx")))).toContain("drakside_tracking_message");
+    expect(rows[0]).toMatchObject({ page_id: "page-four" });
+    expect(rows[0]).toMatchObject({ tracking_number: "TH-FOUR-001", drakside_tracking_message: "ข้อความดาร์กไซด์ TH-FOUR-001", facebook_tracking_message: "เลขพัสดุ TH-FOUR-001" });
+    expect(requests.some(url => url.includes(encodeURIComponent("xXx_🧿RDERCONTROL_xXx")))).toBe(false);
+    expect(requests.some(url => url.includes(encodeURIComponent(CHAT_PAGE_TOKEN_TABLE)))).toBe(false);
+    expect(requests.every(url => url.startsWith("https://zxmczmgmtbnammtljdls.supabase.co/rest/v1/"))).toBe(true);
   });
 
   it("cannot redirect Chat reads with a legacy credential argument", async () => {
@@ -79,7 +129,7 @@ describe("ChatHub read contract v5", () => {
     });
 
     await fetchChatThreadRows({ url: "https://browser-chat.supabase.co", serviceRoleKey: "browser-chat-key" });
-    expect(requests).toHaveLength(3);
+    expect(requests).toHaveLength(2);
     expect(requests.every(({ url }) => url.startsWith("https://server-chat.supabase.co/rest/v1/"))).toBe(true);
     expect(requests.every(({ init }) => (init?.headers as Record<string, string>).Authorization === "Bearer server-chat-key")).toBe(true);
   });
@@ -94,8 +144,9 @@ describe("ChatHub read contract v5", () => {
     });
 
     await expect(fetchChatMessageRows({ pageId: "page-1", threadId: "thread-1" })).resolves.toEqual([]);
-    expect(requests).toHaveLength(3);
-    for (const request of requests.filter(request => !request.includes(encodeURIComponent(CHAT_PAGE_TOKEN_TABLE)))) {
+    expect(requests).toHaveLength(2);
+    expect(requests.some(request => request.includes(encodeURIComponent(CHAT_PAGE_TOKEN_TABLE)))).toBe(false);
+    for (const request of requests) {
       const url = new URL(request);
       expect(url.pathname).toContain("/rest/v1/");
       expect(url.searchParams.get("page_id")).toBe("eq.page-1");
@@ -162,6 +213,22 @@ describe("ChatHub read contract v5", () => {
     expect(withoutStatus.delivery_status).toBeNull();
   });
 
+  it("keeps the Facebook tracking message when it is the only populated tracking field", () => {
+    const [thread] = mapChatRowsToThreads([{
+      _source_table: "🌠BINARY_xXx_CHAT_HUB",
+      page_id: "page-1",
+      thread_id: "thread-1",
+      speaker: "page",
+      message_text: "ส่งเลขพัสดุแล้ว",
+      facebook_tracking_message: "📌 แจ้งเลขพัสดุ: TH123456789TH",
+      occurred_at: "2026-12-09T10:00:00.000Z",
+    }]);
+
+    expect(thread.facebook_tracking_message).toBe("📌 แจ้งเลขพัสดุ: TH123456789TH");
+    expect(thread.drakside_tracking_message).toBeNull();
+    expect(thread.tracking_number).toBeNull();
+  });
+
   it("uses facebook_name first and never displays the bill customer_name as the room name", () => {
     const [thread] = mapChatRowsToThreads([
       {
@@ -224,6 +291,24 @@ describe("ChatHub read contract v5", () => {
     }]);
 
     expect(threads).toEqual([]);
+  });
+
+  it("uses CHAT_HUB preview text when the per-side message fields are empty", () => {
+    const [thread] = mapChatRowsToThreads([{
+      _source_table: "🌠BINARY_xXx_CHAT_HUB",
+      source_table: CHAT_PAGE_TABLE,
+      speaker: "page",
+      page_id: "page-1",
+      thread_id: "thread-1",
+      preview: "ข้อความล่าสุดจาก preview",
+      customer_message_text: "ข้อความล่าสุดจาก preview",
+      page_message_text: null,
+      message_text: null,
+      has_attachment: false,
+      occurred_at: "2026-12-09T08:37:55.000Z",
+    }]);
+
+    expect(thread.preview).toBe("ข้อความล่าสุดจาก preview");
   });
 
   it("does not create a room from page-only rows", () => {
@@ -339,6 +424,34 @@ describe("ChatHub read contract v5", () => {
     const persistedSameMessage = [{ messageId: "meta-new", text: "👍", direction: "outbound" }];
     expect(reconcileOptimisticMessages(optimistic, previousSameText)).toEqual(optimistic);
     expect(reconcileOptimisticMessages(optimistic, persistedSameMessage)).toEqual([]);
+  });
+
+  it("keeps an unconfirmed optimistic message across another room refresh", () => {
+    const optimistic = [{ id: "optimistic-2", page_id: "page-1", thread_id: "thread-1", messageId: "meta-new", text: "ตอบแล้ว", direction: "outbound" }];
+    const otherRoomSameProviderId = [{ page_id: "page-1", thread_id: "thread-2", messageId: "meta-new", text: "ตอบแล้ว", direction: "outbound" }];
+
+    expect(reconcileOptimisticMessages(optimistic, otherRoomSameProviderId)).toEqual(optimistic);
+  });
+
+  it("reconciles only with a renderable persisted row from the same room and provider id", () => {
+    const optimistic = [{ id: "optimistic-3", page_id: "page-1", thread_id: "thread-1", messageId: "meta-new", text: "ตอบแล้ว", direction: "outbound" }];
+    const persisted = [{ page_id: "page-1", thread_id: "thread-1", messageId: "meta-new", text: "ตอบแล้ว", direction: "outbound" }];
+
+    expect(reconcileOptimisticMessages(optimistic, persisted)).toEqual([]);
+  });
+
+  it("keeps the optimistic bubble while a matching history row has no renderable content", () => {
+    const optimistic = [{ id: "optimistic-4", page_id: "page-1", thread_id: "thread-1", messageId: "meta-new", text: "ตอบแล้ว", direction: "outbound" }];
+    const incompleteHistoryRow = [{ page_id: "page-1", thread_id: "thread-1", messageId: "meta-new", text: "", direction: "outbound" }];
+
+    expect(reconcileOptimisticMessages(optimistic, incompleteHistoryRow)).toEqual(optimistic);
+  });
+
+  it("reconciles a matching image message when its attachment is renderable", () => {
+    const optimistic = [{ id: "optimistic-5", page_id: "page-1", thread_id: "thread-1", messageId: "meta-image", text: "ส่งรูปภาพ", direction: "outbound" }];
+    const persistedImage = [{ page_id: "page-1", thread_id: "thread-1", messageId: "meta-image", direction: "outbound", attachmentsJson: '[{"url":"https://example.com/photo.jpg"}]' }];
+
+    expect(reconcileOptimisticMessages(optimistic, persistedImage)).toEqual([]);
   });
 
   it("uses the per-message text and time for bubbles instead of room snapshots", () => {
@@ -514,6 +627,36 @@ describe("ChatHub read contract v5", () => {
     expect(messages[0].source_lane).toBe("🌌ST_CHAT");
   });
 
+  it("preserves room history when structural sharing merges mapped bubbles after refresh", () => {
+    const initial = mapChatRowsToMessages([
+      {
+        _source_table: CHAT_CUSTOMER_TABLE,
+        page_id: "page-1", thread_id: "thread-1", message_row_id: 101,
+        message_id: "customer-101", speaker: "customer", customer_message_text: "ข้อความก่อนส่ง",
+        occurred_at: "2026-12-12T10:00:00.000Z",
+      },
+    ]);
+    const refreshed = mapChatRowsToMessages([
+      {
+        _source_table: CHAT_CUSTOMER_TABLE,
+        page_id: "page-1", thread_id: "thread-1", message_row_id: 101,
+        message_id: "customer-101", speaker: "customer", customer_message_text: "ข้อความก่อนส่ง",
+        occurred_at: "2026-12-12T10:00:00.000Z",
+      },
+      {
+        _source_table: CHAT_PAGE_TABLE,
+        page_id: "page-1", thread_id: "thread-1", message_row_id: 102,
+        message_id: "page-102", speaker: "page", page_message_text: "ข้อความที่เพิ่งส่ง",
+        occurred_at: "2026-12-12T10:01:00.000Z",
+      },
+    ]);
+
+    const merged = mergeChatHistoryRows(initial, refreshed, 300, "page-1:thread-1");
+
+    expect(merged.map(message => message.text)).toEqual(["ข้อความที่เพิ่งส่ง", "ข้อความก่อนส่ง"]);
+    expect(merged.map(message => message.id)).toEqual(["Pg_Chat⭐BINARY_xXx_STAR:102:page", "Cust_Chat⭐BINARY_xXx_STAR:101:customer"]);
+  });
+
   it("keeps a late-arriving old-time message in history but never replaces the room's newest preview", () => {
     const threads = mapChatRowsToThreads([
       {
@@ -602,14 +745,13 @@ describe("ChatHub read contract v5", () => {
 
     expect(thread.orderSignalCountToday).toBe(0);
   });
-  it("counts a ROOM 03 FOUR SIGNAL original once per chat room without parsing chat messages", () => {
+  it("counts a closed bill from the page message itself, without a ROOM 03 signal row", () => {
+    const closedBill = "✅ ปิดยอดสำเร็จ #BB_ORDER_05\nเลขออเดอร์: 261126-ABCDEF\nเวลาสั่งซื้อ: 26/11/2026 10:00:00\nCOD: 350 บาท\nรายการสินค้า:\nSEVIOS_GREEN x 1";
     const threads = mapChatRowsToThreads([
-      { _source_table: CHAT_CUSTOMER_TABLE, page_id: "page-four", thread_id: "thread-four", message_id: "c1", message_text: "สวัสดี", occurred_at: "2026-11-26T03:00:00.000Z", four_signal_ready: true, four_signal_original: null, four_signal_order_time_display: "26/11/69 10:00:00" },
-      { _source_table: CHAT_PAGE_TABLE, page_id: "page-four", thread_id: "thread-four", message_id: "p1", page_message_text: "ตอบกลับ", occurred_at: "2026-11-26T03:01:00.000Z", four_signal_ready: true, four_signal_original: null, four_signal_order_time_display: "26/11/69 10:00:00" },
-      { _source_table: CHAT_CUSTOMER_TABLE, page_id: "page-old-four", thread_id: "thread-old-four", message_id: "old1", message_text: "ข้อความเก่า", occurred_at: "2026-11-26T03:02:00.000Z", four_signal_ready: true, four_signal_original: null, four_signal_order_time_display: "25/11/69 13:59:00" },
+      { _source_table: CHAT_CUSTOMER_TABLE, page_id: "page-four", thread_id: "thread-four", message_id: "c1", message_text: "สวัสดี", occurred_at: "2026-11-26T03:00:00.000Z" },
+      { _source_table: CHAT_PAGE_TABLE, page_id: "page-four", thread_id: "thread-four", message_id: "p1", page_message_text: closedBill, occurred_at: "2026-11-26T03:01:00.000Z" },
     ], new Date("2026-11-26T03:00:00.000Z"));
-    expect(threads).toHaveLength(2);
-    expect(threads.find(thread => thread.key === "page-four:thread-four")).toMatchObject({ four_signal_ready: true, orderSignalCountToday: 1, orderSignalFormatsToday: { closed: true } });
-    expect(threads.find(thread => thread.key === "page-old-four:thread-old-four")).toMatchObject({ four_signal_ready: true, orderSignalCountToday: 0, orderSignalFormatsToday: { closed: false } });
+    expect(threads).toHaveLength(1);
+    expect(threads[0]).toMatchObject({ orderSignalCountToday: 1, orderSignalFormatsToday: { closed: true } });
   });
 });

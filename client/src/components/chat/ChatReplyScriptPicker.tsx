@@ -44,12 +44,12 @@ export function ChatReplyScriptPicker({
       const api = getSupabase("vault");
       const { data, error: queryError } = await api
         .from("order_deck_customer_scripts")
-        .select("id,title,script_text,stage,situation,situation_tags,product_sku,status,updated_at")
+        .select("id,title,script_text,stage,situation,situation_tags,product_sku,status,sort_order,updated_at")
         .eq("app_key", "ST_STORE_ORDERS")
         .eq("status", "ACTIVE")
         .order("sort_order", { ascending: true })
         .order("updated_at", { ascending: false })
-        .limit(200);
+        .limit(500);
       if (queryError) throw queryError;
       setScripts((data ?? []) as ReplyScriptCard[]);
     } catch (cause) {
@@ -95,7 +95,7 @@ export function ChatReplyScriptPicker({
           <DialogHeader className="pr-8 text-left">
             <DialogTitle className="text-fuchsia-50">เลือกสคริปต์ตอบแชท</DialogTitle>
             <DialogDescription className="text-fuchsia-100/55">
-              แตะสคริปต์เพื่อใส่ในช่องพิมพ์ แล้วตรวจหรือแก้ก่อนกดส่งเอง
+              สคริปต์ ACTIVE จาก Customer Scripts ใน Order Deck · ใส่ในช่องพิมพ์ให้ตรวจเอง
             </DialogDescription>
           </DialogHeader>
           <label className="relative block">
@@ -114,9 +114,10 @@ export function ChatReplyScriptPicker({
                 <LoaderCircle className="h-4 w-4 animate-spin" /> กำลังโหลดสคริปต์…
               </div>
             ) : error ? (
-              <p role="alert" className="rounded-xl border border-rose-300/20 bg-rose-500/[0.07] p-3 text-xs leading-5 text-rose-100">
-                โหลดคลังสคริปต์ไม่สำเร็จ: {error}
-              </p>
+              <div role="alert" className="rounded-xl border border-rose-300/20 bg-rose-500/[0.07] p-3 text-xs leading-5 text-rose-100">
+                <p>โหลดคลัง Customer Scripts ไม่สำเร็จ: {error}</p>
+                <button type="button" className="mt-2 rounded-md border border-rose-200/25 px-2 py-1 hover:bg-rose-200/10" onClick={() => void loadScripts()}>ลองโหลดอีกครั้ง</button>
+              </div>
             ) : visibleScripts.length ? (
               visibleScripts.map((script) => {
                 const title = script.title?.trim() || "ไม่มีชื่อสคริปต์";
@@ -148,9 +149,10 @@ export function ChatReplyScriptPicker({
                 );
               })
             ) : (
-              <p className="rounded-xl border border-fuchsia-300/10 bg-black/15 p-4 text-center text-sm text-fuchsia-100/50">
-                {search.trim() ? "ไม่พบสคริปต์ที่ตรงกัน" : "ยังไม่มีสคริปต์ ACTIVE ที่เลือกได้"}
-              </p>
+              <div className="rounded-xl border border-fuchsia-300/10 bg-black/15 p-4 text-center text-sm text-fuchsia-100/50">
+                <p>{search.trim() ? "ไม่พบสคริปต์ที่ตรงกัน" : "ยังไม่มีสคริปต์ ACTIVE ในคลัง Customer Scripts"}</p>
+                {!search.trim() ? <button type="button" className="mt-2 rounded-md border border-fuchsia-200/20 px-2 py-1 hover:bg-fuchsia-200/10" onClick={() => void loadScripts()}>โหลดจากคลังอีกครั้ง</button> : null}
+              </div>
             )}
           </div>
         </DialogContent>

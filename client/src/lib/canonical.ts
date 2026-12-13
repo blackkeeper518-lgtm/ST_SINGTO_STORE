@@ -14,11 +14,11 @@ import { cacheServerProjectStatus, clearLegacyBrowserSupabaseSettings, createSer
 import { isCurrentBangkokBusinessDay, isTimestampInCurrentBangkokBusinessDay } from "@/lib/business-day";
 import { detectOrderSignal } from "../../../server/order-summary";
 
-export type SupabaseProject = "main" | "tracking" | "parcel" | "vault" | "chat";
+export type SupabaseProject = "main" | "tracking" | "parcel" | "vault" | "chat" | "room5";
 export type SupabaseConfig = { url: string; anonKey: string; orderTable?: string };
 export function getSupabaseConfig(project: SupabaseProject = "main"): SupabaseConfig | null {
   const status = getCachedServerProjectStatus();
-  const configured = project === "vault" ? status?.vault : project === "chat" ? status?.chat : project === "tracking" || project === "parcel" ? status?.trackingParcel : status?.order;
+  const configured = project === "vault" ? status?.vault : project === "room5" ? status?.room5 : project === "chat" ? status?.chat : project === "tracking" || project === "parcel" ? status?.trackingParcel : status?.order;
   return configured ? { url: "server-only", anonKey: "server-only", orderTable: project === "main" ? defaultOrderView() : undefined } : null;
 }
 export function saveSupabaseConfig(config: SupabaseConfig, project: SupabaseProject = "main") {
@@ -98,14 +98,10 @@ function chatAttachmentPayload(row: any) {
     }
     if (typeof value === "object") values.push(value);
   };
-  // Chat tables have existed with several attachment column names over time.
-  // Normalize all of them here so an image row is not discarded before render.
+  // ROOM2 attachment contract: these are the fields emitted by the current
+  // Cust/Pg schema. Do not read legacy snapshot column names here.
   for (const value of [
     row?.attachments_raw,
-    row?.attachments_json,
-    row?.attachments,
-    row?.image_urls,
-    row?.image_url,
     row?.attachment_urls,
     row?.attachment_url,
     row?.sticker_url,
@@ -187,27 +183,27 @@ function writableOrderPatch(patch: Record<string, unknown>): Record<string, unkn
   return next;
 }
 
-// ROOM 01 web projection: only fields rendered, sorted, copied, exported, or
-// used by the order edit/send workflow.
+// ROOM 01 web projection: exact read contract emitted by the n8n send view.
+// Keep this list in lockstep with the view; do not add legacy/product JSON fields.
 const ROOM_01_ORDER_COLUMNS = [
   "upsert_key", "source_table", "express_send_route", "chat_link_key", "threadId",
   "order_date", "order_time", "order_time_display", "page_id", "page_name",
   "order_number", "order_number_display", "cod_amount", "expected_cod",
-  "customer_name", "facebook_name", "phone", "extracted_phone", "sku",
-  "address_display_packer", "final_address_for_bill", "address_fibo_selected_clean",
+  "customer_name", "facebook_name", "phone", "extracted_phone", "order_fibo_product",
+  "display_for_packer", "manus_for_packer", "final_order_qty", "extracted_text_qty", "qty_display_th",
+  "mapping_status", "address_fibo_selected_clean", "final_address_for_bill", "address_display_packer",
   "district", "amphoe", "province", "zipcode", "shipping_carrier", "original",
-  "product_map_primary", "master_sku", "category", "telegram_product_display", "qty_display_th",
   "telegram_message", "telegram_copy_text", "customer_change_summary",
   "customer_quantity_previous", "customer_quantity_current", "telegram_message_web",
   "telegram_change_alert_web", "telegram_change_alert", "pre_save_change_group_key",
   "customer_change_audit_group_key", "delivery_status", "sent_at", "telegram_status",
-  "telegram_sent_at", "audit_flags", "raw_text", "mapping_status", "stock_notice",
+  "telegram_sent_at", "audit_flags", "category", "stock_notice",
   "risk_header_override_active", "risk_header_override"
 ].join(",");
 
 export async function readCanonicalOrders(search = "") {
   const api = getSupabase();
-  if (!api) fail({ message: "ยังไม่ได้ตั้งค่า Supabase ฝั่ง Server: ตรวจสอบสถานะ project ที่ /connect" });
+  if (!api) fail({ message: "ยังไม่ได้ตั้งค่า Supabase ฝั่ง Server: ตรวจสอบสถานะ project ที่ /secret-gallery" });
 
   // n8n owns parsing, mapping, canonical selection and deduplication.
   // The browser reads the explicit ROOM 01 staging view, never a legacy table.
@@ -231,17 +227,16 @@ const ORDER_NOTIFICATION_COLUMNS = [
   "upsert_key",
   "order_number_display",
   "order_number",
-  "final_display_for_packer",
-  "final_product",
   "order_fibo_product",
-  "telegram_product_display",
+  "display_for_packer",
+  "manus_for_packer",
   "order_time_display",
   "order_time",
 ].join(",");
 
 export async function readCanonicalOrderNotifications() {
   const api = getSupabase();
-  if (!api) fail({ message: "ยังไม่ได้ตั้งค่า Supabase ฝั่ง Server: ตรวจสอบสถานะ project ที่ /connect" });
+  if (!api) fail({ message: "ยังไม่ได้ตั้งค่า Supabase ฝั่ง Server: ตรวจสอบสถานะ project ที่ /secret-gallery" });
 
   // A projection/schema mismatch must fail closed; never fall back to select=*.
   const result = await api.from("🌌MULTIVERSE_xXx_NEXUS").select(ORDER_NOTIFICATION_COLUMNS).limit(ORDER_OPERATIONAL_LIMIT);
@@ -253,10 +248,11 @@ export async function readCanonicalOrderNotifications() {
 
 export async function readTelegramDeliveryOrders(search = "", room: "queue" | "today" | "yesterday_after_14" | "sent" = "queue") {
   const api = getSupabase();
-  if (!api) fail({ message: "ยังไม่ได้ตั้งค่า Supabase ฝั่ง Server: ตรวจสอบสถานะ project ที่ /connect" });
+  if (!api) fail({ message: "ยังไม่ได้ตั้งค่า Supabase ฝั่ง Server: ตรวจสอบสถานะ project ที่ /secret-gallery" });
   const { data, error } = await api.from("🌌MULTIVERSE_xXx_NEXUS")
     .select(ROOM_01_ORDER_COLUMNS)
-    .order("order_time_display", { ascending: false })
+    // ให้เหมือนระบบหลัก: ดึงตามฟิลด์กลาง order_time_display แล้วเรียงซ้ำด้วย parser กลางด้านล่าง
+    .order("order_time_display", { ascending: false, nullsFirst: false })
     .limit(ORDER_OPERATIONAL_LIMIT);
   if (error) fail(error);
   const isSent = (row: any) => String(row.delivery_status ?? row.telegram_status ?? "").trim().toUpperCase().replace(/^🔥\s*/, "") === "SENT" || Boolean(String(row.sent_at ?? row.telegram_sent_at ?? "").trim());
@@ -264,13 +260,14 @@ export async function readTelegramDeliveryOrders(search = "", room: "queue" | "t
   const query = search.trim().toLowerCase();
   const orders = (data ?? [])
     .filter((row: any) => room === "sent" ? isSent(row) : room === "today" ? inCurrentSystemDay(row) : room === "yesterday_after_14" ? !inCurrentSystemDay(row) : !isSent(row))
-    .filter((row: any) => !query || JSON.stringify(row).toLowerCase().includes(query));
+    .filter((row: any) => !query || JSON.stringify(row).toLowerCase().includes(query))
+    .sort((a: any, b: any) => orderTimeSortKey(b.order_time_display) - orderTimeSortKey(a.order_time_display));
   return { orders, sourceTable: "🌌MULTIVERSE_xXx_NEXUS", fetchedAt: new Date().toISOString(), room };
 }
 
 export async function readBbAlertRoom(search = "") {
   const api = getSupabase();
-  if (!api) fail({ message: "ยังไม่ได้ตั้งค่า Supabase ฝั่ง Server: ตรวจสอบสถานะ project ที่ /connect" });
+  if (!api) fail({ message: "ยังไม่ได้ตั้งค่า Supabase ฝั่ง Server: ตรวจสอบสถานะ project ที่ /secret-gallery" });
   const { data, error } = await api.from("🌌MULTIVERSE_xXx_NEXUS")
     .select(ROOM_01_ORDER_COLUMNS)
     .order("order_time_display", { ascending: false })
@@ -291,7 +288,7 @@ const BLACKBOX_ROOM_COLUMNS = [
   "order_time_display", "page_id", "page_name", "order_number", "cod_amount", "expected_cod", "final_order_price",
   "customer_name", "phone", "extracted_phone", "phone_status", "recipient_id", "address_display_packer",
   "chat_timeline", "original", "customer_latest_message", "customer_message_text", "page_latest_message", "page_message_text",
-  "for_packer_st_display", "sku", "google_for_packer", "manus_for_packer", "packer_obj",
+  "order_fibo_product", "display_for_packer", "manus_for_packer", "packer_obj",
   "darksideBillDataComplete", "bill_data_complete", "darkside_completeness_status",
   "darkside_missing_reasons", "bill_data_reason", "route_reason_label", "duplicate_count_th",
   "pair_route", "pair_position", "pair_group_size", "target_room", "delivery_status", "sent_at", "telegram_status", "telegram_sent_at"
@@ -299,7 +296,7 @@ const BLACKBOX_ROOM_COLUMNS = [
 
 export async function readBlackboxRoom(search = "") {
   const api = getSupabase();
-  if (!api) fail({ message: "ยังไม่ได้ตั้งค่า Supabase ฝั่ง Server: ตรวจสอบสถานะ project ที่ /connect" });
+  if (!api) fail({ message: "ยังไม่ได้ตั้งค่า Supabase ฝั่ง Server: ตรวจสอบสถานะ project ที่ /secret-gallery" });
   const { data, error } = await api.from("💀THANATOS_xXx_DEATH_NOTE").select(BLACKBOX_ROOM_COLUMNS).order("order_time_display", { ascending: false }).limit(2000);
   if (error) fail(error);
   const query = search.trim().toLowerCase();
@@ -308,7 +305,7 @@ export async function readBlackboxRoom(search = "") {
 
 export async function updateBbOrder(upsertKey: string | number, patch: Record<string, unknown>) {
   const api = getSupabase();
-  if (!api) fail({ message: "ยังไม่ได้ตั้งค่า Supabase ฝั่ง Server: ตรวจสอบสถานะ project ที่ /connect" });
+  if (!api) fail({ message: "ยังไม่ได้ตั้งค่า Supabase ฝั่ง Server: ตรวจสอบสถานะ project ที่ /secret-gallery" });
   const { data, error } = await api.from(defaultOrderView()).update(writableOrderPatch(patch)).eq("upsert_key", String(upsertKey)).select("upsert_key");
   if (error) fail(error);
   if (!data?.length) fail({ message: `ไม่พบออเดอร์ upsert_key=${upsertKey} หรือสิทธิ์ RLS ไม่อนุญาตให้อัปเดต` });
@@ -317,7 +314,7 @@ export async function updateBbOrder(upsertKey: string | number, patch: Record<st
 }
 export async function updateBbOrderByKey(upsertKey: string, patch: Record<string, unknown>, sourceTable: "🗝️HERMES_ARCHIVE" | "🌀SINGULARITY_xXx_EXCHANGE" = "🗝️HERMES_ARCHIVE") {
   const api = getSupabase();
-  if (!api) fail({ message: "ยังไม่ได้ตั้งค่า Supabase ฝั่ง Server: ตรวจสอบสถานะ project ที่ /connect" });
+  if (!api) fail({ message: "ยังไม่ได้ตั้งค่า Supabase ฝั่ง Server: ตรวจสอบสถานะ project ที่ /secret-gallery" });
   const { data, error } = await api.from(sourceTable).update(writableOrderPatch(patch)).eq("upsert_key", upsertKey).select("upsert_key");
   if (error) fail(error);
   if (!data?.length) fail({ message: `ไม่พบออเดอร์ upsert_key=${upsertKey} หรือสิทธิ์ RLS ไม่อนุญาตให้อัปเดต` });
@@ -339,7 +336,7 @@ async function withSentWriteTimeout<T>(request: PromiseLike<T>, timeoutMs = 15_0
 
 export async function markBbOrderSentByKey(upsertKey: string, sourceTable: "🗝️HERMES_ARCHIVE" | "🌀SINGULARITY_xXx_EXCHANGE") {
   const api = getSupabase();
-  if (!api) fail({ message: "ยังไม่ได้ตั้งค่า Supabase ฝั่ง Server: ตรวจสอบสถานะ project ที่ /connect" });
+  if (!api) fail({ message: "ยังไม่ได้ตั้งค่า Supabase ฝั่ง Server: ตรวจสอบสถานะ project ที่ /secret-gallery" });
   const patch = { delivery_status: "SENT", sent_at: new Date().toISOString() };
   const request = api.from(sourceTable)
     .update(patch)
@@ -400,41 +397,24 @@ export async function setInventoryAvailability(input: { productId: number; sku: 
   return { ...input, stockQty: num(data[0].stock_qty) ?? 0, stockStatus: String(data[0].stock_status ?? ""), adminAvailability: data[0].admin_availability ?? null };
 }
 
-// GENESIS stores the first-node Product Master mapping in `sku`; do not request a `master_sku` column.
-const GENESIS_HISTORY_COLUMNS = [
-  "upsert_key", "order_time_display", "order_number", "order_number_display",
-  "page_id", "page_name", "threadId", "customer_name", "facebook_name",
-  "phone", "extracted_phone", "full_address", "final_address_for_bill",
-  "address_display_packer", "addressclean", "province", "zipcode", "sku",
-  "final_product", "final_display_for_packer", "final_order_qty", "extracted_text_qty", "qty_display_th",
-  "orderItems",
-  "product_items_v5",
-  "product_map_sku_list", "product_map_master_sku_list", "customer_product_current", "customer_product_previous",
-  "customer_change_summary", "customer_change_audit_is_current", "customer_change_audit_group_key",
-  "pre_save_change_group_key", "pre_save_change_selected", "customer_change_admin_footer_text",
-  "order_fibo_product", "for_packer_st_display", "manus_for_packer",
-  "google_for_packer", "packer_tag_display", "packer_obj", "telegram_product_display",
-  "telegram_message", "telegram_message_for_send_final", "telegram_change_alert", "original",
-  "cod_amount", "expected_cod", "shipping_carrier", "source_table", "telegram_status",
-  "telegram_sent", "sent_at", "telegram_sent_at"
-].join(",");
+// GENESIS uses the same exact send-view contract as ROOM 01.
+// Do not request legacy product fields such as sku or telegram_product_display.
+const GENESIS_HISTORY_COLUMNS = ROOM_01_ORDER_COLUMNS;
 
-export async function readGenesisOrderHistory(date: string) {
+export async function readGenesisOrderHistory(date?: string) {
   const api = getSupabase();
-  if (!api) fail({ message: "ยังไม่ได้ตั้งค่า Supabase ฝั่ง Server: ตรวจสอบสถานะ project ที่ /connect" });
-  const match = date.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-  if (!match) return { orders: [], total: 0, sourceView: "🌌MULTIVERSE_xXx_NEXUS", fetchedAt: new Date().toISOString() };
-  const { data, error } = await api.from("🌌MULTIVERSE_xXx_NEXUS")
-    .select(ROOM_01_ORDER_COLUMNS)
+  if (!api) fail({ message: "ยังไม่ได้ตั้งค่า Supabase ฝั่ง Server: ตรวจสอบสถานะ project ที่ /secret-gallery" });
+  const { data, error } = await api.from("🌟GENESIS_xXx_HISTORY")
+    .select(GENESIS_HISTORY_COLUMNS)
     .order("order_time_display", { ascending: false })
     .limit(ORDER_OPERATIONAL_LIMIT);
   if (error) fail(error);
-  const shortThaiYear = String(Number(match[1]) - 1957).padStart(2, "0");
-  const prefixes = new Set([date, `${match[3]}/${match[2]}/${match[1]}`, `${match[3]}/${match[2]}/${String(Number(match[1]) + 543)}`, `${match[3]}/${match[2]}/${shortThaiYear}`]);
   const isSent = (row: any) => String(row.delivery_status ?? row.telegram_status ?? "").trim().toUpperCase().replace(/^🔥\s*/, "") === "SENT"
     || Boolean(String(row.sent_at ?? row.telegram_sent_at ?? "").trim());
-  const orders = (data ?? []).filter((row: any) => isSent(row) && Array.from(prefixes).some(prefix => String(row.order_time_display ?? "").startsWith(prefix)));
-  return { orders, total: orders.length, sourceView: "🌌MULTIVERSE_xXx_NEXUS", fetchedAt: new Date().toISOString() };
+  const match = date?.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  const prefixes = match ? new Set([date!, `${match[3]}/${match[2]}/${match[1]}`, `${match[3]}/${match[2]}/${String(Number(match[1]) + 543)}`, `${match[3]}/${match[2]}/${String(Number(match[1]) - 1957).padStart(2, "0")}`]) : null;
+  const orders = (data ?? []).filter((row: any) => isSent(row) && (!prefixes || Array.from(prefixes).some(prefix => String(row.order_time_display ?? "").startsWith(prefix))));
+  return { orders, total: orders.length, sourceView: "🌟GENESIS_xXx_HISTORY", fetchedAt: new Date().toISOString() };
 }
 
 export async function readDailyTrackingHistory(date: string) {
@@ -461,7 +441,7 @@ export async function readDailyTrackingHistory(date: string) {
 }
 export async function readTelegramSentHistory(search = "") {
   const api = getSupabase();
-  if (!api) fail({ message: "ยังไม่ได้ตั้งค่า Supabase ฝั่ง Server: ตรวจสอบสถานะ project ที่ /connect" });
+  if (!api) fail({ message: "ยังไม่ได้ตั้งค่า Supabase ฝั่ง Server: ตรวจสอบสถานะ project ที่ /secret-gallery" });
   const { data, error } = await api.from("🌌MULTIVERSE_xXx_NEXUS")
     .select(ROOM_01_ORDER_COLUMNS)
     .order("order_time_display", { ascending: false })
@@ -475,7 +455,7 @@ export async function readTelegramSentHistory(search = "") {
 
 export async function readGenesisStockPreviewHistory() {
   const api = getSupabase();
-  if (!api) fail({ message: "ยังไม่ได้ตั้งค่า Supabase ฝั่ง Server: ตรวจสอบสถานะ project ที่ /connect" });
+  if (!api) fail({ message: "ยังไม่ได้ตั้งค่า Supabase ฝั่ง Server: ตรวจสอบสถานะ project ที่ /secret-gallery" });
 
   const columns = [
     "upsert_key", "order_time_display", "order_number", "order_number_display", "sku",
@@ -602,51 +582,41 @@ function normalizeChatReadRows(sourceRows: any[]) {
   const normalizeOne = (row: any, speaker: "customer" | "page" | "system", text: unknown, occurredOverride?: unknown) => {
     const isPageSpeaker = speaker === "page";
     const threadId = String(row.thread_id ?? row.threadId ?? "").trim();
-    const speakerTime = speaker === "page" ? row.page_message_time_th : row.customer_message_time_th;
     return {
       ...row,
-      _bubble_id: `${String(row._source_table ?? "chat")}:${String(row.id ?? row.message_row_id ?? row.message_id ?? row.dedupe_key ?? `${threadId}:${row.occurred_at ?? row.time ?? ""}`)}:${speaker}`,
+      _bubble_id: `${String(row._source_table ?? "chat")}:${String(row.id ?? row.message_row_id ?? row.message_id ?? row.dedupe_key ?? `${threadId}:${row.occurred_at ?? ""}`)}:${speaker}`,
       _speaker: speaker,
       _side: isPageSpeaker ? "right" : "left",
       _name: isPageSpeaker ? row.page_name : row.facebook_name,
       _text: asText(text).trim(),
       _thread: threadId,
-      _occurred: occurredOverride || row.occurred_at || row.time || speakerTime || row.time_th,
-      time_th: speakerTime || row.time_th || null,
+      _occurred: occurredOverride ?? row.occurred_at ?? null,
+      time_th: row.time_th ?? null,
       _hasAttachment: hasChatAttachment(row),
     };
   };
 
   return sourceRowsDeduped.flatMap(row => {
-    const hasPerMessageText = [row.message_text, row.customer_message_text, row.page_message_text, row.text, row.message]
-      .some(value => asText(value).trim());
-    // Legacy n8n snapshots can contain only the last message from either or both sides.
-    // Expand each populated side so a customer message is not lost when the Pg row is read.
-    if (row._source_table === "Pg_Chat⭐BINARY_xXx_STAR" && !hasPerMessageText) {
+    // Compatibility adapter only: current server selects never request these
+    // legacy fields, but old tests/ROOM integrations may still pass snapshots.
+    if (row._source_table === "Pg_Chat⭐BINARY_xXx_STAR" && ![row.preview, row.customer_message_text, row.page_message_text].some(value => asText(value).trim())) {
       const customerLatest = asText(row.customer_latest_message).trim();
       const pageLatest = asText(row.page_latest_message).trim();
       if (customerLatest || pageLatest) {
         const snapshotId = `${String(row._source_table ?? "chat")}:${String(row.id ?? row.message_row_id ?? row.message_id ?? row.dedupe_key ?? row.thread_id ?? "chat")}`;
-        const bubbles = [];
-        if (customerLatest) bubbles.push({
-          ...normalizeOne(row, "customer", customerLatest, row.customer_message_time_th || row.occurred_at || row.time),
-          _bubble_id: `${snapshotId}:customer_latest`,
-        });
-        if (pageLatest) bubbles.push({
-          ...normalizeOne(row, "page", pageLatest, row.page_message_time_th || row.occurred_at || row.time),
-          _bubble_id: `${snapshotId}:page_latest`,
-        });
-        return bubbles;
+        return [
+          ...(customerLatest ? [{ ...normalizeOne(row, "customer", customerLatest), _bubble_id: `${snapshotId}:customer_latest` }] : []),
+          ...(pageLatest ? [{ ...normalizeOne(row, "page", pageLatest), _bubble_id: `${snapshotId}:page_latest` }] : []),
+        ];
       }
     }
-
     const speaker = speakerFor(row);
     const isPage = speaker === "page";
     const text = speaker === "system"
-      ? row.message_text || row.customer_message_text || row.page_message_text || row.text || row.message
+      ? row.message_text || row.customer_message_text || row.page_message_text || row.preview || row.text || row.message
       : isPage
-        ? row.page_message_text || row.message_text || row.page_latest_message || row.text || row.message
-        : row.customer_message_text || row.message_text || row.text || row.message;
+        ? row.page_message_text || row.message_text || row.preview || row.page_latest_message || row.text || row.message
+        : row.customer_message_text || row.message_text || row.preview || row.text || row.message;
     if (!asText(text).trim() && !hasChatAttachment(row)) return [];
     return [normalizeOne(row, speaker, text)];
   }).sort((a, b) => {
@@ -685,7 +655,7 @@ function chatCustomerNameCandidate(row: any) {
 }
 function canonicalChatLinkKey(row: any) {
   const pageId = String(row?.page_id ?? "").trim();
-  const threadId = String(row?.thread_id ?? row?.threadId ?? "").trim();
+  const threadId = String(row?.thread_id ?? "").trim();
   const value = String(row?.chat_link_key ?? "").trim();
   return /^\d+_t_\d+$/.test(value) ? value : (pageId && threadId ? `${pageId}_t_${threadId}` : value || null);
 }
@@ -699,7 +669,7 @@ function chatOrderRow(row: any) {
     customer_name: row.customer_name || row.facebook_name || "",
     phone: row.phone || row.extracted_phone || "",
     full_address: row.full_address || row.final_address_for_bill || row.address_display_packer || "",
-    lab_product_display_text: row.final_display_for_packer || row.final_product || row.manus_for_packer || row.telegram_product_display || "",
+    lab_product_display_text: row.order_fibo_product || row.display_for_packer || row.manus_for_packer || "",
   };
 }
 export function mapChatRowsToThreads(sourceRows: any[], now = new Date()) {
@@ -720,7 +690,8 @@ export function mapChatRowsToThreads(sourceRows: any[], now = new Date()) {
       timeSlotLabel: String(row.time_slot_label ?? "").trim() || null,
       customerId: row.customer_id || row.recipient_id || null, customerPhone: row.phone || null, pageName: row.page_name || "ไม่ระบุเพจ",
       customerName: nameCandidate?.value || "", profilePictureUrl: row.profile_picture_url || null, _customerNamePriority: nameCandidate?.priority ?? -1,
-      latestAt: row._occurred || row.occurred_at || null,
+      latestAt: row._occurred ?? null,
+      message_time_display: row.message_time_display ?? null,
       _latestSortAtMs: chatDateMs(row._occurred),
       _latestSortRowId: chatRowSequence(row),
       preview: row._text || (row._hasAttachment ? "[ไฟล์แนบ]" : ""), unread: false, messageCount: 0,
@@ -739,16 +710,13 @@ export function mapChatRowsToThreads(sourceRows: any[], now = new Date()) {
       facebook_name: row.facebook_name || null, manus_for_packer: row.manus_for_packer || null,
       parcel_status_emoji: row.parcel_status_emoji || null,
       delivery_status: row.delivery_status || null,
+      facebook_tracking_status: row.facebook_tracking_status || null,
       telegram_status: row.telegram_status || null,
       telegram_sent_at: row.telegram_sent_at || null,
       order_status_source: row.order_status_source || null,
       tracking_ready: row.tracking_ready === true,
       tracking_source: row.tracking_source || null,
       tracking_validated_at: row.tracking_validated_at || null,
-      four_signal_ready: row.four_signal_ready === true,
-      four_signal_original: row.four_signal_original || null,
-      four_signal_source: row.four_signal_source || null,
-      four_signal_order_time_display: row.four_signal_order_time_display || null,
       orderTodayActive: false,
       trackingAgeMs: null,
       _trackingSourceTimeMs: null,
@@ -756,7 +724,7 @@ export function mapChatRowsToThreads(sourceRows: any[], now = new Date()) {
     if (isChatRowNewer(row, current._latestSortAtMs, current._latestSortRowId)) {
       current._latestSortAtMs = chatDateMs(row._occurred);
       current._latestSortRowId = chatRowSequence(row);
-      current.latestAt = row._occurred || row.occurred_at || current.latestAt;
+      current.latestAt = row._occurred ?? current.latestAt;
       current.preview = row._text || (row._hasAttachment ? "[ไฟล์แนบ]" : current.preview);
     }
     if (String(row.time_slot_label ?? "").trim()) current.timeSlotLabel = String(row.time_slot_label).trim();
@@ -788,7 +756,7 @@ export function mapChatRowsToThreads(sourceRows: any[], now = new Date()) {
     for (const [source, target] of [
       ["pager_message_time_th", "pagerMessageTimeTh"], ["upsert_key", "upsert_key"], ["order_number", "order_number"],
       ["order_number_display", "order_number_display"], ["currentThreadTotalBills", "currentThreadTotalBills"], ["order_time", "order_time"], ["order_time_display", "order_time_display"],
-      ["cod_amount", "cod_amount"], ["facebook_name", "facebook_name"], ["manus_for_packer", "manus_for_packer"],
+      ["message_time_display", "message_time_display"], ["cod_amount", "cod_amount"], ["facebook_name", "facebook_name"], ["manus_for_packer", "manus_for_packer"],
       ["parcel_status_emoji", "parcel_status_emoji"], ["phone", "phone"],
       ["delivery_status", "delivery_status"], ["sent_at", "sent_at"],
       ["telegram_status", "telegram_status"], ["telegram_sent_at", "telegram_sent_at"],
@@ -800,15 +768,7 @@ export function mapChatRowsToThreads(sourceRows: any[], now = new Date()) {
         if (value === true) current.tracking_ready = true;
         continue;
       }
-      if (source === "four_signal_ready") {
-        if (value === true) current.four_signal_ready = true;
-        continue;
-      }
       if (value != null && String(value).trim()) current[target] = value;
-    }
-    if (row.four_signal_ready === true && isCurrentBangkokBusinessDay(row.four_signal_order_time_display || row.order_time_display, now)) {
-      current.orderSignalCountToday = 1;
-      current.orderSignalFormatsToday.closed = true;
     }
     current.messageCount += 1;
     if (row._speaker === "customer" && (row._text || row._hasAttachment)) {
@@ -820,14 +780,14 @@ export function mapChatRowsToThreads(sourceRows: any[], now = new Date()) {
         current.latestCustomerMessage = row._text || "[ไฟล์แนบ]";
         current.latestCustomerMessageId = row.message_id || row.dedupe_key || null;
         current.customerLatestMessage = row._text || "[ไฟล์แนบ]";
-        current.customerMessageTimeTh = row.time_th || row.message_time_display || null;
+        current.customerMessageTimeTh = row.customer_message_time_th ?? null;
       }
     } else if (row._speaker === "page" && (row._text || row._hasAttachment)) {
       if (isChatRowNewer(row, current._latestPageAtMs, current._latestPageRowId)) {
         current._latestPageAtMs = chatDateMs(row._occurred);
         current._latestPageRowId = chatRowSequence(row);
         current.pageLatestMessage = row._text || "[ไฟล์แนบ]";
-        current.pageMessageTimeTh = row.time_th || row.message_time_display || null;
+        current.pageMessageTimeTh = row.page_message_time_th ?? null;
       }
     }
     const timelineSpeakerLabel = row._speaker === "page" ? "[เพจ]" : row._speaker === "system" ? "[ระบบ]" : "[ลูกค้า]";
@@ -837,7 +797,9 @@ export function mapChatRowsToThreads(sourceRows: any[], now = new Date()) {
     // the current order. order_time_display is the primary clock for choosing
     // the newest parcel candidate, with tracking timestamps as a fallback.
     const trackingNumber = String(row.tracking_number ?? "").trim();
-    if (trackingNumber) {
+    const darksideTrackingMessage = String(row.drakside_tracking_message ?? "").trim();
+    const facebookTrackingMessage = String(row.facebook_tracking_message ?? "").trim();
+    if (trackingNumber || darksideTrackingMessage || facebookTrackingMessage) {
       const trackingSourceTime = [
         row.order_time_display, row.tracking_created_at, row.tracking_number_created_at,
         row.tracking_time, row.tracking_at, row.tracking_sent_at,
@@ -847,7 +809,7 @@ export function mapChatRowsToThreads(sourceRows: any[], now = new Date()) {
       const isNewerTracking = currentTrackingTime === null
         || (trackingSourceTime !== null && trackingSourceTime >= currentTrackingTime);
       if (isNewerTracking) {
-        for (const field of ["tracking_number", "facebook_tracking_message", "drakside_tracking_message", "tracking_created_at", "tracking_number_created_at", "tracking_time", "tracking_at", "tracking_sent_at", "facebook_tracking_sent_at", "sent_at", "pickup_date", "delivery_status", "shipping_carrier", "source_lane"]) {
+        for (const field of ["tracking_number", "facebook_tracking_message", "drakside_tracking_message", "tracking_created_at", "tracking_number_created_at", "tracking_time", "tracking_at", "tracking_sent_at", "facebook_tracking_sent_at", "sent_at", "pickup_date", "delivery_status", "facebook_tracking_status", "parcel_status_emoji", "shipping_carrier", "source_lane"]) {
           current[field] = row[field] ?? null;
         }
         current._trackingSourceTimeMs = trackingSourceTime;
@@ -890,7 +852,8 @@ export function mapChatRowsToThreads(sourceRows: any[], now = new Date()) {
 
     map.set(key, current);
   }
-  return Array.from(map.values()).filter(thread => customerThreadKeys.has(thread.key)).map(({ _customerNamePriority, _searchTokens, _latestSortAtMs, _latestSortRowId, _latestCustomerAtMs, _latestCustomerRowId, _latestPageAtMs, _latestPageRowId, _trackingSourceTimeMs, ...thread }) => {
+  const isChatHubSnapshot = rows.some(row => row._source_table === "🌠BINARY_xXx_CHAT_HUB");
+  return Array.from(map.values()).filter(thread => isChatHubSnapshot || customerThreadKeys.has(thread.key)).map(({ _customerNamePriority, _searchTokens, _latestSortAtMs, _latestSortRowId, _latestCustomerAtMs, _latestCustomerRowId, _latestPageAtMs, _latestPageRowId, _trackingSourceTimeMs, ...thread }) => {
     // If the newest order in this room is newer than the parcel candidate, do
     // not expose the old parcel to the compose button. It is safer to require a
     // fresh mapping than to risk staging/sending a previous customer's number.
@@ -916,12 +879,25 @@ export function mapChatRowsToMessages(sourceRows: any[]) {
   return normalizeChatReadRows(sourceRows).map((row: any) => ({
     // บางโต๊ะแชทไม่มี id ของแถว; ห้ามปล่อย undefined ซ้ำทุก bubble
     id: row._bubble_id ?? row.id ?? row.message_id ?? row.dedupe_key ?? `${row._thread}:${row._occurred}:${row._speaker}:${row._text}`,
+    // Keep canonical read metadata so React Query structural sharing can merge
+    // mapped bubbles by room and source-row identity after a refetch.
+    page_id: row.page_id,
+    thread_id: row._thread,
+    _source_table: row._source_table ?? row.source_table,
+    message_row_id: row.message_row_id,
+    message_id: row.message_id,
+    dedupe_key: row.dedupe_key,
+    speaker: row._speaker,
+    occurred_at: row._occurred,
+    time: row.time ?? null,
     text: row._text,
     message_text: row._text,
     customer_message_text: row.customer_message_text,
     page_message_text: row.page_message_text,
     direction: row._speaker === "page" ? "outbound" : "inbound",
     senderType: row._speaker,
+    sourceTable: row._source_table ?? row.source_table,
+    messageRowId: row.message_row_id,
     source_lane: row.source_lane,
     senderName: row._name,
     side: row._side,
@@ -929,25 +905,46 @@ export function mapChatRowsToMessages(sourceRows: any[]) {
     messageId: row.message_id,
     dedupeKey: row.dedupe_key,
     isSent: row.is_sent,
-    messageTimeDisplay: row.message_time_display,
-    timeTh: row.time_th,
+    // Display-only timestamp: Facebook-style; never use this field for sorting.
+    messageTimeDisplay: row.message_time_display ?? null,
+    timeTh: row.time_th ?? null,
     customerLatestMessage: row._speaker === "customer" ? row._text : null,
-    customerMessageTimeTh: row._speaker === "customer" ? row.time_th : null,
+    customerMessageTimeTh: row._speaker === "customer" ? row.customer_message_time_th ?? null : null,
     pageLatestMessage: row._speaker === "page" ? row._text : null,
-    pageMessageTimeTh: row._speaker === "page" ? row.time_th : null,
+    pageMessageTimeTh: row._speaker === "page" ? row.page_message_time_th ?? null : null,
     attachmentsJson: chatAttachmentPayload(row),
     imageUrls: extractChatImageUrls(chatAttachmentPayload(row)),
   }));
 }
 export function reconcileOptimisticMessages(optimistic: any[], persisted: any[]) {
-  const persistedIds = new Set(persisted
-    .filter(message => message.direction === "outbound")
-    .map(message => String(message.messageId ?? "").trim())
-    .filter(Boolean));
-  if (!persistedIds.size) return optimistic;
+  const persistedMessages = persisted
+    .filter(message => {
+      if (message.direction !== "outbound") return false;
+      const visibleText = [message.text, message.message_text, message.page_message_text, message.customer_message_text]
+        .some(value => String(value ?? "").trim());
+      const imageUrls = Array.isArray(message.imageUrls)
+        ? message.imageUrls
+        : extractChatImageUrls(message.attachmentsJson ?? message.attachment_urls ?? message.attachment_url);
+      return visibleText || imageUrls.length > 0;
+    })
+    .map(message => ({
+      id: String(message.messageId ?? "").trim(),
+      pageId: String(message.page_id ?? "").trim(),
+      threadId: String(message.thread_id ?? "").trim(),
+    }))
+    .filter(message => message.id);
+  if (!persistedMessages.length) return optimistic;
   const remaining = optimistic.filter(message => {
     const messageId = String(message.messageId ?? "").trim();
-    return !messageId || !persistedIds.has(messageId);
+    if (!messageId) return true;
+    const pageId = String(message.page_id ?? "").trim();
+    const threadId = String(message.thread_id ?? "").trim();
+    return !persistedMessages.some(persistedMessage => {
+      if (persistedMessage.id !== messageId) return false;
+      if (pageId && persistedMessage.pageId && pageId !== persistedMessage.pageId) return false;
+      if (threadId && persistedMessage.threadId && threadId !== persistedMessage.threadId) return false;
+      return true;
+    });
   });
   return remaining.length === optimistic.length ? optimistic : remaining;
 }

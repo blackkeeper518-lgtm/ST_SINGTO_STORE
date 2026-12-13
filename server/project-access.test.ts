@@ -22,6 +22,7 @@ describe("server-side Supabase project routing", () => {
     expect(canStaffExecuteProjectQuery({ project: "main", table: "🛒product_master", method: "GET", params: { select: "emoji,master_sku,th_name,name_standard,brand,variant,unit_price,alias,status", limit: "500" } })).toBe(true);
     expect(canStaffExecuteProjectQuery({ project: "tracking", table: "thailand_address_master", method: "GET", params: { select: "district,amphoe,province,zipcode", limit: "100" } })).toBe(true);
     expect(canStaffExecuteProjectQuery({ project: "vault", table: "sales_script_cards", method: "GET", params: { select: "id,title,script_text,blocks_json", limit: "500" } })).toBe(true);
+    expect(canStaffExecuteProjectQuery({ project: "vault", table: "order_deck_customer_scripts", method: "GET", params: { select: "id,title,script_text,stage,situation,situation_tags,product_sku,status,sort_order,updated_at", app_key: "eq.ST_STORE_ORDERS", status: "eq.ACTIVE", limit: "500", offset: "0" } })).toBe(true);
     expect(canStaffExecuteProjectQuery({ project: "main", table: "🌍GALACTIC_GATEWAY_TOKEN", method: "GET", params: { select: "*", limit: "500" } })).toBe(false);
     expect(canStaffExecuteProjectQuery({ project: "vault", table: "sales_script_cards", method: "PATCH", params: { select: "id,title", limit: "1" } })).toBe(false);
     expect(canStaffExecuteProjectQuery({ project: "main", table: "🛒product_master", method: "GET", params: { select: "*", limit: "500" } })).toBe(false);
@@ -37,7 +38,7 @@ describe("server-side Supabase project routing", () => {
 
   it("reports readiness only from server environment configuration", () => {
     configureProjects();
-    expect(getServerProjectStatus()).toEqual({ order: true, trackingParcel: true, vault: true, chat: true });
+    expect(getServerProjectStatus()).toEqual({ order: true, trackingParcel: true, vault: true, room5: false, chat: true });
   });
 
   it("routes ORDER, TRACKING/PARCEL, VAULT and CHAT to their mapped project servers", async () => {

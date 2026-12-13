@@ -28,12 +28,12 @@ export const projectApi = createTRPCProxyClient<AppRouter>({
     transformer: superjson as any,
     headers: requestHeaders,
     fetch(input, init) {
-      return globalThis.fetch(input, { ...init, credentials: "include" });
+      return globalThis.fetch(input, { ...init, credentials: "include", cache: "no-store" });
     },
   })],
 });
 
-export type ServerSupabaseProject = "main" | "tracking" | "parcel" | "vault" | "chat";
+export type ServerSupabaseProject = "main" | "tracking" | "parcel" | "vault" | "chat" | "room5";
 type QueryMethod = "GET" | "HEAD" | "POST" | "PATCH" | "DELETE";
 type QueryResult<T = any> = { data: T; error: null | { message: string; code?: string }; count: number | null };
 
@@ -222,7 +222,7 @@ export function createServerSupabaseClient(project: ServerSupabaseProject) {
   };
 }
 
-export type ServerProjectStatus = { order: boolean; trackingParcel: boolean; vault: boolean; chat: boolean };
+export type ServerProjectStatus = { order: boolean; trackingParcel: boolean; vault: boolean; room5: boolean; chat: boolean };
 let projectStatusCache: ServerProjectStatus | null = null;
 export function cacheServerProjectStatus(status: ServerProjectStatus) { projectStatusCache = status; }
 export function getCachedServerProjectStatus() { return projectStatusCache; }

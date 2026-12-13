@@ -1,8 +1,11 @@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { RiskHeaderOverride } from "@/components/RiskHeaderOverride";
+import { Room1Header } from "@/components/Room1Header";
 import { Input } from "@/components/ui/input";
 import { readGenesisOrderHistory } from "@/lib/canonical";
+import { historyProductDisplay } from "@/lib/history-product";
 import { Archive, ExternalLink, RefreshCw, Search, Sparkles } from "lucide-react";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -18,13 +21,8 @@ function text(value: unknown): string {
   return value == null ? "" : String(value).trim();
 }
 
-// FOUR_SEND_BILL_BUILDER already returns the final display string. Do not
-// append qty_display_th here: that would turn "x 1 คอต" into a second quantity.
 function productDisplay(order: Record<string, unknown>): string {
-  return text(order.telegram_product_display)
-    || text(order.product_map_primary)
-    || text(order.sku)
-    || "ไม่มีข้อมูลสินค้าใน ROOM 01";
+  return historyProductDisplay(order);
 }
 
 function billAddress(order: Record<string, unknown>): string {
@@ -35,7 +33,7 @@ function billAddress(order: Record<string, unknown>): string {
 }
 
 function billHeader(order: Record<string, unknown>): string {
-  const message = text(order.telegram_message_web);
+  const message = text(order.telegram_message);
   return message.split("\n").map((line) => line.trim()).find(Boolean) || "";
 }
 
@@ -66,33 +64,25 @@ export default function OrderHistory() {
     : allOrders;
   const codTotal = orders.reduce((sum: number, order: any) => sum + (Number(order.cod_amount) || 0), 0);
 
-  return <div className="st-runtime-room order-history-runtime-room mx-auto min-h-[calc(100vh-2rem)] w-full max-w-[1280px] space-y-5 bg-transparent p-2 text-white sm:p-4 lg:p-6">
-    <header className="relative overflow-hidden rounded-3xl border border-fuchsia-400/25 bg-[radial-gradient(ellipse_at_top_left,_rgba(168,85,247,0.20),_transparent_50%),linear-gradient(120deg,_#120d28,_#09091a)] p-5 shadow-[0_0_18px_rgba(168,85,247,.18),0_0_42px_rgba(34,211,238,.08)] sm:p-6">
-      <div className="pointer-events-none absolute -right-8 -top-10 h-40 w-40 rounded-full bg-fuchsia-500/10 blur-3xl" />
-      <div className="relative flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.24em] text-cyan-200"><Archive className="h-4 w-4" /> ROOM 01 · SENT HISTORY <Sparkles className="h-3.5 w-3.5 text-fuchsia-300" /></div>
-          <h1 className="mt-3 text-2xl font-semibold sm:text-3xl">คลังบิลส่งแล้ว</h1>
-          <p className="mt-2 max-w-2xl text-sm leading-6 text-violet-100/65">อ่านจาก ROOM 01 canonical view · ใช้ order_time_display เป็นเวลาออเดอร์</p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Input aria-label="เลือกวันที่ออเดอร์" type="date" value={date} onChange={(event) => setDate(event.target.value)} className="w-40 border-cyan-300/25 bg-[#09091a]/80 text-white [color-scheme:dark]" />
-          <Button variant="outline" onClick={() => void query.refetch()} className="border-fuchsia-300/30 bg-fuchsia-400/10 text-fuchsia-100 hover:bg-fuchsia-400/20">
-            <RefreshCw className={`mr-2 h-4 w-4 ${query.isFetching ? "animate-spin" : ""}`} />รีเฟรช
-          </Button>
-        </div>
-      </div>
-      <div className="relative mt-5 flex max-w-2xl items-center gap-2 rounded-2xl border border-cyan-300/20 bg-black/20 px-3">
-        <Search className="h-4 w-4 shrink-0 text-cyan-200/70" />
-        <Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="ค้นหาเลขออเดอร์ / ชื่อลูกค้า / เบอร์ / สินค้า / ที่อยู่" className="border-0 bg-transparent text-white placeholder:text-violet-100/35 focus-visible:ring-0" />
-      </div>
-    </header>
+  return <div className="cosmic-stage order-control-room order-visual-scope st-runtime-room order-history-runtime-room min-h-full w-full space-y-3 bg-transparent p-2 text-white sm:p-3 lg:p-4">
+    <Room1Header
+      room="ROOM 01 · SENT HISTORY"
+      kicker="ROOM 01 · SENT HISTORY ·"
+      title={<>คลังบิล <span className="text-cyan-300">✦</span> ส่งแล้ว</>}
+      subtitle="อ่านจาก ROOM 01 canonical view · ใช้ order_time_display เป็นเวลาออเดอร์"
+      statusLabel="LIVE · SENT ARCHIVE"
+      metaLabel="CANONICAL VIEW · BILL ARCHIVE"
+      contextText="บิลที่ส่งแล้ว · ตรวจย้อนหลังตามวันที่ · ใช้ order_time_display เป็นเวลาออเดอร์ · "
+      guideHref="/system-manual#room-01"
+      actions={<><Input aria-label="เลือกวันที่ออเดอร์" type="date" value={date} onChange={(event) => setDate(event.target.value)} className="w-40 border-cyan-300/25 bg-[#09091a]/80 text-white [color-scheme:dark]" /><Button variant="outline" onClick={() => void query.refetch()} className="border-fuchsia-300/30 bg-fuchsia-400/10 text-fuchsia-100 hover:bg-fuchsia-400/20"><RefreshCw className={`mr-2 h-4 w-4 ${query.isFetching ? "animate-spin" : ""}`} />รีเฟรช</Button></>}
+      toolbar={<div className="flex items-center gap-2 rounded-2xl border border-cyan-300/20 bg-black/20 px-3"><Search className="h-4 w-4 shrink-0 text-cyan-200/70" /><Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="ค้นหาเลขออเดอร์ / ชื่อลูกค้า / เบอร์ / สินค้า / ที่อยู่" className="border-0 bg-transparent text-white placeholder:text-violet-100/35 focus-visible:ring-0" /></div>}
+      kpis={query.data ? [
+        { label: "บิลส่งแล้ว · วันที่เลือก", value: allOrders.length.toLocaleString("th-TH"), suffix: "รายการในวันที่เลือก", tone: "cyan" },
+        { label: "รายการที่ค้นเจอ", value: orders.length.toLocaleString("th-TH"), suffix: "ผลลัพธ์หลังค้นหา", tone: "fuchsia" },
+        { label: "ยอด COD ในผลลัพธ์", value: `${codTotal.toLocaleString("th-TH")} ฿`, suffix: "รวมจากบิลที่เห็น", tone: "violet" },
+      ] : undefined}
+    />
 
-    <div className="grid gap-3 sm:grid-cols-3">
-      <Stat label="บิลส่งแล้ว · วันที่เลือก" value={allOrders.length.toLocaleString("th-TH")} tone="text-cyan-200" />
-      <Stat label="รายการที่ค้นเจอ" value={orders.length.toLocaleString("th-TH")} tone="text-fuchsia-200" />
-      <Stat label="ยอด COD ในผลลัพธ์" value={`${codTotal.toLocaleString("th-TH")} ฿`} tone="text-violet-100" />
-    </div>
 
     {query.isError ? <Card className="rounded-2xl border-rose-400/30 bg-rose-950/20"><CardContent className="p-5 text-sm text-rose-100">
       <p className="font-semibold">อ่านประวัติ ROOM 01 ไม่สำเร็จ</p>
@@ -115,7 +105,7 @@ export default function OrderHistory() {
             </thead>
             <tbody>
               {orders.map((order: any) => <tr key={order.upsert_key || order.id} className="border-b border-violet-200/[0.06] align-top transition-colors hover:bg-cyan-300/[0.035]">
-                <td className="p-3"><p className="font-semibold text-cyan-100">{order.order_number || "—"}</p><p className="mt-1 font-mono text-[10px] text-violet-100/40">{order.upsert_key || ""}</p><Badge className="mt-2 border-orange-300/25 bg-orange-400/10 text-orange-200">🔥SENT</Badge></td>
+                <td className="p-3"><p className="font-semibold text-cyan-100">{order.order_number || "—"}</p><p className="mt-1 font-mono text-[10px] text-violet-100/40">{order.upsert_key || ""}</p><Badge className="mt-2 border-orange-300/25 bg-orange-400/10 text-orange-200">🔥SENT</Badge><RiskHeaderOverride active={order.risk_header_override_active} value={order.risk_header_override} compact /></td>
                 <td className="p-3"><p className="font-medium text-white">{order.customer_name || "ไม่ระบุชื่อ"}</p><p className="mt-1 text-cyan-100/65">{order.phone || "ไม่ระบุเบอร์"}</p><p className="mt-1 max-w-xs whitespace-pre-wrap text-violet-100/50">{billAddress(order)}</p></td>
                 <td className="max-w-xs whitespace-pre-wrap p-3 text-violet-50/80">{billHeader(order) ? <p className="mb-2 font-semibold text-cyan-100/85">{billHeader(order)}</p> : null}<p>{productDisplay(order)}</p>{changeLabel(order) ? <p className="mt-2 text-[11px] text-fuchsia-200/75">{changeLabel(order)}</p> : null}</td>
                 <td className="p-3"><Badge className="border-fuchsia-300/20 bg-fuchsia-400/10 text-fuchsia-100">{Number(order.cod_amount ?? 0).toLocaleString("th-TH")} บาท</Badge></td>

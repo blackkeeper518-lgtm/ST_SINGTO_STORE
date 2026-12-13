@@ -13,6 +13,7 @@ import MappingDashboard from "./pages/MappingDashboard";
 import OrderBuckets from "./pages/OrderBuckets";
 import DailyOrderSummary from "./pages/DailyOrderSummary";
 import OrderHistory from "./pages/OrderHistory";
+import PackingRoom from "./pages/PackingRoom";
 import SystemManual from "./pages/SystemManual";
 import TelegramDeliveryRoom from "@/lib/TelegramDeliveryRoom";
 import AlertRoom from "./pages/AlertRoom";
@@ -30,6 +31,7 @@ import SkinPackPreview from "./pages/SkinPackPreview";
 import WarpDriveRoom from "./pages/WarpDriveRoom";
 import VisualScopeTest from "./pages/VisualScopeTest";
 import AppearanceControlRoom from "./pages/AppearanceControlRoom";
+import Room5Control from "./pages/Room5Control";
 import { GlobalThemeRuntime } from "./contexts/GlobalThemeRuntime";
 import { useEffect } from "react";
 
@@ -45,12 +47,11 @@ function HomeRoute() {
 }
 function Router() {
   return <Switch>
-    <Route path="/connect"><Redirect to="/secret-gallery/connect" /></Route>
-    <Route path="/secret-gallery/connect"><SecretGallery /></Route>
     <Route path="/secret-gallery/images"><SecretGallery /></Route>
     <Route path="/secret-gallery"><SecretGallery /></Route>
     <Route path="/visual-scope-test"><VisualScopeTest /></Route>
     <Route path="/appearance-control"><Shell><AppearanceControlRoom /></Shell></Route>
+    <Route path="/project-control"><Shell><Room5Control /></Shell></Route>
     <Route path="/control-room"><Redirect to="/appearance-control" /></Route>
     <Route path="/mobile-inbox"><MobileInbox /></Route>
     <Route path="/skin-pack-preview"><SkinPackPreview /></Route>
@@ -76,6 +77,8 @@ function Router() {
     <Route path="/order-buckets"><Shell><OrderBuckets /></Shell></Route>
     <Route path="/daily-order-summary"><Shell><DailyOrderSummary /></Shell></Route>
     <Route path="/order-history"><Shell><OrderHistory /></Shell></Route>
+    <Route path="/packing"><PackingRoom /></Route>
+    <Route path="/packing-history"><PackingRoom historyOnly /></Route>
     <Route path="/"><HomeRoute /></Route>
     <Route path="/404" component={NotFound} />
     <Route component={NotFound} />

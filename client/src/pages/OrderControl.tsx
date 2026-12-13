@@ -7,8 +7,9 @@ import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import OrderEditWorkbench from "@/components/OrderEditWorkbench";
 import { CircuitLayer, OrderControlHero } from "@/components/OrderControlHero";
+import { getCurrentBangkokBusinessRange, TelegramSentRangeCard, type DateTimeRange } from "@/components/TelegramSentRangeCard";
 import { orderTimeSortKey, readCanonicalOrders } from "@/lib/canonical";
-import { isCurrentBangkokBusinessDay } from "@/lib/business-day";
+import { isCurrentBangkokBusinessDay, orderDisplayTimestamp } from "@/lib/business-day";
 import { useQuery } from "@tanstack/react-query";
 import { Check, Clock3, Database, Download, ExternalLink, Pencil, RefreshCw, Search, Send } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
@@ -32,7 +33,15 @@ function money(value: unknown) {
 }
 
 function directText(value: unknown) {
-  return value == null || value === "" ? "—" : String(value);
+  if (value == null || value === "") return "—";
+  if (typeof value === "object") {
+    try { return JSON.stringify(value); } catch { return String(value); }
+  }
+  return String(value);
+}
+
+function productDisplay(order: CanonicalOrderRow) {
+  return directText(order.order_fibo_product || order.display_for_packer || order.manus_for_packer);
 }
 
 function numeric(value: unknown) {
@@ -40,13 +49,13 @@ function numeric(value: unknown) {
   return Number.isFinite(amount) ? amount : 0;
 }
 
-function isActiveFlag(value: unknown) {
-  return ["true", "t", "1", "yes"].includes(String(value ?? "").trim().toLowerCase());
-}
-
 function quantityFromDisplay(value: unknown) {
   const match = String(value ?? "").replace(/,/g, "").match(/(?:^|[^\d])([\d]+(?:\.\d+)?)(?=\s*(?:คอค|คอต|คอตตอน|กล่อง|ชิ้น|ซอง|แพ็ค|แพ็ก|ขวด|ชุด)?\b)/i);
   return match ? Number(match[1]) : 0;
+}
+
+function wallClockMs(date: string, time: string, seconds = 0) {
+  return Date.UTC(Number(date.slice(0, 4)), Number(date.slice(5, 7)) - 1, Number(date.slice(8, 10)), Number(time.slice(0, 2)), Number(time.slice(3, 5)), seconds);
 }
 
 function buildOrderCopyText(order: CanonicalOrderRow) {
@@ -56,7 +65,7 @@ function buildOrderCopyText(order: CanonicalOrderRow) {
   const customer = directText(order.customer_name || order.facebook_name);
   const phone = directText(order.phone || order.extracted_phone);
   const finalAddress = directText(order.final_address_for_bill || order.address_display_packer);
-  const productInfo = { best: directText(order.telegram_product_display || order.sku) };
+  const productInfo = { best: productDisplay(order) };
   return [orderNumber, orderTimePretty, codForDisplay ? `${codForDisplay.toLocaleString("th-TH")} บาท` : "", customer, phone, finalAddress, productInfo.best].filter(Boolean).join("\n");
 }
 
@@ -65,7 +74,7 @@ function csvCell(value: unknown) {
 }
 
 function exportOrdersCsv(rows: CanonicalOrderRow[]) {
-  const columns = ["order_number", "order_time_display", "page_name", "customer_name", "phone", "final_address_for_bill", "telegram_product_display", "cod_amount", "delivery_status", "sent_at"];
+  const columns = ["order_number", "order_time_display", "page_name", "customer_name", "phone", "final_address_for_bill", "order_fibo_product", "display_for_packer", "manus_for_packer", "cod_amount", "delivery_status", "sent_at"];
   const csv = [columns, ...rows.map((row) => columns.map((column) => row[column]))].map((line) => line.map(csvCell).join(",")).join("\n");
   const blob = new Blob([`\ufeff${csv}`], { type: "text/csv;charset=utf-8" });
   const url = URL.createObjectURL(blob);
@@ -116,6 +125,7 @@ export default function OrderControl() {
   const [clock, setClock] = useState(() => new Date());
   const [copied, setCopied] = useState(false);
   const [copiedPhone, setCopiedPhone] = useState("");
+  const [range, setRange] = useState<DateTimeRange>(getCurrentBangkokBusinessRange);
   const [searchPanelOpen, setSearchPanelOpen] = useState(() => new URLSearchParams(window.location.search).get("universal") === "1");
   const [editOpen, setEditOpen] = useState(false);
   useEffect(() => {
@@ -130,8 +140,16 @@ export default function OrderControl() {
   });
   // ⫘ ORDER SORT · ใช้ CENTRAL ORDER CLOCK เรียงล่าสุดไว้บนสุดเสมอ
   const rawOrders = useMemo(() => [...((query.data?.orders ?? []) as CanonicalOrderRow[])].sort((a, b) => orderTimeSortKey(b.order_time_display) - orderTimeSortKey(a.order_time_display)), [query.data?.orders]);
-  const pageNames = useMemo(() => Array.from(new Set(rawOrders.map((row) => String(row.page_name ?? "").trim()).filter(Boolean))).sort((a, b) => a.localeCompare(b, "th")), [rawOrders]);
-  const orders = useMemo(() => pageFilter === "ทั้งหมด" ? rawOrders : rawOrders.filter((row) => String(row.page_name ?? "").trim() === pageFilter), [pageFilter, rawOrders]);
+  const rangeOrders = useMemo(() => {
+    const fromMs = wallClockMs(range.fromDate, range.fromTime);
+    const toMs = wallClockMs(range.toDate, range.toTime, 59);
+    return rawOrders.filter((row) => {
+      const timestamp = orderDisplayTimestamp(row.order_time_display);
+      return timestamp !== null && timestamp >= fromMs && timestamp <= toMs;
+    });
+  }, [range, rawOrders]);
+  const pageNames = useMemo(() => Array.from(new Set(rangeOrders.map((row) => String(row.page_name ?? "").trim()).filter(Boolean))).sort((a, b) => a.localeCompare(b, "th")), [rangeOrders]);
+  const orders = useMemo(() => pageFilter === "ทั้งหมด" ? rangeOrders : rangeOrders.filter((row) => String(row.page_name ?? "").trim() === pageFilter), [pageFilter, rangeOrders]);
   const selectedOrder = orders.find((row) => row.upsert_key === selectedKey) ?? orders[0] ?? null;
   const isRefreshing = search !== querySearch || query.isFetching;
   const todayOrders = orders.filter(isToday);
@@ -235,11 +253,12 @@ export default function OrderControl() {
       </div>
 
       {/* ⫘ SUMMARY CARDS · การ์ดสรุปยอดด้านบน: แก้สี/ขนาดที่ component Metric ด้านล่าง */}
-      <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <section className="grid items-start gap-3 sm:grid-cols-2 lg:grid-cols-5">
         <Metric label="ออเดอร์วันนี้" value={todayOrders.length} suffix="รายการ · รอบ 14:00" tone="violet" />
         <Metric label="ขายไปแล้ววันนี้" value={soldTodayQty ?? "—"} suffix={soldTodayQty == null ? "ยังไม่มีข้อมูลจำนวนสินค้า" : "จำนวนสินค้าในรอบนี้"} tone="fuchsia" />
         <Metric label="ยอด COD วันนี้" value={money(todayCod)} suffix="ยอดรวม · รอบ 14:00" tone="amber" />
         <Metric label="ออเดอร์ที่ส่งแล้ว" value={orders.filter(isSent).length} suffix="จัดส่งเรียบร้อยแล้ว" tone="green" />
+        {query.data ? <TelegramSentRangeCard value={range} onApply={setRange} total={rangeOrders.length} isFetching={query.isFetching} /> : null}
       </section>
 
       <section className="order-safety-radar flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-4 py-3" aria-live="polite">
@@ -259,7 +278,7 @@ export default function OrderControl() {
           <CardContent className="max-h-[72vh] space-y-2 overflow-auto p-3">
             {query.isLoading ? <p className="p-8 text-center text-sm text-slate-500">กำลังอ่านข้อมูลจาก Supabase…</p> : null}
             {!query.isLoading && !query.error && orders.length === 0 ? <p className="p-8 text-center text-sm text-slate-500">ไม่พบข้อมูล</p> : null}
-            {/* การ์ด 1 ใบ · คอลัมน์ที่ใช้: order_number, customer_name, phone, page_name, order_time_display, telegram_product_display, delivery_status, sent_at */}
+            {/* การ์ด 1 ใบ · สินค้าอ่านจาก final_display_for_packer → manus_for_packer เท่านั้น */}
             {orders.map((row, index) => { return <button key={row.upsert_key} type="button" onClick={() => setSelectedKey(row.upsert_key)} className={`order-list-card ${index === 0 ? "order-list-card-latest" : ""} w-full rounded-2xl border p-3 text-left transition ${selectedOrder?.upsert_key === row.upsert_key ? "order-list-card-selected border-cyan-300/40" : "border-white/5 bg-black/15 hover:border-cyan-300/30 hover:bg-cyan-400/[0.04]"}`}>
               <div className="flex items-center justify-between gap-2"><span className="font-mono text-sm font-semibold text-cyan-200">{directText(row.order_number)}</span>{isSent(row) ? <span className="rounded-full border border-orange-300/30 bg-orange-400/10 px-2 py-0.5 text-[10px] font-semibold text-orange-200">🔥SENT</span> : <span className="rounded-full border border-cyan-300/20 px-2 py-0.5 text-[10px] text-cyan-200">รอส่ง</span>}</div>
               <div className="mt-2 text-xs"><span className="font-semibold text-white">{directText(row.customer_name)}</span><span role="button" tabIndex={0} title="กดเพื่อคัดลอกเบอร์โทร" aria-label={`คัดลอกเบอร์โทร ${directText(row.phone)}`} onClick={(event) => { event.stopPropagation(); const phone = String(row.phone ?? "").trim(); if (!phone) return; void navigator.clipboard.writeText(phone).then(() => { setCopiedPhone(row.upsert_key); window.setTimeout(() => setCopiedPhone((current) => current === row.upsert_key ? "" : current), 1400); }); }} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); event.stopPropagation(); const phone = String(row.phone ?? "").trim(); if (phone) void navigator.clipboard.writeText(phone).then(() => { setCopiedPhone(row.upsert_key); window.setTimeout(() => setCopiedPhone((current) => current === row.upsert_key ? "" : current), 1400); }); } }} className="ml-3 inline-flex cursor-copy items-center gap-1 rounded-md border border-emerald-300/25 bg-emerald-400/[0.06] px-1.5 py-0.5 font-mono text-emerald-200/90 transition hover:border-cyan-200/60 hover:bg-cyan-400/15 hover:text-cyan-100 focus:outline-none focus:ring-1 focus:ring-cyan-200/70">{copiedPhone === row.upsert_key ? "คัดลอกแล้ว" : directText(row.phone)}</span></div>
@@ -267,7 +286,7 @@ export default function OrderControl() {
               <div className="mt-2 flex flex-wrap gap-1.5 text-[9px] font-semibold"><span className="rounded-full border border-fuchsia-300/25 bg-fuchsia-400/[.06] px-2 py-0.5 text-fuchsia-100">ROUTE · {routeValue(row) || "ไม่ระบุ"}</span><span className="rounded-full border border-violet-300/20 bg-violet-400/[.05] px-2 py-0.5 text-violet-100">{pairValue(row)}</span>{targetRoom(row) ? <span className="rounded-full border border-slate-300/15 px-2 py-0.5 text-slate-300">TARGET · {targetRoom(row)}</span> : null}</div>
               <div className="mt-1 text-sm font-semibold text-amber-100">{money(row.cod_amount)}</div>
               <div className="mt-1 line-clamp-2 text-[11px] leading-4 text-slate-200/85">{directText(row.final_address_for_bill || row.address_display_packer)}</div>
-              <div className="order-card-copy-preview mt-1 line-clamp-1 whitespace-pre-line text-[11px] leading-4 text-emerald-100/80">📦 {directText(row.telegram_product_display || row.sku)}</div>
+              <div className="order-card-copy-preview mt-1 line-clamp-1 whitespace-pre-line text-[11px] leading-4 text-emerald-100/80">📦 {productDisplay(row)}</div>
             </button>; })}
           </CardContent>
         </Card>
@@ -284,7 +303,7 @@ export default function OrderControl() {
               <section className="rounded-2xl border border-emerald-300/25 bg-emerald-950/10 p-3 sm:p-4" aria-live="polite">
                 <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="text-xs font-bold uppercase tracking-[.18em] text-emerald-100">ข้อมูลต้นทาง · READ ONLY</h3><span className="text-[9px] text-slate-400">สถานะอ่านตรงจากแถวหลัก</span></div>
                 <p className="mt-2 text-xs text-emerald-100/75">หน้านี้ไม่ตรวจที่อยู่ ไม่ตีความ identity และไม่ตัดสิน warning เอง · แสดงผล Risk Alert จากฟิลด์ที่ n8n ทำไว้เท่านั้น</p>
-                {isActiveFlag(selectedOrder.risk_header_override_active) && selectedOrder.risk_header_override ? <div className="mt-3 rounded-xl border border-red-300/40 bg-red-950/25 p-3"><p className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[.16em] text-red-100"><span>🚨</span> RISK DESTINATION ALERT · ต้นทาง n8n</p><pre className="mt-2 max-h-[14rem] overflow-auto whitespace-pre-wrap break-words text-xs leading-5 text-red-50">{String(selectedOrder.risk_header_override)}</pre></div> : null}
+                {String(selectedOrder.risk_header_override ?? "").trim() ? <div className="mt-3 rounded-xl border border-red-300/40 bg-red-950/25 p-3"><p className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[.16em] text-red-100"><span>🚨</span> RISK DESTINATION ALERT · ต้นทาง n8n</p><pre className="mt-2 max-h-[14rem] overflow-auto whitespace-pre-wrap break-words text-xs leading-5 text-red-50">{String(selectedOrder.risk_header_override)}</pre></div> : null}
               </section>
 
               {/* SUMMARY + SOURCE · สรุปตรวจเร็วแยกจากก้อนออเดอร์แท้ */}
@@ -293,7 +312,7 @@ export default function OrderControl() {
                   <div className="mb-3 flex items-center justify-between gap-2"><h3 className="text-[10px] font-bold uppercase tracking-[0.2em] text-cyan-200">01 / VERIFIED SUMMARY</h3><span className="text-[9px] font-mono text-slate-500">ข้อมูลสำหรับตรวจเร็ว</span></div>
                   <div className="grid gap-2 sm:grid-cols-2 2xl:grid-cols-1">
                     <Info label="ยอด COD" value={money(selectedOrder.cod_amount)} />
-                    <Info label="สินค้าสำหรับจัด" value={selectedOrder.telegram_product_display} />
+                    <Info label="สินค้าสำหรับจัด" value={productDisplay(selectedOrder)} />
                     <Info label="ที่อยู่จากข้อมูลกลาง" value={selectedOrder.final_address_for_bill} />
                   </div>
                 </section>

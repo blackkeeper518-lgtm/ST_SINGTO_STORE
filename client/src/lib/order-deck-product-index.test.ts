@@ -7,6 +7,7 @@ const root = process.cwd();
 const chatHub = readFileSync(resolve(root, "client/src/pages/ChatHub.tsx"), "utf8");
 const mobileInbox = readFileSync(resolve(root, "client/src/pages/MobileInbox.tsx"), "utf8");
 const mobileDock = readFileSync(resolve(root, "client/src/components/chat/MobileInboxProductDock.tsx"), "utf8");
+const scriptPicker = readFileSync(resolve(root, "client/src/components/chat/ChatReplyScriptPicker.tsx"), "utf8");
 const deckSource = readFileSync(resolve(root, "client/public/order-deck.html"), "utf8");
 const deckFrame = readFileSync(resolve(root, "client/src/components/chat/OrderDeckFrame.tsx"), "utf8");
 
@@ -107,17 +108,29 @@ describe("Order Deck floating product shortcuts", () => {
     expect(chatHub).toContain("onProductIndexReady={setDeckImageProducts}");
     expect(chatHub).toContain("flex-col-reverse");
     expect(deckSource).toContain('id="chooseAdProducts">📌 ไฮไลท์สินค้า</button>');
-    expect(chatHub).toContain("absolute bottom-[112px] right-3 z-30 w-[min(300px,calc(100%-1.5rem))]");
+    expect(chatHub).toContain("chat-product-float absolute bottom-[112px] right-3 xl:hidden z-30");
   });
 
-  it("hands the cached latest customer text into the Deck immediately and checks the server in the background", () => {
-    expect(chatHub).toContain("const refreshed = await messagesQuery.refetch();");
-    expect(chatHub).toContain("getImportableLatestCustomerMessage(messagesQuery.data ?? [])");
-    expect(chatHub).toContain("stageDeckMessage(cachedLatest);");
-    expect(chatHub).toContain("if (!cachedLatest || freshLatest.id !== cachedLatest.id || freshLatest.text !== cachedLatest.text) stageDeckMessage(freshLatest);");
-    expect(chatHub).toContain("orderDeckRequestRoomKeyRef.current !== requestRoomKey");
-    expect(chatHub).toContain('messageMode="latest"');
-    expect(chatHub).toContain("onMessageRequestHandled=");
+  it("opens the Order Deck immediately without fetching the latest customer message", () => {
+    const mobileOpenStart = mobileInbox.indexOf("const openOrderDeck = () =>");
+    const mobileOpen = mobileInbox.slice(mobileOpenStart, mobileInbox.indexOf("const receiveProductSelected", mobileOpenStart));
+    const chatHubOpenStart = chatHub.indexOf("const openOrderSummary = () =>");
+    const chatHubOpen = chatHub.slice(chatHubOpenStart, chatHub.indexOf("const toggleOrderMessageSelection", chatHubOpenStart));
+    expect(mobileOpen).toContain("setOrderDeckOpen(true)");
+    expect(chatHubOpen).toContain("setOrderDeckOpen(true)");
+    expect(mobileOpen).not.toContain("messagesQuery.refetch");
+    expect(chatHubOpen).not.toContain("messagesQuery.refetch");
+    expect(mobileInbox).toContain('aria-label="เปิดหน้าสรุปบิล"');
+    expect(mobileInbox).toContain('title="เปิดหน้า DRΛKSIDE · ORDER DECK ทันที"');
+    const mobileOpenButton = mobileInbox.match(/<button type="button" onClick=\{openOrderDeck\}[\s\S]*?<\/button>/)?.[0] ?? "";
+    expect(mobileOpenButton).not.toContain("disabled=");
+    expect(chatHub).toContain('<Button size="sm" onClick={openOrderSummary}');
+    expect(chatHub).toContain("onClick={openOrderSummary}");
+    expect(deckFrame).not.toContain("messageRequest");
+    expect(deckFrame).not.toContain('messageMode === "latest"');
+    expect(deckFrame).not.toContain("เมื่อเปิด Deck ระบบดึงข้อความลูกค้าล่าสุด");
+    expect(mobileInbox).not.toContain("messageRequest=");
+    expect(chatHub).not.toContain("messageRequest=");
   });
 
   it("renders an actionable setup hint after the delayed reveal when no pinned image can appear", () => {
@@ -138,16 +151,17 @@ describe("Order Deck floating product shortcuts", () => {
     expect(mobileInbox).toContain("onSelect={requestProductImagesFromDeck}");
     expect(mobileInbox).toContain("setProductDockCollapsed(true);");
     expect(mobileInbox).not.toContain("productDockDismissed");
-    expect(mobileInbox).toContain("busy={uploading || sendReply.isPending || messagesQuery.isFetching || Boolean(loadingProduct)}");
-    expect(mobileInbox).toContain("aria-label=\"คำตอบด่วนจากสคริปต์ที่บันทึกไว้\"");
+    expect(mobileInbox).toContain("disabled={uploading || sendReply.isPending || replyImages.length >= 4 || Boolean(loadingProduct)}");
+    expect(mobileInbox).toContain("<ChatReplyScriptPicker");
+    expect(scriptPicker).toContain('aria-label="เลือกสคริปต์"');
     expect(mobileInbox).toContain("collapsed={productDockCollapsed}");
     expect(mobileInbox).toContain("onToggleCollapsed={() => setProductDockCollapsed(value => !value)}");
     expect(mobileDock).toContain("📌 สินค้าไฮไลท์");
     expect(mobileDock).toContain("mobile-inbox-product-dock__reopen");
     expect(mobileDock).toContain("onClick={() => onSelect(item.product)}");
     expect(mobileDock).toContain("onClick={onToggleCollapsed}");
-    expect(mobileDock).toContain("products.length ?");
-    expect(mobileDock).toContain("aria-busy={busy}");
+    expect(mobileDock).toContain("if ((!visible && !isLoading) || (!products.length && !isLoading)) return null;");
+    expect(mobileDock).toContain("aria-busy={isLoading}");
   });
 
   it("does not sync unrelated Deck saves as highlight changes", () => {

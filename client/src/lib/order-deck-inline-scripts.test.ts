@@ -20,4 +20,13 @@ describe("Order Deck inline scripts", () => {
     expect(deckSource).toContain("function updateClock()");
     expect(deckSource).toContain("updateClock();setInterval(updateClock,1000)");
   });
+
+  it("persists Customer Scripts through the server-backed Order Deck table", () => {
+    expect(deckSource).toContain("customerScriptsList");
+    expect(deckSource).toContain("customerScriptInsert");
+    expect(deckSource).toContain("customerScriptUpdate");
+    expect(deckSource).toContain("customerScriptDelete");
+    expect(deckSource).toContain("บันทึกสคริปต์ลงคลัง Supabase แล้ว");
+    expect(deckSource).not.toContain("localStorage.setItem('drak-scripts-v2'");
+  });
 });
